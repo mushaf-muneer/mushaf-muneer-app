@@ -195,6 +195,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       <button data-pane="announce">الإعلانات</button>
       <button data-pane="content">المحتوى</button>
       <button data-pane="release">النسخ والتحميل</button>
+      <button data-pane="status">حالة الموقع</button>
+      <button data-pane="audit">سجل العمليات</button>
       <a href="/stats" style="text-align:right;color:#c9d3e6;padding:10px 12px;border-radius:10px;font-size:14px;text-decoration:none;font-family:'Kufi',system-ui,sans-serif" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">إحصائيات الاستخدام ↗</a>
     </nav>
     <div class="side__foot">
@@ -216,6 +218,13 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <!-- ---------- overview ---------- -->
     <section id="pane-overview">
       <div class="grid grid--stats" id="stats"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>حالة الموقع</h2><p class="meta">فحص حقيقي للمسارات من المتصفح ده — بيتسجّل بتاريخه، ومن غير أي سر.</p></div>
+          <button class="btn btn--ghost btn--sm" id="ov-status-check">افحص دلوقتي</button>
+        </div>
+        <div id="ov-status"></div>
+      </div>
       <div class="card" style="margin-top:14px">
         <div class="card__head"><div><h2>آخر نشاط</h2><p class="meta">أحدث تحديث وصلك من الأجهزة أو الاقتراحات أو الأخطاء.</p></div></div>
         <div id="activity"></div>
@@ -294,20 +303,6 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
     <!-- ---------- usage ---------- -->
     <section id="pane-usage" class="hidden">
-      <div class="card">
-        <div class="card__head">
-          <div><h2>حالة الموقع</h2><p class="meta">زمن استجابة الصفحات الأساسية — بيتقاس دلوقتي من متصفحك، مش رقم محفوظ.</p></div>
-          <button class="btn btn--ghost btn--sm" id="speed-reload">قِس تاني</button>
-        </div>
-        <div id="speed-body"></div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <div class="card__head">
-          <div><h2>حجم النقل اليومي من Firebase</h2><p class="meta">من Cloud Monitoring. الرقم ده اللي بيتحاسب عليه حد الـ360 ميجا في اليوم على خطة Spark.</p></div>
-          <button class="btn btn--ghost btn--sm" id="transfer-reload">تحديث</button>
-        </div>
-        <div id="transfer-body"></div>
-      </div>
       <div class="grid grid--stats" id="usage-stats" style="margin-top:14px"></div>
       <div class="split" style="margin-top:14px">
         <div class="card">
@@ -424,6 +419,44 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       </div>
     </section>
 
+    <!-- ---------- site status ---------- -->
+    <section id="pane-status" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>حالة الموقع</h2><p class="meta">فحص حقيقي لكل مسار من المتصفح ده، وبيتسجّل بتاريخه في المتصفح. مفيش أي سر مستخدم في الفحص.</p></div>
+          <button class="btn btn--ghost btn--sm" id="status-check">افحص تاني</button>
+        </div>
+        <div id="status-body"></div>
+      </div>
+      <div class="card">
+        <div class="card__head">
+          <div><h2>حجم النقل من Firebase</h2><p class="meta">آخر قراءة محفوظة من Cloud Monitoring. الرقم بيتعرض بتاريخه، ومش بيبان حي وهو واقف.</p></div>
+        </div>
+        <div id="transfer-body"></div>
+      </div>
+    </section>
+
+    <!-- ---------- audit log ---------- -->
+    <section id="pane-audit" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>سجل العمليات</h2><p class="meta">كل عملية تحكم من اللوحة بتتسجّل هنا: مين عملها، إيه هي، امتى، وعلى مين.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="audit-filter" style="width:auto">
+              <option value="all">كل العمليات</option>
+              <option value="premium">برايم</option>
+              <option value="errors">أخطاء</option>
+              <option value="content">محتوى وإعلانات</option>
+              <option value="notify">إشعارات</option>
+              <option value="suggestions">اقتراحات</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="audit-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="audit-body"></div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -513,7 +546,7 @@ function fmtDate(v){
   var n = (typeof v==='string' && /^[0-9]{10,}$/.test(v)) ? Number(v) : v;
   var d = new Date(n);
   if(isNaN(d)) return String(v);
-  try{ return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(d); }
+  try{ return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d); }
   catch(e){ return d.toISOString(); }
 }
 function todayKey(){
@@ -575,7 +608,8 @@ function startApp(){
   var uidEl = $('uid');
   uidEl.textContent = session.uid ? 'المعرّف: ' + session.uid : '';
   uidEl.hidden = !session.uid;
-  initUsersUI(); initUsageUI(); renderStats(); renderVersions(); loadAll();
+  initUsersUI(); initUsageUI(); initStatusUI(); renderStats(); renderVersions(); loadAll();
+  renderSiteStatus(); checkSiteStatus();
 }
 function signOut(){
   try { sessionStorage.removeItem('mushaf_admin'); } catch(e){}
@@ -639,10 +673,15 @@ function fsPatch(path, fields){
 /* ====== loaders ====== */
 function initUsageUI(){
   usageContract();
-  var b=$('speed-reload'); if(b) b.addEventListener('click', measureSpeed);
-  var tr=$('transfer-reload'); if(tr) tr.addEventListener('click', loadTransfer);
   var accReload=$('acc-reload'); if(accReload) accReload.addEventListener('click', loadAccounts);
   var accSearch=$('acc-search'); if(accSearch) accSearch.addEventListener('input', renderAccounts);
+}
+function initStatusUI(){
+  ['ov-status-check','status-check'].forEach(function(id){
+    var b = $(id); if(b) b.addEventListener('click', function(){ checkSiteStatus(); });
+  });
+  var ar = $('audit-reload'); if(ar) ar.addEventListener('click', loadAudit);
+  var af = $('audit-filter'); if(af) af.addEventListener('change', renderAudit);
 }
 function initUsersUI(){
   usersContract();
@@ -665,6 +704,7 @@ function initUsersUI(){
 }
 function loadAll(){
   loadSuggestions(); loadErrors(); loadDevices(); loadUsers(); loadMessage(); loadVersion(); loadSent();
+  loadAudit();
 }
 function loadSuggestions(){
   $('sug-list').innerHTML = '<p class="meta">بيحمّل…</p>';
@@ -708,115 +748,246 @@ function updateSuggestion(id, status){
   var reply = box ? box.value.trim() : '';
   var fields = {status:status};
   if(reply) fields.reply = reply;
-  fsPatch('suggestions/'+id, fields).then(loadSuggestions)
-    .catch(function(e){ alert(e.message); });
+  fsPatch('suggestions/'+id, fields).then(function(){
+    audit('suggestion.status', id, status);
+    loadSuggestions();
+  }).catch(function(e){ alert(e.message); });
 }
 
+var errFilter = {version:'all', kind:'all', days:'all', status:'open', q:''};
+function errTs(o){ return Number(o.lastSeen || o.last_seen || o.timestamp || o.at || 0); }
+function errFirst(o){ return Number(o.firstSeen || o.first_seen || o.timestamp || errTs(o) || 0); }
 function loadErrors(){
   $('err-list').innerHTML = '<p class="meta">بيحمّل…</p>';
-  fsList('errors',100).then(function(docs){
+  fsList('errors', 300).then(function(docs){
     state.errors = docs.map(function(doc){
-      var f = doc.fields || {}; var o = { _id: doc.name.split('/').pop() };
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
       Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      o.message = String(o.message || o.error || o.msg || '(بدون رسالة)');
+      o.screen = String(o.screen || o.page || '—');
+      o.version = String(o.version || o.versionName || (o.versionCode ? ('v' + o.versionCode) : '—'));
+      o.count = Number(o.count || o.occurrences || 1) || 1;
+      o.status = o.status || 'new';
+      o.kind = String(o.kind || '');
+      o.android = String(o.android || '');
+      o.device_id = String(o.device_id || o.install_id || o.installId || '');
+      o.app_state = String(o.app_state || '');
       return o;
     });
-    $('nav-err').textContent = state.errors.length ? String(state.errors.length) : '';
-    $('nav-err').style.display = state.errors.length ? '' : 'none';
+    var open = state.errors.filter(function(e){ return (e.status||'new') !== 'done'; }).length;
+    $('nav-err').textContent = open ? String(open) : '';
+    $('nav-err').style.display = open ? '' : 'none';
     renderErrors(); renderStats();
   }).catch(function(e){ $('err-list').innerHTML = failState('errors', e); $('nav-err').style.display='none'; renderStats(); });
 }
+function groupErrors(){
+  var groups = {};
+  state.errors.forEach(function(e){
+    var key = e.kind + '\u0001' + e.message + '\u0001' + e.screen + '\u0001' + e.version;
+    var g = groups[key];
+    if(!g){
+      g = groups[key] = {kind:e.kind, message:e.message, screen:e.screen, version:e.version, count:0, first:0, last:0,
+                         ids:[], statuses:{}, lastDoc:e};
+    }
+    g.count += e.count;
+    var f = errFirst(e), l = errTs(e);
+    if(f && (!g.first || f < g.first)) g.first = f;
+    if(l && l > g.last) g.last = l;
+    if(l >= (errTs(g.lastDoc)||0)) g.lastDoc = e;
+    g.ids.push(e._id);
+    g.statuses[e.status || 'new'] = (g.statuses[e.status || 'new'] || 0) + 1;
+  });
+  return Object.keys(groups).map(function(k){
+    var g = groups[k];
+    g.status = g.statuses.done && Object.keys(g.statuses).length === 1 ? 'done'
+             : (g.statuses.done ? 'done' : (g.statuses.seen ? 'seen' : 'new'));
+    return g;
+  });
+}
 function renderErrors(){
+  var el = $('err-list');
   if(!state.errors.length){
-    $('err-list').innerHTML = emptyState('مفيش بيانات لسه','مفيش أخطاء مسجّلة على السيرفر لحد الآن. لما التطبيق يبعت استثناء غير متوقع، هيتكتب هنا بالتفاصيل وعدّاد التكرار.')
-      + '<div class="note" style="margin-top:12px"><strong class="kufi">اللي التطبيق يبعته لمجموعة errors:</strong>'
-      + '<div class="meta" style="margin-top:6px" dir="ltr">message · stack · device · versionCode · uid / install_id · timestamp · screen · count · lastSeen</div></div>';
+    el.innerHTML = emptyState('مفيش بيانات لسه','مفيش أخطاء مسجّلة على السيرفر لحد الآن. لما التطبيق يبعت استثناء غير متوقع، هيتجمّع هنا بعدّاد التكرار وآخر ظهور.')
+      + '<div class="note" style="margin-top:12px"><strong class="kufi">الشكل اللي اللوحة بتقراه من مجموعة errors:</strong>'
+      + '<div class="meta" style="margin-top:6px" dir="ltr">message · screen · version (أو versionCode) · timestamp · count · lastSeen · firstSeen · stack · device · uid / install_id · status</div>'
+      + '<div class="meta" style="margin-top:6px">أي مستند فيه <code dir="ltr">message</code> و<code dir="ltr">timestamp</code> بيتقري؛ التجميع بيحصل على (message + screen + version).</div></div>';
     return;
   }
-  var sorted = state.errors.slice().sort(function(a,b){
-    return Number(b.lastSeen||b.timestamp||0) - Number(a.lastSeen||a.timestamp||0);
-  });
-  var rows = sorted.map(function(f){
-    var st = f.status || 'new';
-    var label = st==='done' ? 'تم' : (st==='seen' ? 'اتشاف' : 'جديد');
-    var cls = st==='done' ? 'done' : (st==='seen' ? 'seen' : 'bad');
-    var bits = [];
-    if(f.screen) bits.push('الشاشة: '+f.screen);
-    if(f.device) bits.push('الجهاز: '+f.device);
-    if(f.versionCode) bits.push('versionCode: '+f.versionCode);
-    else if(f.version) bits.push('الإصدار: '+f.version);
-    if(f.uid) bits.push('uid: '+f.uid);
-    if(f.install_id||f.installId) bits.push('install: '+(f.install_id||f.installId));
-    if(f.firstSeen) bits.push('أول مرة: '+fmtDate(f.firstSeen));
-    var stack = f.stack ? '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">تفاصيل الـ stack</summary><pre class="note" style="white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:6px;font-size:11px" dir="ltr">'+esc(String(f.stack).slice(0,4000))+'</pre></details>' : '';
-    return '<tr><td style="min-width:260px">'+esc(f.message||'')+stack
-      + '<div class="meta" style="margin-top:4px">'+esc(bits.join(' · '))+'</div></td>'
-      + '<td class="num">'+esc(f.count||1)+'</td>'
-      + '<td class="num">'+esc(fmtDate(f.lastSeen||f.timestamp))+'</td>'
-      + '<td><span class="pill pill--'+cls+'">'+label+'</span></td>'
-      + '<td><div class="row" style="gap:6px;flex-wrap:nowrap">'
-      + '<button class="btn btn--ghost btn--sm" data-erract="seen" data-id="'+esc(f._id)+'">اتشاف</button>'
-      + '<button class="btn btn--sm" data-erract="done" data-id="'+esc(f._id)+'">تم</button>'
-      + '</div></td></tr>';
-  }).join('');
-  $('err-list').innerHTML = '<div class="tw"><table><thead><tr><th>الخطأ</th><th>العدد</th><th>آخر مرة</th><th>الحالة</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
-    + '<p class="meta" style="margin-top:8px">'+sorted.length+' خطأ مسجّل. «تم» بيقفل الخطأ من غير ما يمسحه.</p>';
-}
+  var versions = {};
+  state.errors.forEach(function(e){ versions[e.version] = 1; });
+  var vkeys = Object.keys(versions);
 
+  var groups = groupErrors().filter(function(g){
+    if(errFilter.version !== 'all' && g.version !== errFilter.version) return false;
+    if(errFilter.kind !== 'all' && g.kind !== errFilter.kind) return false;
+    if(errFilter.status === 'open' && g.status === 'done') return false;
+    if(errFilter.status === 'fixed' && g.status !== 'done') return false;
+    if(errFilter.days !== 'all'){
+      var cut = Date.now() - Number(errFilter.days) * 86400000;
+      if((g.last || 0) < cut) return false;
+    }
+    if(errFilter.q){
+      var hay = (g.message + ' ' + g.screen + ' ' + g.version).toLowerCase();
+      if(hay.indexOf(errFilter.q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  });
+  groups.sort(function(a,b){ return (b.last||0) - (a.last||0); });
+
+  var last24 = state.errors.filter(function(e){ return errTs(e) > Date.now() - 86400000; })
+                           .reduce(function(a,e){ return a + e.count; }, 0);
+  var head = '<div class="grid grid--stats" style="margin-bottom:14px">'
+    + '<div class="stat"><div class="stat__num">' + groups.length + '</div><div class="stat__label">خطأ مميّز معروض</div></div>'
+    + '<div class="stat"><div class="stat__num">' + state.errors.length + '</div><div class="stat__label">مستند خطأ على السيرفر</div></div>'
+    + '<div class="stat"><div class="stat__num">' + last24 + '</div><div class="stat__label">تكرار آخر 24 ساعة</div></div>'
+    + '</div>'
+    + '<div class="toolbar">'
+    + '<input type="search" id="err-q" placeholder="بحث في الرسالة أو الشاشة" value="' + esc(errFilter.q) + '">'
+    + '<select id="err-version" style="width:auto"><option value="all">كل الإصدارات</option>'
+    + vkeys.sort().map(function(v){ return '<option value="' + esc(v) + '"' + (errFilter.version===v?' selected':'') + '>' + esc(v) + '</option>'; }).join('')
+    + '</select>'
+    + '<select id="err-kind" style="width:auto">'
+    + [['all','كل الأنواع'],['java','java'],['web','web']].map(function(d){
+        return '<option value="' + d[0] + '"' + (errFilter.kind===d[0]?' selected':'') + '>' + d[1] + '</option>'; }).join('')
+    + '</select>'
+    + '<select id="err-days" style="width:auto">'
+    + [['all','كل الفترات'],['1','آخر 24 ساعة'],['7','آخر 7 أيام'],['30','آخر 30 يوم']].map(function(d){
+        return '<option value="' + d[0] + '"' + (errFilter.days===d[0]?' selected':'') + '>' + d[1] + '</option>'; }).join('')
+    + '</select>'
+    + '<select id="err-status" style="width:auto">'
+    + [['open','المفتوحة'],['fixed','المتصلَّحة'],['all','الكل']].map(function(d){
+        return '<option value="' + d[0] + '"' + (errFilter.status===d[0]?' selected':'') + '>' + d[1] + '</option>'; }).join('')
+    + '</select>'
+    + '</div>';
+
+  if(!groups.length){
+    el.innerHTML = head + emptyState('مفيش نتائج','مفيش خطأ مطابق للفلتر الحالي.');
+    bindErrFilters();
+    return;
+  }
+
+  var rows = groups.map(function(g){
+    var cls = g.status === 'done' ? 'done' : (g.status === 'seen' ? 'seen' : 'bad');
+    var label = g.status === 'done' ? 'متصلَّح' : (g.status === 'seen' ? 'اتشاف' : 'جديد');
+    var stack = (g.lastDoc && g.lastDoc.stack) ? '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">stack</summary>'
+      + '<pre class="note" style="white-space:pre-wrap;max-height:180px;overflow:auto;margin-top:6px;font-size:11px" dir="ltr">'
+      + esc(String(g.lastDoc.stack).slice(0, 4000)) + '</pre></details>' : '';
+    var dev = (g.lastDoc && (g.lastDoc.device || g.lastDoc.device_id)) ? '<div class="meta" dir="ltr">'
+      + esc(g.lastDoc.device || g.lastDoc.device_id || '') + '</div>' : '';
+    return '<tr><td style="min-width:260px"><strong style="font-weight:600">' + esc(g.message) + '</strong>'
+      + '<div class="meta">' + esc(g.screen) + ' · <span dir="ltr">' + esc(g.version) + '</span>'
+      + (g.kind ? ' · ' + esc(g.kind) : '') + (g.lastDoc && g.lastDoc.app_state ? ' · ' + esc(g.lastDoc.app_state) : '')
+      + (g.lastDoc && g.lastDoc.android ? ' · أندرويد ' + esc(g.lastDoc.android) : '') + '</div>' + dev + stack + '</td>'
+      + '<td class="num">' + esc(g.count) + '</td>'
+      + '<td class="num">' + esc(g.first ? fmtDate(g.first) : '—') + '</td>'
+      + '<td class="num">' + esc(g.last ? fmtDate(g.last) : '—') + '</td>'
+      + '<td><span class="pill pill--' + cls + '">' + label + '</span></td>'
+      + '<td>' + (g.status === 'done'
+          ? '<button class="btn btn--ghost btn--sm" data-erropen="' + esc(g.ids.join(',')) + '">إرجاع</button>'
+          : '<button class="btn btn--sm" data-errfix="' + esc(g.ids.join(',')) + '">علّمه كمتصلَّح</button>')
+      + '</td></tr>';
+  }).join('');
+
+  el.innerHTML = head + '<div class="tw"><table><thead><tr><th>الخطأ</th><th>التكرار</th><th>أول ظهور</th><th>آخر ظهور</th><th>الحالة</th><th></th></tr></thead><tbody>'
+    + rows + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">' + groups.length + ' خطأ مميّز. التجميع على (الرسالة + الشاشة + الإصدار).</p>';
+  bindErrFilters();
+}
+function bindErrFilters(){
+  var q = $('err-q'), v = $('err-version'), d = $('err-days'), st = $('err-status'), k = $('err-kind');
+  if(k) k.addEventListener('change', function(){ errFilter.kind = k.value; renderErrors(); });
+  if(q) q.addEventListener('input', function(){ errFilter.q = q.value; renderErrors(); });
+  if(v) v.addEventListener('change', function(){ errFilter.version = v.value; renderErrors(); });
+  if(d) d.addEventListener('change', function(){ errFilter.days = d.value; renderErrors(); });
+  if(st) st.addEventListener('change', function(){ errFilter.status = st.value; renderErrors(); });
+}
+function markErrors(ids, status){
+  var list = String(ids || '').split(',').filter(Boolean);
+  if(!list.length) return;
+  var chain = Promise.resolve();
+  list.forEach(function(id){
+    chain = chain.then(function(){
+      return fsPatch('errors/' + id, {status: status, statusAt: Date.now(), statusBy: session.email || ''});
+    });
+  });
+  chain.then(function(){
+    audit('error.fixed', list.join(','), status === 'done' ? 'اتعلّم كمتصلَّح (' + list.length + ' مستند)' : 'اترجّع مفتوح');
+    loadErrors();
+  }).catch(function(e){ alert('التحديث ماحصلش: ' + e.message); });
+}
+function normDevice(o){
+  return {
+    _id: o._id,
+    device: o.model || o.device || o.deviceModel || '—',
+    android: o.android || o.androidVersion || o.os || '—',
+    version: o.versionName || o.version || '—',
+    versionCode: (o.versionCode == null ? '' : o.versionCode),
+    notifications: (o.notifications === true) || (o.notif === true),
+    lastActiveAt: Number(o.last_seen || o.lastActiveAt || o.updatedAt || o.lastSeen || 0),
+    firstSeen: Number(o.first_seen || o.firstSeen || 0),
+    opens: (o.opens == null ? '' : o.opens),
+    lang: o.lang || '',
+    install_id: o.install_id || o.installId || o._id,
+    uid: o.uid || ''
+  };
+}
 function loadDevices(){
   $('dev-table').innerHTML = '<p class="meta">بيحمّل…</p>';
-  fsList('devices',300).then(function(docs){
+  fsList('installs', 300).then(function(docs){
     state.devices = docs.map(function(doc){
-      var f = doc.fields || {}; var o = { _id: doc.name.split('/').pop() };
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
       Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
-      return o;
+      return normDevice(o);
     });
     renderDevices(); renderStats(); renderVersions();
   }).catch(function(e){ $('dev-table').innerHTML = failState('devices', e); renderStats(); renderVersions(); });
 }
-var devSort = {key:'updatedAt', dir:-1};
+var devSort = {key:'lastActiveAt', dir:-1};
 function renderDevices(){
   var q = ($('dev-search').value||'').trim().toLowerCase();
-  var rows = state.devices.filter(function(d){
-    if(!q) return true;
-    return [d.device,d.version,d.android,d.uid,d.email].join(' ').toLowerCase().indexOf(q) !== -1;
-  });
   if(!state.devices.length){
-    $('dev-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش أجهزة سجّلت نفسها على السيرفر لحد الآن.');
+    $('dev-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش جهاز سجّل نفسه على السيرفر لحد الآن. التطبيق بيكتب صف في مجموعة installs أول ما يتسطّب ويفتح.');
     return;
   }
+  var rows = state.devices.filter(function(d){
+    if(!q) return true;
+    return [d.device, d.version, d.android, d.install_id, d.uid, d.lang].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
   if(!rows.length){ $('dev-table').innerHTML = emptyState('مفيش نتائج','مفيش جهاز مطابق للبحث.'); return; }
   rows = rows.slice().sort(function(a,b){
-    var x = a[devSort.key]||'', y = b[devSort.key]||'';
-    if(x===y) return 0;
-    return (x>y?1:-1)*devSort.dir;
+    var x = a[devSort.key], y = b[devSort.key];
+    if(typeof x === 'number' || typeof y === 'number'){ x = Number(x||0); y = Number(y||0); }
+    else { x = String(x||''); y = String(y||''); }
+    if(x === y) return 0;
+    return (x > y ? 1 : -1) * devSort.dir;
   });
   var body = rows.map(function(d){
-    return '<tr><td>'+esc(d.device||'—')+'</td>'
-      + '<td class="num">'+esc(d.android||'—')+'</td>'
-      + '<td class="num">'+esc(d.version||'—')+'</td>'
-      + '<td>'+(d.notifications===true?'مسموحة':'مقفولة')+'</td>'
-      + '<td class="num">'+esc(fmtDate(d.lastActiveAt||d.updatedAt))+'</td>'
-      + '<td class="meta" style="word-break:break-all">'+esc(d.uid||'')+'</td></tr>';
+    return '<tr><td dir="auto">' + esc(d.device) + '</td>'
+      + '<td class="num">' + esc(d.android) + '</td>'
+      + '<td class="num" dir="ltr">' + esc(d.version) + (d.versionCode !== '' ? ' <span class="meta">(' + esc(d.versionCode) + ')</span>' : '') + '</td>'
+      + '<td class="num">' + esc(d.opens === '' ? '—' : d.opens) + '</td>'
+      + '<td>' + (d.notifications ? 'مسموحة' : 'مقفولة') + '</td>'
+      + '<td class="num">' + esc(d.lastActiveAt ? fmtDate(d.lastActiveAt) : '—') + '</td>'
+      + '<td class="meta" style="word-break:break-all" dir="ltr">' + esc(d.install_id) + '</td></tr>';
   }).join('');
   $('dev-table').innerHTML = '<div class="tw"><table><thead><tr>'
     + '<th data-sort="device">الجهاز</th><th data-sort="android">أندرويد</th><th data-sort="version">الإصدار</th>'
-    + '<th>الإشعارات</th><th data-sort="updatedAt">آخر نشاط</th><th>المعرّف</th>'
-    + '</tr></thead><tbody>'+body+'</tbody></table></div>'
-    + '<p class="meta" style="margin-top:8px">'+rows.length+' من '+state.devices.length+' جهاز.</p>';
+    + '<th data-sort="opens">الفتحات</th><th>الإشعارات</th><th data-sort="lastActiveAt">آخر نشاط</th><th>install_id</th>'
+    + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">' + rows.length + ' من ' + state.devices.length + ' جهاز (من مجموعة <code dir="ltr">installs</code>).</p>';
 }
 function exportCsv(){
   if(!state.devices.length){ alert('مفيش بيانات لسه.'); return; }
-  var cols = ['device','android','version','notifications','updatedAt','lastActiveAt','uid'];
+  var cols = ['device','android','version','versionCode','opens','notifications','lastActiveAt','firstSeen','lang','install_id'];
   var lines = [cols.join(',')].concat(state.devices.map(function(d){
-    return cols.map(function(c){ var v = d[c]==null?'':String(d[c]); return '"'+v.replace(/"/g,'""')+'"'; }).join(',');
+    return cols.map(function(c){ var v = d[c]==null?'':String(d[c]); return '"' + v.replace(/"/g,'""') + '"'; }).join(',');
   }));
   var blob = new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'devices-'+todayKey()+'.csv';
+  a.download = 'devices-' + todayKey() + '.csv';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
-
 function renderStats(){
   var devices = state.devices;
   var today = todayKey();
@@ -883,6 +1054,7 @@ function sendNotification(){
       $('send-note').innerHTML = data.ok ? '<span class="ok">تم الإرسال</span>' : '<span class="bad">الإرسال ماحصلش</span>';
       $('send-raw').textContent = text;
       $('send-raw').classList.remove('hidden');
+      audit('notify.send', 'كل الأجهزة', (title || '') + (data.ok ? ' · تم' : ' · فشل'));
       var entry = {title:title, body:body, sentAt:new Date().toISOString(), sentBy:session.email,
                    ok:!!data.ok, fcmName:fcmName, audience:'all'};
       fsAdd('notifications_log', entry).then(function(){
@@ -936,6 +1108,7 @@ function saveMessage(active){
   if(active && !text){ $('m-note').textContent = 'اكتب نص الرسالة الأول.'; return; }
   var fields = {text:text, id:String(Date.now()), active:!!active};
   fsPatch('messages/current', fields).then(function(){
+    audit('message.save', 'messages/current', active ? 'تشغيل' : 'إيقاف');
     $('m-note').textContent = active ? 'اتحفظت وهتظهر في التطبيق.' : 'اتقفلت.';
   }).catch(function(){
     var body = {fields:{text:{stringValue:text},id:{stringValue:String(Date.now())},active:{booleanValue:!!active}}};
@@ -973,18 +1146,20 @@ function saveAnnouncement(){
   if(!text){ $('a-note').textContent = 'اكتب نص الإعلان.'; return; }
   var now = Date.now();
   fsAdd('announcements', {title:title, text:text, active:!!active, created_at:now, updated_at:now})
-    .then(function(){ $('a-note').textContent = 'اتحفظ.'; $('a-title').value=''; $('a-text').value=''; loadAnnouncements(); })
+    .then(function(){ audit('announce.save', title || text.slice(0,40), active ? 'نشط' : 'متوقف'); $('a-note').textContent = 'اتحفظ.'; $('a-title').value=''; $('a-text').value=''; loadAnnouncements(); })
     .catch(function(e){ $('a-note').textContent = 'الحفظ ماحصلش: ' + e.message; });
 }
 function toggleAnnouncement(id){
   var a = announcements.filter(function(x){ return x._id===id; })[0];
   if(!a) return;
   fsPatch('announcements/'+id, {active: a.active===true ? false : true, updated_at: Date.now()})
-    .then(loadAnnouncements).catch(function(e){ alert(e.message); });
+    .then(function(){ audit('announce.toggle', a.title || id, a.active===true ? 'إيقاف' : 'تفعيل'); loadAnnouncements(); })
+    .catch(function(e){ alert(e.message); });
 }
 function deleteAnnouncement(id){
   if(!confirm('تحذف الإعلان ده نهائيًا؟')) return;
-  fsDelete('announcements/'+id).then(loadAnnouncements).catch(function(e){ alert(e.message); });
+  fsDelete('announcements/'+id).then(function(){ audit('announce.delete', id, ''); loadAnnouncements(); })
+    .catch(function(e){ alert(e.message); });
 }
 
 /* ====== users + premium ====== */
@@ -1068,6 +1243,7 @@ function legacyCopy(text){
 }
 function setPremium(uid, on, until){
   fsPatch('users/'+uid, {premium: on, premium_until: Number(until)||0}).then(function(){
+    audit(on ? 'premium.on' : 'premium.off', uid, on ? ('لحد ' + fmtDate(Number(until)||0)) : '');
     loadUsers();
   }).catch(function(e){ alert('تحديث برايم ماحصلش: ' + e.message); });
 }
@@ -1198,10 +1374,25 @@ function renderUsage(){
   }
 }
 
-/* ====== hosting transfer (Cloud Monitoring, cached in Firestore) ====== */
+/* ====== hosting transfer (Cloud Monitoring snapshot, kept dated) ====== */
 var TRANSFER_LIMIT = 360000000;
+function fmtMB(bytes){
+  var n = Number(bytes||0);
+  if(n >= 1073741824) return (n/1073741824).toFixed(2) + ' جيجا';
+  return (n/1048576).toFixed(1) + ' ميجا';
+}
+function ageText(ms){
+  if(ms==null || isNaN(ms)) return '';
+  var m = Math.round(ms/60000);
+  if(m < 1) return 'دلوقتي';
+  if(m < 60) return 'قبل ' + m + ' دقيقة';
+  var h = Math.round(m/60);
+  if(h < 24) return 'قبل ' + h + ' ساعة';
+  return 'قبل ' + Math.round(h/24) + ' يوم';
+}
 function loadTransfer(){
-  $('transfer-body').innerHTML = '<p class="meta">بيحمّل…</p>';
+  var el = $('transfer-body'); if(!el) return;
+  el.innerHTML = '<p class="meta">بيحمّل…</p>';
   fsFetch(FS + '/metrics/hosting', {headers: authHeaders()}).then(function(r){
     if(r.status === 404) return null;
     if(!r.ok) throw new Error('قراءة حجم النقل رجعت ' + r.status);
@@ -1211,59 +1402,188 @@ function loadTransfer(){
     var f = doc.fields, o = {};
     Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
     renderTransfer(o);
-  }).catch(function(e){ $('transfer-body').innerHTML = failState('transfer', e); });
-}
-function fmtMB(bytes){
-  var n = Number(bytes||0);
-  if(n >= 1073741824) return (n/1073741824).toFixed(2) + ' جيجا';
-  return (n/1048576).toFixed(1) + ' ميجا';
+  }).catch(function(e){ el.innerHTML = failState('transfer', e); });
 }
 function renderTransfer(o){
-  if(!o){
-    $('transfer-body').innerHTML = emptyState('مفيش بيانات لسه','مفيش قراءة محفوظة لحجم النقل.');
-    return;
-  }
-  var day = Number(o.day_bytes||0), month = Number(o.month_bytes||0), at = Number(o.updated_at||0);
-  var pct = Math.round(day / TRANSFER_LIMIT * 1000)/10;
-  var cls = pct >= 70 ? 'bad' : (pct >= 40 ? 'seen' : 'done');
-  var label = pct >= 70 ? 'قربت من الحد' : (pct >= 40 ? 'نص الحد' : 'تحت السيطرة');
+  var el = $('transfer-body'); if(!el) return;
+  if(!o){ el.innerHTML = emptyState('مفيش قراءة محفوظة','مفيش أي قراءة لحجم النقل محفوظة على السيرفر.'); return; }
+  var month = Number(o.month_bytes||0);
+  var win = Number(o.window_bytes||0);
+  var at = Number(o.updated_at||0);
   var age = at ? (Date.now() - at) : null;
-  var stale = age !== null && age > 26*3600*1000;
-  $('transfer-body').innerHTML =
-    '<div class="row" style="justify-content:space-between;align-items:baseline;gap:10px">'
-    + '<div><div class="stat__num">'+esc(fmtMB(day))+'</div><div class="stat__label">آخر 24 ساعة — من أصل 360 ميجا</div></div>'
-    + '<span class="pill pill--'+cls+'">'+esc(label+' · '+pct+'%')+'</span></div>'
-    + '<div class="bar" style="margin-top:12px"><i style="width:'+Math.min(100,pct)+'%;background:'+(pct>=70?'#b23b3b':'#2f7d4f')+'"></i></div>'
-    + '<p class="meta" style="margin-top:10px">الشهر كله: '+esc(fmtMB(month))+' · آخر تحديث للرقم: '+esc(at?fmtDate(at):'—')+(stale?' — الرقم قديم، محتاج تحديث':'')+'</p>'
-    + (pct>=70 ? '<p class="meta" style="color:#8a2b2b;margin-top:6px">وصلنا '+pct+'% من حد اليوم.</p>' : '');
+  var stale = (age === null) || (age > 6*3600*1000);
+  var pctMonth = Math.round(month / TRANSFER_LIMIT * 1000) / 10;
+
+  var html = '<div class="row" style="justify-content:space-between;align-items:baseline;gap:10px">'
+    + '<div><div class="stat__num' + (stale ? ' empty' : '') + '">' + esc(fmtMB(month)) + '</div>'
+    + '<div class="stat__label">إجمالي الشهر (قراءة محفوظة)</div></div>'
+    + '<span class="pill ' + (stale ? 'pill--seen' : 'pill--done') + '">' + (stale ? 'رقم مش حي' : 'قراءة حديثة') + '</span></div>';
+
+  if(win){
+    html += '<p class="meta" style="margin-top:10px">آخر نافذة مقاسة: <strong>' + esc(fmtMB(win)) + '</strong>'
+      + (o.window_start && o.window_end ? ' بين ' + esc(fmtDate(o.window_start)) + ' و' + esc(fmtDate(o.window_end)) : '')
+      + '</p>';
+  }
+  html += '<p class="meta" style="margin-top:6px">آخر قراءة: <strong>' + esc(at ? fmtDate(at) : '—') + '</strong>'
+    + (age !== null ? ' (' + esc(ageText(age)) + ')' : '') + '</p>';
+
+  if(stale){
+    html += '<div class="note" style="border-color:#e0c9a0;background:#fdf6e6;color:#7a5a12;margin-top:10px">'
+      + 'الرقم ده <strong>مش حي</strong> — بيمثل آخر قراءة محفوظة بتاريخ ' + esc(at ? fmtDate(at) : 'غير معروف')
+      + '. مفيش تحديث تلقائي دلوقتي، فالرقم مش بيوصف النهارده.</div>';
+  }
+  html += '<div class="note" style="margin-top:10px">حد خطة Spark هو 360 ميجا/يوم للتحميل، مش للشهر. '
+    + 'الشهر الحالي وصل ' + esc(pctMonth) + '% من رقم يوم واحد (' + esc(fmtMB(month)) + ' من ' + esc(fmtMB(TRANSFER_LIMIT)) + ')، '
+    + 'وده مؤشر تقريبي مش حساب للحد اليومي.</div>';
+  el.innerHTML = html;
 }
 
-/* ====== site speed ====== */
-var SPEED_URLS = [['/','الصفحة الرئيسية'],['/install','صفحة التثبيت'],['/stats','الإحصائيات'],['/version.json','ملف النسخة']];
-function speedClass(ms){ if(ms<0) return 'bad'; if(ms<400) return 'done'; if(ms<900) return 'seen'; return 'bad'; }
-function speedLabel(ms){ if(ms<0) return 'فشل'; if(ms<400) return 'سريع'; if(ms<900) return 'مقبول'; return 'بطيء'; }
-function measureSpeed(){
-  $('speed-body').innerHTML = '<p class="meta">بيقيس…</p>';
-  var out = [], chain = Promise.resolve();
-  SPEED_URLS.forEach(function(u){
+/* ====== حالة الموقع: فحص حقيقي من المتصفح، بيتسجّل بتاريخه ====== */
+var SITE_STATUS_KEY = 'mushaf_site_status_v2';
+var STATUS_ROUTES = [
+  ['/', 'الصفحة الرئيسية'],
+  ['/install', 'التثبيت'],
+  ['/privacy', 'الخصوصية'],
+  ['/sources', 'المصادر'],
+  ['/stats', 'الإحصائيات'],
+  ['/dashboard', 'لوحة التحكم'],
+  ['/version.json', 'ملف النسخة'],
+  ['/sw.js', 'service worker'],
+  ['/manifest.webmanifest', 'manifest']
+];
+var siteStatus = null;
+function readStoredStatus(){
+  try{ var r = localStorage.getItem(SITE_STATUS_KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; }
+}
+function storeStatus(v){
+  try{ localStorage.setItem(SITE_STATUS_KEY, JSON.stringify(v)); }catch(e){}
+}
+function checkDownloadLink(){
+  return fetch('/version.json', {cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('version.json رجع ' + r.status);
+    return r.json();
+  }).then(function(v){
+    var out = {version:v.version||'', url:v.url||'', size:Number(v.size||0), sha256:v.sha256||'',
+               release:v.release_url||'', status:0, at:Date.now()};
+    if(!out.url) return out;
+    return fetch(out.url, {method:'HEAD', cache:'no-store', redirect:'follow'})
+      .then(function(res){ out.status = res.status; return out; })
+      .catch(function(){ out.status = 0; return out; });
+  }).catch(function(){ return null; });
+}
+function checkSiteStatus(){
+  ['ov-status','status-body'].forEach(function(id){ var el=$(id); if(el) el.innerHTML = '<p class="meta">بيفحص المسارات…</p>'; });
+  var results = [], chain = Promise.resolve();
+  STATUS_ROUTES.forEach(function(r){
     chain = chain.then(function(){
       var t0 = performance.now();
-      return fetch(u[0] + '?ping=' + Date.now(), {cache:'no-store'})
-        .then(function(r){ return r.text().then(function(t){ out.push({path:u[0],label:u[1],ms:Math.round(performance.now()-t0),status:r.status,bytes:t.length}); }); })
-        .catch(function(){ out.push({path:u[0],label:u[1],ms:-1,status:0,bytes:0}); });
+      return fetch(r[0] + '?check=' + Date.now(), {cache:'no-store'})
+        .then(function(res){
+          return res.text().then(function(t){
+            results.push({path:r[0], label:r[1], status:res.status, ms:Math.round(performance.now()-t0), bytes:t.length});
+          });
+        })
+        .catch(function(){ results.push({path:r[0], label:r[1], status:0, ms:-1, bytes:0}); });
     });
   });
-  chain.then(function(){
-    $('speed-body').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزمن</th><th class="hide-sm">الحجم</th><th>التقييم</th></tr></thead><tbody>'
-      + out.map(function(o){
-        return '<tr><td dir="auto"><code>'+esc(o.path)+'</code> <span class="meta">'+esc(o.label)+'</span></td>'
-          + '<td class="num">'+esc(o.status||'—')+'</td>'
-          + '<td class="num">'+esc(o.ms<0?'—':o.ms+' ms')+'</td>'
-          + '<td class="num hide-sm">'+esc(o.bytes?Math.round(o.bytes/1024)+' KB':'—')+'</td>'
-          + '<td><span class="pill pill--'+speedClass(o.ms)+'">'+speedLabel(o.ms)+'</span></td></tr>';
-      }).join('') + '</tbody></table></div>'
-      + '<p class="meta" style="margin-top:8px">القياس من متصفحك على الشبكة الحالية، من غير كاش. تحت 400ms سريع، لحد 900ms مقبول، فوق كده بطيء.</p>';
+  return chain.then(checkDownloadLink).then(function(dl){
+    siteStatus = {at:Date.now(), routes:results, download:dl};
+    storeStatus(siteStatus);
+    renderSiteStatus();
+    return siteStatus;
   });
+}
+function renderSiteStatus(){
+  var st = siteStatus || readStoredStatus();
+  var html;
+  if(!st || !st.routes || !st.routes.length){
+    html = emptyState('لسه مفيش فحص', 'دوس «افحص دلوقتي» — هيفحص المسارات الحقيقية ويسجّل النتيجة بتاريخها في المتصفح ده.');
+  } else {
+    var down = st.routes.filter(function(r){ return r.status !== 200; });
+    var age = Date.now() - Number(st.at || 0);
+    var stale = age > 6*3600*1000;
+    var rows = st.routes.map(function(r){
+      var cls = r.status === 200 ? 'done' : 'bad';
+      return '<tr><td dir="ltr" style="text-align:right"><code>' + esc(r.path) + '</code> <span class="meta">' + esc(r.label) + '</span></td>'
+        + '<td class="num"><span class="pill pill--' + cls + '">' + esc(r.status || 'فشل') + '</span></td>'
+        + '<td class="num">' + esc(r.ms < 0 ? '—' : r.ms + ' ms') + '</td>'
+        + '<td class="num">' + esc(r.bytes ? Math.round(r.bytes/1024) + ' KB' : '—') + '</td></tr>';
+    }).join('');
+    html = '<div class="row" style="justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">'
+      + '<div><div class="stat__num">' + st.routes.length + '</div><div class="stat__label">مسار اتفحص · ' + down.length + ' واقع</div></div>'
+      + (down.length ? '<span class="pill pill--bad">فيه مسار واقع</span>' : '<span class="pill pill--done">كل المسارات 200</span>')
+      + '</div>'
+      + '<p class="meta" style="margin-top:6px">آخر فحص: <strong>' + esc(fmtDate(st.at)) + '</strong> (' + esc(ageText(age)) + ')</p>'
+      + (stale ? '<div class="note" style="border-color:#e0c9a0;background:#fdf6e6;color:#7a5a12;margin-top:8px">الفحص ده قديم — بيمثل حالة الموقع وقت ' + esc(fmtDate(st.at)) + '، مش دلوقتي.</div>' : '')
+      + '<div class="tw tw--text" style="margin-top:10px"><table><thead><tr><th>المسار</th><th>الحالة</th><th>الزمن</th><th>الحجم</th></tr></thead><tbody>'
+      + rows + '</tbody></table></div>';
+    var dl = st.download;
+    if(dl && dl.url){
+      html += '<div class="note" style="margin-top:12px"><strong class="kufi">لينك التحميل (نسخة ' + esc(dl.version || '—') + ')</strong>'
+        + '<div style="margin-top:6px;word-break:break-all" dir="ltr"><a href="' + esc(dl.url) + '" target="_blank" rel="noopener">' + esc(dl.url) + '</a></div>'
+        + '<div class="meta" style="margin-top:6px">رد الفحص على اللينك: ' + esc(dl.status ? dl.status : 'مش متاح من المتصفح (CORS على GitHub)')
+        + ' · الحجم: ' + esc(dl.size ? fmtMB(dl.size) : '—')
+        + ' · وقت الفحص: ' + esc(fmtDate(dl.at)) + '</div></div>';
+    } else {
+      html += '<div class="note" style="margin-top:12px">مش قادر أقرا لينك التحميل من <code dir="ltr">/version.json</code>.</div>';
+    }
+  }
+  ['ov-status','status-body'].forEach(function(id){ var el=$(id); if(el) el.innerHTML = html; });
+}
+
+/* ====== audit log ====== */
+var AUDIT_LABELS = {
+  'premium.on':'تفعيل برايم', 'premium.off':'إلغاء برايم',
+  'suggestion.status':'تغيير حالة اقتراح',
+  'error.fixed':'تعليم خطأ كمتصلَّح',
+  'announce.save':'إعلان جديد', 'announce.toggle':'تشغيل/إيقاف إعلان', 'announce.delete':'حذف إعلان',
+  'message.save':'حفظ رسالة داخل التطبيق',
+  'notify.send':'إرسال إشعار',
+  'content.save':'تعديل محتوى'
+};
+function audit(action, target, meta){
+  var entry = {action: action, target: String(target || ''), meta: String(meta || ''),
+               actor: session.email || '', uid: session.uid || '', at: Date.now()};
+  return fsAdd('audit_log', entry).catch(function(){ return null; });
+}
+var auditRows = [];
+function loadAudit(){
+  var el = $('audit-body'); if(!el) return;
+  el.innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsQuery('audit_log', 'at', 200).then(function(rows){
+    auditRows = rows;
+    renderAudit();
+  }).catch(function(e){ el.innerHTML = failState('audit', e); });
+}
+function renderAudit(){
+  var el = $('audit-body'); if(!el) return;
+  var f = ($('audit-filter') && $('audit-filter').value) || 'all';
+  if(!auditRows.length){
+    el.innerHTML = emptyState('مفيش عمليات لسه','أول عملية تحصل من اللوحة (برايم، إعلان، تعليم خطأ…) هتتسجّل هنا باسم اللي عملها ووقتها.');
+    return;
+  }
+  var rows = auditRows.filter(function(r){
+    if(f === 'all') return true;
+    var a = String(r.action || '');
+    if(f === 'premium') return a.indexOf('premium') === 0;
+    if(f === 'errors') return a.indexOf('error') === 0;
+    if(f === 'content') return a.indexOf('announce') === 0 || a.indexOf('message') === 0 || a.indexOf('content') === 0;
+    if(f === 'notify') return a.indexOf('notify') === 0;
+    if(f === 'suggestions') return a.indexOf('suggestion') === 0;
+    return true;
+  });
+  if(!rows.length){ el.innerHTML = emptyState('مفيش نتائج','مفيش عمليات من النوع ده.'); return; }
+  rows = rows.slice().sort(function(a,b){ return Number(b.at||0) - Number(a.at||0); });
+  el.innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الوقت</th><th>العملية</th><th>على مين</th><th>اللي عملها</th><th>تفاصيل</th></tr></thead><tbody>'
+    + rows.map(function(r){
+        var label = AUDIT_LABELS[r.action] || r.action || '—';
+        return '<tr><td class="num">' + esc(fmtDate(r.at)) + '</td>'
+          + '<td>' + esc(label) + '<div class="meta" dir="ltr">' + esc(r.action || '') + '</div></td>'
+          + '<td dir="auto" style="word-break:break-all">' + esc(r.target || '—') + '</td>'
+          + '<td dir="auto">' + esc(r.actor || '—') + '</td>'
+          + '<td class="meta" dir="auto">' + esc(r.meta || '') + '</td></tr>';
+      }).join('')
+    + '</tbody></table></div><p class="meta" style="margin-top:8px">' + rows.length + ' عملية من ' + auditRows.length + '.</p>';
 }
 
 /* ====== active accounts ====== */
@@ -1379,7 +1699,8 @@ function loadVersion(){
 var TITLES = {
   overview:'نظرة عامة', suggestions:'الاقتراحات', errors:'الأخطاء',
   devices:'الأجهزة والمستخدمين', users:'المستخدمون وبرايم', usage:'الاستخدام', accounts:'الحسابات النشطة',
-  notify:'الإشعارات', announce:'الإعلانات', content:'المحتوى', release:'النسخ والتحميل'
+  notify:'الإشعارات', announce:'الإعلانات', content:'المحتوى', release:'النسخ والتحميل',
+  status:'حالة الموقع', audit:'سجل العمليات'
 };
 function showPane(name){
   Object.keys(TITLES).forEach(function(k){
@@ -1396,8 +1717,10 @@ function showPane(name){
   if(name==='notify') loadSent();
   if(name==='announce') loadAnnouncements();
   if(name==='users') loadUsers();
-  if(name==='usage'){ loadUsage(); measureSpeed(); loadTransfer(); }
+  if(name==='usage'){ loadUsage(); }
+  if(name==='status'){ renderSiteStatus(); loadTransfer(); }
   if(name==='accounts'){ loadAccounts(); }
+  if(name==='audit'){ loadAudit(); }
 }
 document.querySelectorAll('.side nav button').forEach(function(b){
   b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); });
@@ -1430,11 +1753,8 @@ document.addEventListener('click', function(e){
     if(t.getAttribute('data-aact')==='del') deleteAnnouncement(aid); else toggleAnnouncement(aid);
     return;
   }
-  if(t.hasAttribute('data-erract')){
-    var id = t.getAttribute('data-id');
-    fsPatch('errors/'+id,{status:t.getAttribute('data-erract')}).then(loadErrors).catch(function(err){ alert(err.message); });
-    return;
-  }
+  if(t.hasAttribute('data-errfix')){ markErrors(t.getAttribute('data-errfix'), 'done'); return; }
+  if(t.hasAttribute('data-erropen')){ markErrors(t.getAttribute('data-erropen'), 'new'); return; }
   if(t.hasAttribute('data-sort')){
     var k = t.getAttribute('data-sort');
     if(devSort.key===k) devSort.dir *= -1; else { devSort.key = k; devSort.dir = 1; }

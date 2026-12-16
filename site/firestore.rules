@@ -112,6 +112,23 @@ service cloud.firestore {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+    // سجل العمليات: الأدمن بس يقرا ويكتب، ومفيش تعديل أو حذف بعد الكتابة
+    match /audit_log/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+    // طلبات التحكم: اللوحة بتكتب الطلب، والعامل الآمن (service account) بينفّذه
+    match /admin_actions/{id} {
+      allow read, create, update: if isAdmin();
+    }
+    // الإعدادات عن بعد: التطبيق بيقرا من غير تسجيل دخول، والكتابة للأدمن بس
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config_history/{id} {
+      allow read, write: if isAdmin();
+    }
     // download click counter: the site increments by one, the admin reads it
     match /downloads/{id} {
       allow read, delete: if isAdmin();
