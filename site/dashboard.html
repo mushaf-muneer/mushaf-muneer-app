@@ -558,7 +558,6 @@ var RETRY = {
   usage: function(){ loadUsage(); },
   errors: function(){ loadErrors(); },
   accounts: function(){ loadAccounts(); },
-  transfer: function(){ loadTransfer(); },
   users: function(){ loadUsers(); },
   announce: function(){ loadAnnouncements(); },
   suggestions: function(){ loadSuggestions(); },
@@ -1435,8 +1434,7 @@ function renderUsage(){
   }
 }
 
-/* ====== hosting transfer (Cloud Monitoring snapshot, kept dated) ====== */
-var TRANSFER_LIMIT = 360000000;
+/* ====== helpers للعرض ====== */
 function fmtMB(bytes){
   var n = Number(bytes||0);
   if(n >= 1073741824) return (n/1073741824).toFixed(2) + ' جيجا';
@@ -1451,54 +1449,6 @@ function ageText(ms){
   if(h < 24) return 'قبل ' + h + ' ساعة';
   return 'قبل ' + Math.round(h/24) + ' يوم';
 }
-function loadTransfer(){
-  var el = $('transfer-body'); if(!el) return;
-  el.innerHTML = '<p class="meta">بيحمّل…</p>';
-  fsFetch(FS + '/metrics/hosting', {headers: authHeaders()}).then(function(r){
-    if(r.status === 404) return null;
-    if(!r.ok) throw new Error('قراءة حجم النقل رجعت ' + r.status);
-    return r.json();
-  }).then(function(doc){
-    if(!doc || !doc.fields) return renderTransfer(null);
-    var f = doc.fields, o = {};
-    Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
-    renderTransfer(o);
-  }).catch(function(e){ el.innerHTML = failState('transfer', e); });
-}
-function renderTransfer(o){
-  var el = $('transfer-body'); if(!el) return;
-  if(!o){ el.innerHTML = emptyState('مفيش قراءة محفوظة','مفيش أي قراءة لحجم النقل محفوظة على السيرفر.'); return; }
-  var month = Number(o.month_bytes||0);
-  var win = Number(o.window_bytes||0);
-  var at = Number(o.updated_at||0);
-  var age = at ? (Date.now() - at) : null;
-  var stale = (age === null) || (age > 6*3600*1000);
-  var pctMonth = Math.round(month / TRANSFER_LIMIT * 1000) / 10;
-
-  var html = '<div class="row" style="justify-content:space-between;align-items:baseline;gap:10px">'
-    + '<div><div class="stat__num' + (stale ? ' empty' : '') + '">' + esc(fmtMB(month)) + '</div>'
-    + '<div class="stat__label">إجمالي الشهر (قراءة محفوظة)</div></div>'
-    + '<span class="pill ' + (stale ? 'pill--seen' : 'pill--done') + '">' + (stale ? 'رقم مش حي' : 'قراءة حديثة') + '</span></div>';
-
-  if(win){
-    html += '<p class="meta" style="margin-top:10px">آخر نافذة مقاسة: <strong>' + esc(fmtMB(win)) + '</strong>'
-      + (o.window_start && o.window_end ? ' بين ' + esc(fmtDate(o.window_start)) + ' و' + esc(fmtDate(o.window_end)) : '')
-      + '</p>';
-  }
-  html += '<p class="meta" style="margin-top:6px">آخر قراءة: <strong>' + esc(at ? fmtDate(at) : '—') + '</strong>'
-    + (age !== null ? ' (' + esc(ageText(age)) + ')' : '') + '</p>';
-
-  if(stale){
-    html += '<div class="note" style="border-color:#e0c9a0;background:#fdf6e6;color:#7a5a12;margin-top:10px">'
-      + 'الرقم ده <strong>مش حي</strong> — بيمثل آخر قراءة محفوظة بتاريخ ' + esc(at ? fmtDate(at) : 'غير معروف')
-      + '. مفيش تحديث تلقائي دلوقتي، فالرقم مش بيوصف النهارده.</div>';
-  }
-  html += '<div class="note" style="margin-top:10px">حد خطة Spark هو 360 ميجا/يوم للتحميل، مش للشهر. '
-    + 'الشهر الحالي وصل ' + esc(pctMonth) + '% من رقم يوم واحد (' + esc(fmtMB(month)) + ' من ' + esc(fmtMB(TRANSFER_LIMIT)) + ')، '
-    + 'وده مؤشر تقريبي مش حساب للحد اليومي.</div>';
-  el.innerHTML = html;
-}
-
 /* ====== حالة الموقع: فحص حقيقي من المتصفح، بيتسجّل بتاريخه ====== */
 var SITE_STATUS_KEY = 'mushaf_site_status_v2';
 var STATUS_ROUTES = [
