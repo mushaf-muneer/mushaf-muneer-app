@@ -2,15 +2,15 @@
    بيخزّن صفحات الموقع العامة عشان تشتغل من غير إنترنت.
    مبيلمسش /dashboard ولا /stats (صفحات أدمن) ولا /download/ (ملفات APK) ولا /version.json. */
 
-var CACHE = 'mushaf-site-v5';
+var CACHE = 'mushaf-site-v8';
 var PRECACHE = [
   '/',
   '/sources',
   '/install',
   '/manifest.webmanifest',
   '/assets/apple-touch-icon.png',
-  '/assets/site.css?v=7',
-  '/assets/site.js?v=8',
+  '/assets/site.css?v=10',
+  '/assets/site.js?v=16',
   '/assets/favicon.svg',
   '/assets/icon-192.png',
   '/assets/icon-512.png',

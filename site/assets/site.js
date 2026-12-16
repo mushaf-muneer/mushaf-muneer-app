@@ -57,8 +57,10 @@
         actions.innerHTML =
           '<a class="btn btn--primary" href="' + url + '" rel="noopener">' +
           '<svg aria-hidden="true"><use href="#i-download"/></svg>نزّل التطبيق</a>' +
-          '<a class="btn btn--ghost" href="/sources">المصادر والتراخيص</a>' +
-          (bits.length ? '<p class="small muted" style="flex-basis:100%;margin:0">' + bits.join(" · ") + "</p>" : "");
+          '<p class="dl-meta">' +
+            (bits.length ? bits.join(" · ") + ' · ' : '') +
+            '<a href="/sources">المصادر والتراخيص</a>' +
+          '</p>';
         if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> متاح للتحميل';
         var copy = document.getElementById("dl-copy");
         if (copy) {
@@ -68,7 +70,7 @@
       } else {
         actions.innerHTML =
           '<span class="btn btn--primary" aria-disabled="true">قريبًا</span>' +
-          '<a class="btn btn--ghost" href="/sources">شوف المصادر والتراخيص</a>';
+          '<p class="dl-meta"><a href="/sources">شوف المصادر والتراخيص</a></p>';
         if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-clock"/></svg> النسخة الأولى بتتجهّز';
         var copy2 = document.getElementById("dl-copy");
         if (copy2) {
@@ -79,11 +81,41 @@
     }
   }
 
-  renderRelease(null);
+  /* حالة التحميل: ما نقولش "قريبًا" قبل ما نعرف — النسخة موجودة فعلاً */
+  function renderLoading() {
+    if (!actions) return;
+    actions.innerHTML =
+      '<span class="btn btn--primary" aria-disabled="true">بيتجهّز…</span>' +
+      '<p class="dl-meta">بنجيب بيانات آخر إصدار…</p>';
+    if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-clock"/></svg> بيتحمّل';
+  }
+  /* لو version.json نفسه فشل: نسيب طريق واضح بدل ما الصفحة تبان مكسورة */
+  var RELEASES = "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/latest";
+  function renderUnavailable() {
+    for (var i = 0; i < ctas.length; i++) {
+      var el = ctas[i];
+      el.setAttribute("href", RELEASES);
+      el.removeAttribute("aria-disabled");
+      el.removeAttribute("tabindex");
+      var label = el.querySelector(".btn__label");
+      if (label) label.textContent = "افتح صفحة التحميل";
+    }
+    if (!actions) return;
+    actions.innerHTML =
+      '<a class="btn btn--primary" href="' + RELEASES + '" rel="noopener">' +
+      '<svg aria-hidden="true"><use href="#i-download"/></svg>افتح صفحة التحميل</a>' +
+      '<p class="dl-meta">تعذّر تحميل بيانات آخر إصدار من الموقع · ' +
+      '<a href="/sources">المصادر والتراخيص</a></p>';
+    if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-clock"/></svg> بيانات الإصدار مش متاحة دلوقتي';
+    var copy = document.getElementById("dl-copy");
+    if (copy) copy.textContent = "زرار التحميل بيودّي على صفحة الإصدارات الرسمية. جرّب تحديث الصفحة لو الزرار مش شغال.";
+  }
+
+  renderLoading();
   fetch("/version.json", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (rel) { if (rel) renderRelease(rel); })
-    .catch(function () {});
+    .then(function (rel) { if (rel && rel.url) renderRelease(rel); else renderUnavailable(); })
+    .catch(function () { renderUnavailable(); });
 
   /* ---- PWA: service worker + install button -------------------------- */
   if ("serviceWorker" in navigator) {
