@@ -1,0 +1,26 @@
+{
+  "name": "قرآن كريم — المصحف والمواقيت والأذكار",
+  "short_name": "قرآن كريم",
+  "description": "موقع تطبيق قرآن كريم: المصحف كامل، مواقيت الصلاة، القبلة، الأذكار والسبحة، الاستماع، الأدعية والأحاديث. صدقة جارية على روح منير عيد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#fcf7ea",
+  "theme_color": "#16233f",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "نزّل التطبيق", "url": "/#download" },
+    { "name": "المصادر والتراخيص", "url": "/sources" },
+    { "name": "خطوات التثبيت", "url": "/install" }
+  ]
+}

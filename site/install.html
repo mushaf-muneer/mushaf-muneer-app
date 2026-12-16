@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تثبيت الموقع — قرآن كريم</title>
+<meta name="description" content="خطوات تثبيت موقع قرآن كريم على الكمبيوتر والآيفون والأندرويد: أيقونة على الشاشة، فتح أسرع، ونسخة من الصفحة تشتغل من غير إنترنت.">
+<meta name="theme-color" content="#16233f">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://mushaf-muneer.web.app/install">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="قرآن كريم">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kufi-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/naskh-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=7">
+<style>
+  .inst{padding:38px 0 10px}
+  .inst .h1{font-size:clamp(26px,5vw,42px);line-height:1.25;margin:10px 0 12px}
+  .inst .lead{max-width:62ch}
+  .inst-note{background:#fff6f2;border:1px solid #e8c3b8;border-radius:14px;padding:14px 16px;margin:18px 0;font-size:15px;color:#4a2f27;line-height:1.8}
+  .inst-note strong{color:#6f2a1c}
+  .steps{display:grid;gap:14px;margin-top:16px}
+  @media(min-width:820px){.steps{grid-template-columns:1fr 1fr 1fr}}
+  .step{background:var(--card);border:1px solid rgba(22,35,63,.10);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .step__head{display:flex;align-items:center;gap:10px}
+  .step__icon{width:40px;height:40px;border-radius:11px;background:var(--green-soft);display:grid;place-items:center;flex:0 0 auto}
+  .step h2{font-size:17px;color:var(--navy);margin:0}
+  .step ol{margin:6px 0 0;padding-inline-start:20px}
+  .step li{margin-bottom:8px;line-height:1.8;font-size:15px;color:var(--ink)}
+  .step .small{color:var(--ink-2);font-size:13.5px;line-height:1.7}
+  .ui{display:inline-block;background:#eef2f8;border:1px solid rgba(22,35,63,.12);border-radius:6px;padding:1px 7px;font-size:13px;color:var(--navy);white-space:nowrap}
+  .notify{background:var(--card);border:1px solid rgba(22,35,63,.10);border-radius:16px;padding:18px;margin-top:18px}
+  .notify h2{font-size:17px;color:var(--navy);margin:0 0 6px}
+  .notify .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;pointer-events:none}
+  .inst-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .diagram{width:100%;height:auto;display:block;border-radius:10px;background:#fbf7ec;border:1px solid rgba(22,35,63,.08)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="header" id="top">
+  <div class="wrap header__inner">
+    <a class="brand" href="/" aria-label="قرآن كريم — الصفحة الرئيسية">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/><path d="M12 6.4v10.2"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">قرآن كريم</span>
+        <span class="brand__sub">صدقة جارية على روح منير عيد</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="/#features">المميزات</a>
+      <a href="/#prayer">المواقيت</a>
+      <a href="/sources">المصادر</a>
+      <a href="/install" aria-current="page">التثبيت</a>
+    </nav>
+    <a class="btn btn--primary" href="/#download">نزّل التطبيق</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="inst">
+    <div class="wrap">
+      <span class="eyebrow">التثبيت</span>
+      <h1 class="h1">ثبّت الموقع على جهازك</h1>
+      <p class="lead">
+        الموقع بيشتغل كتطبيق ويب (PWA): أيقونة على الشاشة، فتح أسرع، وصفحة التعريف والمصادر
+        بتفضل متاحة من غير إنترنت.
+      </p>
+
+      <div class="inst-note">
+        <strong>قبل ما تبدأ:</strong>
+        التطبيق الكامل — المصحف كامل بخط عثماني، المواقيت، القبلة، الأذكار والسبحة، والاستماع أوفلاين —
+        ده تطبيق أندرويد منفصل، مش الموقع. تثبيت الموقع بيديك وصول سريع للصفحة والمصادر،
+        ومش بديل عن التطبيق على الآيفون.
+        <p class="small" style="margin-top:12px">
+        الخصوصية: التطبيق بيبعت إحصائيات تثبيت واستخدام مجهولة وتقارير أخطاء على Google Firebase،
+        والحساب اختياري، والموقع بيتحسب على جهازك. التفاصيل في <a href="/privacy">سياسة الخصوصية</a>.
+      </p>
+      <div class="inst-cta">
+          <a class="btn btn--primary" href="/#download" id="dl-link">تحميل تطبيق أندرويد</a>
+          <a class="btn btn--ghost" href="/#features">شوف المميزات</a>
+        </div>
+        <p class="small" id="ver-line" style="margin-top:8px;color:var(--ink-2)"></p>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6b4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 18h6"/></svg>
+            </span>
+            <h2>كمبيوتر — Chrome أو Edge</h2>
+          </div>
+          <ol>
+            <li>افتح <span dir="ltr">mushaf-muneer.web.app</span> في كروم أو إيدج.</li>
+            <li>دوس على أيقونة التثبيت اللي بتظهر في آخر شريط العنوان (مربع وعليه سهم لتحت)، أو من القائمة: <span class="ui">⋮</span> ← «تثبيت التطبيق» / «Install».</li>
+            <li>أكّد «تثبيت»، وهتلاقي «قرآن كريم» في قائمة البرامج وفي سطح المكتب.</li>
+          </ol>
+          <p class="small">لو الأيقونة مش ظاهرة، دوّر على «ثبّت الموقع» في قائمة المتصفح. لازم الموقع يفتح على https — وهو كذلك.</p>
+        </div>
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6b4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+            </span>
+            <h2>آيفون وآيباد — Safari</h2>
+          </div>
+          <ol>
+            <li>افتح الموقع في <strong>Safari</strong> (مش كروم، لأن الإضافة للشاشة الرئيسية على الآيفون من Safari بس).</li>
+            <li>دوس على زرار المشاركة <span class="ui">􀈂 مشاركة</span> في آخر الشاشة.</li>
+            <li>اختار «إضافة إلى الشاشة الرئيسية» (Add to Home Screen) ثم «إضافة».</li>
+          </ol>
+          <p class="small">الأيقونة هتظهر على الشاشة الرئيسية وتفتح الموقع بشكل مستقل من غير شريط المتصفح.</p>
+        </div>
+
+        <div class="step">
+          <div class="step__head">
+            <span class="step__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6b4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7.6 10.2 4.4 4.4 4.4-4.4"/><path d="M4.5 20.5h15"/></svg>
+            </span>
+            <h2>أندرويد</h2>
+          </div>
+          <ol>
+            <li>للتطبيق الكامل: نزّل ملف الـ APK من <a href="/#download">صفحة التحميل</a> واسمح بالتثبيت من مصادر غير معروفة لو المتصفح سأل.</li>
+            <li>لتثبيت الموقع نفسه: من كروم <span class="ui">⋮</span> ← «إضافة إلى الشاشة الرئيسية».</li>
+          </ol>
+          <p class="small">تطبيق أندرويد بيديك المصحف والمواقيت أوفلاين. الموقع بيديك صفحة سريعة ومصادر.</p>
+        </div>
+
+      </div>
+
+      <div class="notify">
+        <h2>إشعارات الموقع على الكمبيوتر</h2>
+        <p class="small" style="color:var(--ink-2)">
+          تقدر تفعّل إشعارات من الموقع على الكمبيوتر (كروم أو إيدج) — بتظهر في نظام التشغيل.
+          الإشعارات دي محلية من الصفحة، يعني بتوصل لما الصفحة أو الـ service worker شغالين،
+          مش إشعارات فورية من سيرفر زي تطبيق الأندرويد.
+        </p>
+        <div class="row">
+          <button class="btn" id="notify-btn" type="button">فعّل الإشعارات</button>
+          <button class="btn btn--ghost" id="notify-test" type="button">جرّب إشعار</button>
+          <span class="small" id="notify-note" style="color:var(--ink-2)"></span>
+        </div>
+        <p class="small" style="color:var(--ink-2);margin-top:10px">
+          على الآيفون: إشعارات الويب محتاجة iOS 16.4 أو أحدث، ولازم الموقع يكون مضاف للشاشة الرئيسية الأول.
+        </p>
+      </div>
+
+      <div class="notify" id="install-box">
+        <h2>تثبيت بأمر واحد</h2>
+        <p class="small" style="color:var(--ink-2)">لو متصفحك بيدعم التثبيت المباشر، الزرار ده بيفتح نافذة التثبيت.</p>
+        <div class="row">
+          <button class="btn" id="install-btn" type="button">ثبّت التطبيق</button>
+          <span class="small" id="install-note" style="color:var(--ink-2)"></span>
+        </div>
+      </div>
+
+      <p class="small" style="color:var(--ink-2);margin-top:22px">
+        الصور فوق رسومات توضيحية للخطوات، مش صور من أجهزة. لو عايز صور حقيقية من شاشات الأجهزة،
+        محتاجين نصورها من موبايل وكمبيوتر حقيقيين.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/><path d="M12 6.4v10.2"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">قرآن كريم</span>
+          <span class="brand__sub">صدقة جارية على روح منير عيد</span>
+        </span>
+      </div>
+      <nav class="footer__links" aria-label="روابط الفوتر">
+        <a href="/#features">المميزات</a>
+        <a href="/#prayer">المواقيت</a>
+        <a href="/privacy">الخصوصية</a>
+        <a href="/sources">المصادر والتراخيص</a>
+        <a href="/install" aria-current="page">التثبيت</a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <span>تطبيق مجاني، مفيش إعلانات، ومفيش بيع بيانات.</span>
+      <span>آخر تحديث للموقع: 16 ديسمبر 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=8" defer></script>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+  }
+  fetch('/version.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(v){
+    var el = document.getElementById('ver-line');
+    if(!el || !v || !v.version) return;
+    var mbn = v.size ? v.size/1048576 : 0;
+    var mb = mbn ? (mbn >= 10 ? String(Math.round(mbn)) : mbn.toFixed(1)) + ' ميجا' : '';
+    el.textContent = 'الإصدار الحالي: ' + v.version + (v.versionCode ? ' (build ' + v.versionCode + ')' : '') + (mb ? ' · ' + mb : '');
+    // زرار التحميل في /install بياخد اللينك من version.json على طول (دلوقتي على GitHub Releases)
+    var dl = document.getElementById('dl-link');
+    if (dl && typeof v.url === 'string' && /^https:\/\//i.test(v.url.trim())) {
+      dl.setAttribute('href', v.url.trim());
+      dl.setAttribute('rel', 'noopener');
+    }
+  }).catch(function(){});
+  var deferred = null;
+  var btn = document.getElementById('install-btn'), note = document.getElementById('install-note');
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; if(note) note.textContent = 'المتصفح جاهز للتثبيت.'; });
+  if (btn) btn.addEventListener('click', function(){
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; if(note) note.textContent = 'اتنفذ طلب التثبيت.'; }); }
+    else if (note) note.textContent = 'المتصفح ده مش بيعرض التثبيت المباشر — اتبع خطوات المتصفح اللي فوق.';
+  });
+
+  var nBtn = document.getElementById('notify-btn'), nTest = document.getElementById('notify-test'), nNote = document.getElementById('notify-note');
+  function say(t){ if(nNote) nNote.textContent = t; }
+  if (!('Notification' in window)) { if(nBtn){ nBtn.setAttribute('aria-disabled','true'); } say('المتصفح ده مش بيدعم الإشعارات.'); }
+  else {
+    if (Notification.permission === 'granted') say('الإشعارات مفعّلة.');
+    else if (Notification.permission === 'denied') { if(nBtn) nBtn.setAttribute('aria-disabled','true'); say('الإشعارات مرفوضة من إعدادات المتصفح — لازم تسمح بها من إعدادات الموقع.'); }
+    if (nBtn) nBtn.addEventListener('click', function(){
+      Notification.requestPermission().then(function(p){
+        if (p === 'granted') { say('الإشعارات مفعّلة.'); }
+        else { say('الإشعارات مرفوضة — تقدر تغيّرها من إعدادات الموقع في المتصفح.'); }
+      });
+    });
+  }
+  if (nTest) nTest.addEventListener('click', function(){
+    if (!('Notification' in window) || Notification.permission !== 'granted') { say('لازم تفعّل الإشعارات الأول.'); return; }
+    navigator.serviceWorker.ready.then(function(reg){
+      reg.showNotification('قرآن كريم', {
+        body: 'دي تجربة إشعار من الموقع. لو ظهرت، الإشعارات شغالة.',
+        icon: '/assets/icon-192.png', badge: '/assets/icon-192.png', dir: 'rtl', lang: 'ar', tag: 'mushaf-test'
+      });
+      say('اتبعت إشعار تجريبي.');
+    }).catch(function(){ say('مقدرتش أبعت الإشعار — الـ service worker مش جاهز.'); });
+  });
+})();
+</script>
+</body>
+</html>

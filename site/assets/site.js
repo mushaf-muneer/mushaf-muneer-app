@@ -1,0 +1,159 @@
+/* ==========================================================================
+   قرآن كريم — site behaviour
+   The download link lives in ONE place: DOWNLOAD.url below.
+   Fill it when the APK has a real, working URL; the button appears by itself.
+   ========================================================================== */
+(function () {
+  /* ---- download call to action ---------------------------------------
+     The release is described in ONE place: /version.json.
+     While that file is absent, every download button reads "قريبًا" and is
+     disabled, so nothing on this page can ever point at a dead link.
+     ------------------------------------------------------------------ */
+  var actions = document.getElementById("dl-actions");
+  var status  = document.getElementById("dl-status");
+  var ctas    = document.querySelectorAll("[data-dl]");
+
+  function humanSize(bytes) {
+    var b = Number(bytes) || 0;
+    if (!b) return "";
+    var mb = b / 1048576;
+    return (mb >= 10 ? String(Math.round(mb)) : mb.toFixed(1)) + " ميجا";
+  }
+  function humanDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return "";
+    try {
+      return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    } catch (e) { return iso; }
+  }
+  function renderRelease(rel) {
+    var url = rel && typeof rel.url === "string" ? rel.url.trim() : "";
+    var live = /^https:\/\//i.test(url);
+
+    for (var i = 0; i < ctas.length; i++) {
+      var el = ctas[i], label = el.querySelector(".btn__label");
+      if (live) {
+        el.setAttribute("href", url);
+        el.removeAttribute("aria-disabled");
+        el.removeAttribute("tabindex");
+        if (label) label.textContent = "نزّل التطبيق";
+      } else {
+        el.setAttribute("href", "#download");
+        el.setAttribute("aria-disabled", "true");
+        el.setAttribute("tabindex", "-1");
+        if (label) label.textContent = "قريبًا";
+      }
+    }
+
+    if (actions) {
+      if (live) {
+        var bits = [];
+        if (rel.version) bits.push("الإصدار " + rel.version);
+        var sz = humanSize(rel.size);
+        if (sz) bits.push(sz);
+        var dt = humanDate(rel.date);
+        if (dt) bits.push(dt);
+        actions.innerHTML =
+          '<a class="btn btn--primary" href="' + url + '" rel="noopener">' +
+          '<svg aria-hidden="true"><use href="#i-download"/></svg>نزّل التطبيق</a>' +
+          '<a class="btn btn--ghost" href="/sources">المصادر والتراخيص</a>' +
+          (bits.length ? '<p class="small muted" style="flex-basis:100%;margin:0">' + bits.join(" · ") + "</p>" : "");
+        if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg> متاح للتحميل';
+        var copy = document.getElementById("dl-copy");
+        if (copy) {
+          copy.textContent = "النسخة " + (rel.version || "") + " جاهزة للتحميل. حمّل الملف من هنا مباشرة، " +
+            "والموقع ده هو المكان الرسمي الوحيد للتحميل.";
+        }
+      } else {
+        actions.innerHTML =
+          '<span class="btn btn--primary" aria-disabled="true">قريبًا</span>' +
+          '<a class="btn btn--ghost" href="/sources">شوف المصادر والتراخيص</a>';
+        if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-clock"/></svg> النسخة الأولى بتتجهّز';
+        var copy2 = document.getElementById("dl-copy");
+        if (copy2) {
+          copy2.textContent = "لينك التحميل بيتحط هنا أول ما النسخة تطلع، والموقع ده هو المكان الرسمي الوحيد للتحميل. " +
+            "الزرار هيتفعّل لوحده في نفس اللحظة.";
+        }
+      }
+    }
+  }
+
+  renderRelease(null);
+  fetch("/version.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) { if (rel) renderRelease(rel); })
+    .catch(function () {});
+
+  /* ---- PWA: service worker + install button -------------------------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
+  var pwaBtn = document.getElementById("pwa-install");
+  var pwaNote = document.getElementById("pwa-note");
+  var pwaPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    pwaPrompt = e;
+    if (pwaNote) pwaNote.textContent = "المتصفح جاهز — دوس «ثبّت الموقع».";
+  });
+  if (pwaBtn) {
+    pwaBtn.addEventListener("click", function () {
+      if (pwaPrompt) {
+        pwaPrompt.prompt();
+        pwaPrompt.userChoice.then(function () {
+          pwaPrompt = null;
+          if (pwaNote) pwaNote.textContent = "اتنفذ طلب التثبيت.";
+        });
+      } else if (pwaNote) {
+        pwaNote.textContent = "المتصفح ده مش بيعرض التثبيت المباشر — افتح «خطوات التثبيت لكل جهاز».";
+      }
+    });
+  }
+
+  /* ---- عدّاد ضغطات التحميل (مش عدّاد تحميلات مكتملة) ------------------ */
+  var COUNT_URL = "https://firestore.googleapis.com/v1/projects/mushaf-muneer/databases/(default)/documents:commit";
+  function countDownloadClick() {
+    var body = { writes: [{ transform: {
+      document: "projects/mushaf-muneer/databases/(default)/documents/downloads/current",
+      fieldTransforms: [{ fieldPath: "count", increment: { integerValue: "1" } }]
+    } }] };
+    try {
+      fetch(COUNT_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("[data-dl], #dl-actions a[href^='https://']") : null;
+    if (a) countDownloadClick();
+  }, true);
+
+  /* ---- sticky header shadow ----------------------------------------- */
+  var header = document.querySelector(".header");
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle("is-stuck", window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* ---- reveal on scroll --------------------------------------------- */
+  var items = document.querySelectorAll(".reveal");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!("IntersectionObserver" in window) || reduce) {
+    items.forEach(function (el) { el.classList.add("is-in"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-in");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+  items.forEach(function (el) { io.observe(el); });
+})();

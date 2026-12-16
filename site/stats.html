@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إحصائيات الاستخدام — قرآن كريم</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16233f">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kufi-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/naskh-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Kufi";src:url("assets/fonts/kufi-400.woff2") format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Naskh";src:url("assets/fonts/naskh-400.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--cream:#fcf7ea;--card:#fffdf7;--navy:#16233f;--navy-2:#22324d;--gold:#c9a227;--green:#2f6b4f;--green-soft:#e6eee2;
+  --ink:#1b2a27;--ink-2:#46554f;--line:rgba(22,35,63,.12);--bad:#a33325;--bad-soft:#fbe9e4;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Naskh",system-ui,sans-serif;font-size:16px;line-height:1.7}
+h1,h2,h3,button,.kufi,th{font-family:"Kufi",system-ui,sans-serif;font-weight:400}
+a{color:#1f4f7a}
+.hidden{display:none !important}
+.meta{color:var(--ink-2);font-size:13px;margin:2px 0}
+.bad{color:var(--bad)} .ok{color:var(--green)}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 80% -10%,#f1e7cd 0%,transparent 60%),var(--cream)}
+.gate__card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 18px 50px rgba(22,35,63,.08)}
+.gate h1{font-size:22px;color:var(--navy);margin:0 0 4px}
+label{display:block;font-family:"Kufi",system-ui,sans-serif;font-size:13px;color:var(--ink-2);margin:12px 0 6px}
+input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:"Naskh",system-ui,sans-serif;font-size:15px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid transparent;background:var(--navy);color:#fff;font-size:14px;cursor:pointer;font-family:"Kufi",system-ui,sans-serif}
+.btn:hover{background:var(--navy-2)}
+.btn--ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+.btn--wide{width:100%;justify-content:center;margin-top:18px}
+.top{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0}
+.top .meta{color:#b9c4d8;margin:0}
+.main{max-width:1300px;margin:0 auto;padding:22px}
+.grid{display:grid;gap:14px}
+.grid--stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:720px){.grid--stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1200px){.grid--stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat__num{font-family:"Kufi",system-ui,sans-serif;font-size:28px;color:var(--navy);line-height:1.2}
+.stat__num.empty{font-size:15px;color:var(--ink-2)}
+.stat__label{font-size:13px;color:var(--ink-2);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px}
+.card h2{font-size:17px;color:var(--navy);margin:0 0 2px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--ink-2)}
+td.num{font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--green-soft);overflow:hidden;min-width:60px}
+.bar > i{display:block;height:100%;background:var(--green)}
+.empty-state{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--ink-2);background:#fbf7ec;margin-top:10px}
+.empty-state strong{display:block;color:var(--navy);font-family:"Kufi",system-ui,sans-serif;font-size:15px;margin-bottom:4px}
+.split{display:grid;gap:14px}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr}}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:10px;overflow:hidden}
+.bars__col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bars__bar{width:100%;background:linear-gradient(180deg,#2f7d4f,#1f5c39);border-radius:6px 6px 0 0;min-height:0}
+.bars__val{font-size:10px;color:var(--ink-2)}
+.bars__lab{font-size:9px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:520px){.bars{height:130px;gap:2px}.bars__lab{font-size:8px}.bars__val{font-size:9px}}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.tw table{min-width:0}
+td[dir="auto"]{white-space:normal}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate__card">
+    <h1>إحصائيات الاستخدام</h1>
+    <p class="meta">دخول بحساب الأدمن — نفس الحساب اللي بيدخل لوحة التحكم.</p>
+    <label for="email">الإيميل</label>
+    <input id="email" type="email" autocomplete="username" placeholder="sadkagara@gmail.com">
+    <label for="pass">الباسورد</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button class="btn btn--wide" id="signin">دخول</button>
+    <p class="meta" id="gate-note" style="margin-top:12px"></p>
+    <p class="meta" style="margin-top:14px"><a href="/dashboard">لوحة التحكم</a> · <a href="/">الموقع</a></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top">
+    <div>
+      <h1>إحصائيات الاستخدام</h1>
+      <p class="meta" id="sub">من مجموعة installs على Firestore — أرقام حقيقية بس، وأي رقم مالوش بيانات مكتوب فيه «مفيش بيانات لسه».</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn--ghost" id="refresh" style="color:#fff;border-color:rgba(255,255,255,.3)">تحديث</button>
+      <button class="btn btn--ghost" id="signout" style="color:#fff;border-color:rgba(255,255,255,.3)">خروج</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="grid grid--stats" id="stats"></div>
+
+    <div class="grid grid--stats" id="usage-stats" style="margin-top:14px"></div>
+
+    <div class="card">
+      <h2>الاستخدام — آخر 14 يوم</h2>
+      <p class="meta">من مجموعة <code dir="ltr">usage</code> على Firestore: مستند واحد لكل يوم. اليوم اللي مش موجود بيتحسب «—» في الجدول وصفر في الرسم.</p>
+      <div id="usage-chart"></div>
+      <div class="tw" id="usage-table"></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h2>أكثر 10 شاشات</h2>
+        <p class="meta">مجمّعة على آخر 14 يوم.</p>
+        <div id="usage-screens"></div>
+      </div>
+      <div class="card">
+        <h2>متوسط آخر 30 يوم</h2>
+        <p class="meta">متوسط الدقايق لكل جلسة، على الأيام اللي فيها بيانات بس.</p>
+        <div id="usage-avg"></div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h2>الأجهزة (model)</h2>
+        <p class="meta">التثبيتات مجمّعة على اسم الموديل.</p>
+        <div id="by-model"></div>
+      </div>
+      <div class="card">
+        <h2>النسخ (versionName)</h2>
+        <p class="meta">التثبيتات مجمّعة على نسخة التطبيق.</p>
+        <div id="by-version"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>الإعلانات</h2>
+      <p class="meta">آخر الإعلانات المحفوظة وحالتها — بتتكتب من <a href="/dashboard">لوحة التحكم</a>.</p>
+      <div id="ann-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>مشتركو برايم</h2>
+      <p class="meta">من مجموعة <code dir="ltr">users</code> — الاشتراك بيتفعّل من <a href="/dashboard">لوحة التحكم</a>.</p>
+      <div id="premium-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>آخر تثبيتات</h2>
+      <p class="meta">أحدث 20 صف من installs.</p>
+      <div id="recent"></div>
+    </div>
+
+    <p class="meta" id="fields-note" style="margin-top:16px"></p>
+  </div>
+</div>
+
+<script>
+var CONFIG = {
+  apiKey: 'AIzaSyC1jgrJlPSLcuN_HUbEELUC9C51KFYG09Y',
+  projectId: 'mushaf-muneer'
+};
+var FS = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId + '/databases/(default)/documents';
+var session = { token: '', uid: '', email: '' };
+
+/* أسماء الحقول اللي بنقراها من كل مستند — في مكان واحد عشان تتظبط بسهولة */
+var FIELDS = {
+  /* الأسماء الرسمية اللي التطبيق بيكتبها، وبعدها بدائل احتياطية */
+  lastSeen: ['last_seen', 'lastSeen', 'lastOpenAt', 'updatedAt'],
+  opens:    ['opens', 'openCount', 'launches'],
+  model:    ['model', 'deviceModel', 'device'],
+  version:  ['versionName', 'version', 'appVersion'],
+  android:  ['android', 'androidVersion', 'sdk'],
+  firstSeen:['first_seen', 'firstSeen', 'createdAt']
+};
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function val(f){ if(!f) return ''; if(f.stringValue!=null) return f.stringValue; if(f.integerValue!=null) return Number(f.integerValue);
+  if(f.doubleValue!=null) return Number(f.doubleValue); if(f.booleanValue!=null) return f.booleanValue; if(f.timestampValue!=null) return f.timestampValue; return ''; }
+function pick(o, names){ for(var i=0;i<names.length;i++){ var v=o[names[i]]; if(v!==undefined && v!==null && v!=='') return v; } return ''; }
+function authHeaders(){ return {'authorization':'Bearer '+session.token,'content-type':'application/json'}; }
+function toMs(v){ if(v==='' || v==null) return 0; if(typeof v==='number') return v; var n=Number(v); if(!isNaN(n) && String(v).trim()!=='') return n; var d=new Date(v); return isNaN(d)?0:d.getTime(); }
+function fmtDate(v){ if(!v) return '—'; var d=new Date(toMs(v)); if(isNaN(d)) return String(v);
+  try{ return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(d);}catch(e){ return String(v);} }
+function emptyState(t,s){ return '<div class="empty-state"><strong>'+esc(t)+'</strong><span>'+esc(s||'')+'</span></div>'; }
+
+
+function saveSession(){
+  try { sessionStorage.setItem('mushaf_admin', JSON.stringify({token:session.token, uid:session.uid, email:session.email, exp:Date.now()+55*60*1000})); } catch(e){}
+}
+function restoreSession(){
+  try {
+    var raw = sessionStorage.getItem('mushaf_admin');
+    if(!raw) return false;
+    var s = JSON.parse(raw);
+    if(!s || !s.token || !s.exp || Date.now() > s.exp) return false;
+    session = {token:s.token, uid:s.uid, email:s.email};
+    return true;
+  } catch(e){ return false; }
+}
+function signIn(){
+  var email=$('email').value.trim(), pass=$('pass').value;
+  if(!email||!pass){ $('gate-note').textContent='اكتب الإيميل والباسورد.'; return; }
+  $('gate-note').textContent='بيدخل…';
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CONFIG.apiKey,{
+    method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({email:email,password:pass,returnSecureToken:true})})
+    .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+    .then(function(res){
+      if(!res.ok){ $('gate-note').textContent='الدخول ماحصلش: '+((res.d.error&&res.d.error.message)||'خطأ'); return; }
+      session.token=res.d.idToken; session.uid=res.d.localId; session.email=res.d.email;
+      $('pass').value='';
+      saveSession();
+      $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+      load();
+    }).catch(function(e){ $('gate-note').textContent='مشكلة شبكة: '+e.message; });
+}
+function signOut(){ try { sessionStorage.removeItem('mushaf_admin'); } catch(e){} session={token:'',uid:'',email:''}; $('app').classList.add('hidden'); $('gate').classList.remove('hidden'); $('gate-note').textContent=''; }
+
+var usersInfo = {total:null, premium:null, rows:[], err:''};
+function loadUsers(){
+  fetch(FS + '/users?pageSize=300', {headers: authHeaders()}).then(function(r){
+    if(r.status===403) throw new Error('مفيش صلاحية قراءة على users (403).');
+    if(!r.ok) throw new Error('قراءة users رجعت '+r.status);
+    return r.json();
+  }).then(function(d){
+    var rows=(d.documents||[]).map(function(doc){
+      var f=doc.fields||{}, o={_id:doc.name.split('/').pop()};
+      Object.keys(f).forEach(function(k){ o[k]=val(f[k]); });
+      return o;
+    });
+    var now=Date.now();
+    usersInfo.rows=rows;
+    usersInfo.total=rows.length;
+    usersInfo.premium=rows.filter(function(u){
+      var until=Number(u.premium_until||0);
+      return u.premium===true && (!until || until>now);
+    }).length;
+    render(window.__rows||[]);
+  }).catch(function(e){
+    usersInfo.total=null; usersInfo.premium=null; usersInfo.err=e.message;
+    render(window.__rows||[]);
+  });
+}
+function renderPremium(){
+  if(usersInfo.total===null){ $('premium-list').innerHTML=emptyState('مفيش بيانات لسه', usersInfo.err||'مفيش قراءة من users.'); return; }
+  var now=Date.now();
+  var act=usersInfo.rows.filter(function(u){ var until=Number(u.premium_until||0); return u.premium===true && (!until || until>now); });
+  if(!act.length){ $('premium-list').innerHTML=emptyState('مفيش بيانات لسه','مفيش حساب مفعّل عليه برايم لحد الآن.'); return; }
+  $('premium-list').innerHTML='<table><thead><tr><th>المستخدم</th><th>لحد تاريخ</th></tr></thead><tbody>'+
+    act.map(function(u){ return '<tr><td dir="auto">'+esc(u.email||u.phone||u.name||u._id)+'</td><td class="num">'+esc(Number(u.premium_until||0)?fmtDate(u.premium_until):'مفتوح')+'</td></tr>'; }).join('')+
+    '</tbody></table><p class="meta">'+act.length+' حساب مفعّل.</p>';
+}
+/* ====== usage: مجموعة usage اليومية ====== */
+var usageRows = [];
+function usageDate(o){ var d = o.date || o.day || o._id || ''; return String(d).slice(0,10); }
+function usageNum(o, keys){ for(var i=0;i<keys.length;i++){ var v=o[keys[i]]; if(v!==undefined && v!==null && v!==''){ var n=Number(v); if(!isNaN(n)) return n; } } return null; }
+function usageScreens(o){
+  var p = o.screens || o.pages || o.top_screens || o.topScreens || o.top_pages || o.topPages;
+  var out = {};
+  if(!p) return out;
+  if(Array.isArray(p)){
+    p.forEach(function(x){
+      if(!x) return;
+      if(typeof x === 'string'){ out[x] = (out[x]||0)+1; return; }
+      var k = x.path || x.name || x.screen || x.id;
+      if(k) out[String(k)] = Number(x.count || x.n || x.opens || 0) || 0;
+    });
+    return out;
+  }
+  if(typeof p === 'object'){ Object.keys(p).forEach(function(k){ out[k] = Number(p[k])||0; }); }
+  return out;
+}
+function dayList(n){ var out=[], base=new Date(); for(var i=n-1;i>=0;i--){ var d=new Date(base.getTime()-i*86400000); out.push(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(d)); } return out; }
+function failState(key, err){
+  var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
+  return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
+    + '<strong style="color:#8a2b2b">تعذّر تحميل البيانات</strong><span>'+esc(msg)+'</span>'
+    + '<button class="btn btn--ghost" data-retry="'+esc(key)+'" style="margin-top:10px">حاول تاني</button></div>';
+}
+function fsList(path, pageSize){
+  return fetch(FS + '/' + path + '?pageSize=' + (pageSize||300), {headers: authHeaders()})
+    .then(function(r){
+      if(r.status === 403) throw new Error('مفيش صلاحية قراءة على ' + path + ' (403). راجع قواعد Firestore.');
+      if(!r.ok) throw new Error('قراءة ' + path + ' رجعت ' + r.status);
+      return r.json();
+    }).then(function(d){ return d.documents || []; });
+}
+function loadUsage(){
+  var ids = ['usage-stats','usage-chart','usage-table','usage-screens','usage-avg'];
+  ids.forEach(function(id){ var el=$(id); if(el) el.innerHTML='<p class="meta">بيحمّل…</p>'; });
+  fsList('usage', 400).then(function(docs){
+    usageRows = docs.map(function(doc){
+      var f = doc.fields || {}, o = {_id: doc.name.split('/').pop()};
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+    renderUsage();
+  }).catch(function(e){
+    ids.forEach(function(id){ var el=$(id); if(el) el.innerHTML = failState('usage', e); });
+  });
+}
+function renderUsage(){
+  function card(num,label,empty){ return '<div class="stat"><div class="stat__num'+(empty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>'; }
+  var byDate = {};
+  usageRows.forEach(function(o){ var d = usageDate(o); if(d) byDate[d] = o; });
+  var d14 = dayList(14), d30 = dayList(30);
+
+  var sumS=0, sumM=0, sumU=0, hasS=false, hasM=false, hasU=false;
+  d14.forEach(function(d){
+    var r = byDate[d]; if(!r) return;
+    var s = usageNum(r,['sessions','session_count','sessionCount']); if(s!==null){ sumS+=s; hasS=true; }
+    var m = usageNum(r,['minutes','total_minutes','totalMinutes']); if(m!==null){ sumM+=m; hasM=true; }
+    var u = usageNum(r,['users','unique_users','uniqueUsers','users_count']); if(u!==null){ sumU+=u; hasU=true; }
+  });
+
+  var m30=0, s30=0, cnt30=0;
+  d30.forEach(function(d){
+    var r = byDate[d]; if(!r) return;
+    var m = usageNum(r,['minutes','total_minutes','totalMinutes']);
+    var s = usageNum(r,['sessions','session_count','sessionCount']);
+    if(m!==null && s!==null){ m30+=m; s30+=s; cnt30++; }
+  });
+  var avg = (cnt30 && s30>0) ? Math.round(m30/s30*10)/10 : null;
+
+  // زمن الفتح: مجموع الملي ثانية ÷ عدد القياسات، على آخر 30 يوم
+  var csMs=0, csN=0, fsMs=0, fsN=0;
+  d30.forEach(function(d){
+    var r = byDate[d]; if(!r) return;
+    var cms = usageNum(r,['cold_start_ms','coldStartMs','cold_start_total_ms']);
+    var cn  = usageNum(r,['cold_start_n','coldStartN','cold_start_count']);
+    var fms = usageNum(r,['first_screen_ms','firstScreenMs','first_screen_total_ms']);
+    var fn  = usageNum(r,['first_screen_n','firstScreenN','first_screen_count']);
+    if(cms!==null && cn!==null && cn>0){ csMs+=cms; csN+=cn; }
+    if(fms!==null && fn!==null && fn>0){ fsMs+=fms; fsN+=fn; }
+  });
+  function secs(ms,n){ if(!n || n<=0) return null; var v = ms/n/1000; return (v>=10 ? Math.round(v*10)/10 : Math.round(v*100)/100); }
+  var csAvg = secs(csMs,csN), fsAvg = secs(fsMs,fsN);
+
+  $('usage-stats').innerHTML =
+    card(hasS?sumS:'مفيش بيانات لسه','جلسات آخر 14 يوم',!hasS)+
+    card(hasM?sumM:'مفيش بيانات لسه','دقايق آخر 14 يوم',!hasM)+
+    card(hasU?sumU:'مفيش بيانات لسه','مستخدمين آخر 14 يوم',!hasU)+
+    card(avg===null?'مفيش بيانات لسه':avg+' د','متوسط الدقايق لكل جلسة (30 يوم)',avg===null);
+
+  // رسم الدقايق — 14 يوم
+  var mins = d14.map(function(d){ var r = byDate[d]; return r ? (usageNum(r,['minutes','total_minutes','totalMinutes'])||0) : 0; });
+  var maxM = Math.max.apply(null, mins.concat([1]));
+  if(!mins.some(function(v){ return v>0; })){
+    $('usage-chart').innerHTML = emptyState('مفيش بيانات لسه','مفيش أي يوم فيه دقايق استخدام مسجّلة في آخر 14 يوم.');
+  } else {
+    $('usage-chart').innerHTML = '<div class="bars">' + d14.map(function(d,i){
+      var v = mins[i], h = Math.round(v/maxM*100);
+      return '<div class="bars__col" title="'+esc(d)+': '+esc(v)+' دقيقة">'
+        + '<div class="bars__bar" style="height:'+Math.max(h, v>0?4:0)+'%"></div>'
+        + '<div class="bars__val">'+esc(v||'')+'</div>'
+        + '<div class="bars__lab">'+esc(String(Number(d.slice(8,10))))+'</div></div>';
+    }).join('') + '</div><p class="meta" style="margin-top:8px">أقصى يوم: '+maxM+' دقيقة · مجموع 14 يوم: '+mins.reduce(function(a,b){return a+b;},0)+' دقيقة.</p>';
+  }
+
+  // جدول الأيام
+  var anyRow = d14.some(function(d){ return !!byDate[d]; });
+  if(!anyRow){
+    $('usage-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش أي مستند في مجموعة usage لآخر 14 يوم.');
+  } else {
+    $('usage-table').innerHTML = '<table><thead><tr><th>اليوم</th><th>جلسات</th><th>دقايق</th><th>مستخدمين</th></tr></thead><tbody>'
+      + d14.slice().reverse().map(function(d){
+          var r = byDate[d];
+          function cell(keys){ if(!r) return '—'; var n = usageNum(r,keys); return n===null ? '—' : n; }
+          return '<tr><td class="num">'+esc(d)+'</td>'
+            + '<td class="num">'+esc(cell(['sessions','session_count','sessionCount']))+'</td>'
+            + '<td class="num">'+esc(cell(['minutes','total_minutes','totalMinutes']))+'</td>'
+            + '<td class="num">'+esc(cell(['users','unique_users','uniqueUsers','users_count']))+'</td></tr>';
+        }).join('') + '</tbody></table>'
+      + '<p class="meta">'+(hasS||hasM||hasU ? 'مجمّع على الأيام اللي فيها بيانات بس؛ الأيام الفاضية «—».' : 'الصفوف موجودة بس من غير أرقام جلسات أو دقايق.')+'</p>';
+  }
+
+  // أكثر 10 شاشات — آخر 14 يوم
+  var agg = {};
+  d14.forEach(function(d){ var r = byDate[d]; if(!r) return; var p = usageScreens(r); Object.keys(p).forEach(function(k){ agg[k] = (agg[k]||0) + p[k]; }); });
+  var keys = Object.keys(agg).sort(function(a,b){ return agg[b]-agg[a]; }).slice(0,10);
+  if(!keys.length){
+    $('usage-screens').innerHTML = emptyState('مفيش بيانات لسه','مفيش أسماء شاشات مسجّلة في آخر 14 يوم.');
+  } else {
+    var pmax = Math.max.apply(null, keys.map(function(k){ return agg[k]; }));
+    $('usage-screens').innerHTML = '<table><thead><tr><th>الشاشة</th><th>الفتحات</th><th></th></tr></thead><tbody>'
+      + keys.map(function(k){ return '<tr><td dir="auto">'+esc(k)+'</td><td class="num">'+agg[k]+'</td>'
+        + '<td><div class="bar"><i style="width:'+Math.round(agg[k]/(pmax||1)*100)+'%"></i></div></td></tr>'; }).join('')
+      + '</tbody></table><p class="meta">'+keys.length+' شاشة.</p>';
+  }
+
+  // متوسط 30 يوم
+  if(!cnt30){
+    $('usage-avg').innerHTML = emptyState('مفيش بيانات لسه','مفيش أي يوم فيه جلسات ودقايق مسجّلة في آخر 30 يوم.');
+  } else {
+    $('usage-avg').innerHTML = '<div class="grid grid--stats">'
+      + card(Math.round(m30/s30*10)/10+' د','متوسط الدقايق لكل جلسة',false)
+      + card(Math.round(m30/cnt30*10)/10+' د','متوسط الدقايق في اليوم',false)
+      + card(Math.round(s30/cnt30*10)/10,'متوسط الجلسات في اليوم',false)
+      + card(cnt30+' من 30','أيام فيها بيانات',false)
+      + card(csAvg===null?'مفيش بيانات لسه':csAvg+' ث','متوسط زمن فتح التطبيق',csAvg===null)
+      + card(fsAvg===null?'مفيش بيانات لسه':fsAvg+' ث','متوسط زمن أول شاشة',fsAvg===null)
+      + '</div>'
+      + '<p class="meta">زمن الفتح محسوب من مجموع الملي ثانية ÷ عدد القياسات (cold_start_ms / cold_start_n، وfirst_screen_ms / first_screen_n) على آخر 30 يوم.</p>';
+  }
+}
+document.addEventListener('click', function(e){
+  var t = e.target, b = (t && t.closest) ? t.closest('[data-retry]') : null;
+  if(b && b.getAttribute('data-retry')==='usage'){ e.preventDefault(); loadUsage(); }
+});
+
+function load(){
+  ['stats','by-model','by-version','recent'].forEach(function(id){ $(id).innerHTML='<p class="meta">بيحمّل…</p>'; });
+  loadUsage();
+  var all=[], pageToken='';
+  function next(){
+    var url = FS + '/installs?pageSize=300' + (pageToken ? '&pageToken='+encodeURIComponent(pageToken) : '');
+    return fetch(url,{headers:authHeaders()}).then(function(r){
+      if(r.status===403) throw new Error('مفيش صلاحية قراءة على installs (403) — راجع قواعد Firestore.');
+      if(!r.ok) throw new Error('قراءة installs رجعت '+r.status);
+      return r.json();
+    }).then(function(d){
+      (d.documents||[]).forEach(function(doc){
+        var f=doc.fields||{}, o={_id:doc.name.split('/').pop()};
+        Object.keys(f).forEach(function(k){ o[k]=val(f[k]); });
+        all.push(o);
+      });
+      pageToken = d.nextPageToken || '';
+      if(pageToken && all.length < 3000) return next();
+      return all;
+    });
+  }
+  loadDownloads(); loadAnnouncements(); loadUsers();
+  next().then(render).catch(function(e){
+    var msg=e.message;
+    ['stats','by-model','by-version','recent'].forEach(function(id){ $(id).innerHTML=emptyState('مفيش بيانات لسه',msg); });
+  });
+}
+
+var dlCount = null;
+function loadAnnouncements(){
+  fetch(FS + '/announcements?pageSize=50', {headers: authHeaders()})
+    .then(function(r){ return r.ok ? r.json() : {documents:[]}; })
+    .then(function(d){
+      var rows = (d.documents||[]).map(function(doc){
+        var f = doc.fields||{}, o = {};
+        Object.keys(f).forEach(function(k){ o[k]=val(f[k]); });
+        return o;
+      }).sort(function(a,b){ return Number(b.created_at||0)-Number(a.created_at||0); });
+      if(!rows.length){ $('ann-list').innerHTML = emptyState('مفيش بيانات لسه','مفيش إعلانات محفوظة.'); return; }
+      $('ann-list').innerHTML = '<table><thead><tr><th>العنوان</th><th>النص</th><th>الحالة</th><th>اتعمل</th></tr></thead><tbody>'
+        + rows.slice(0,5).map(function(a){
+            var on = a.active===true;
+            return '<tr><td>'+esc(a.title||'(بدون عنوان)')+'</td>'
+              + '<td style="max-width:380px">'+esc(a.text||'')+'</td>'
+              + '<td><span class="pill '+(on?'pill--done':'pill--seen')+'">'+(on?'نشط':'متوقف')+'</span></td>'
+              + '<td class="num">'+esc(fmtDate(a.created_at))+'</td></tr>';
+          }).join('') + '</tbody></table><p class="meta">'+rows.length+' إعلان.</p>';
+    }).catch(function(e){ $('ann-list').innerHTML = emptyState('مفيش بيانات لسه', e.message); });
+}
+
+function loadDownloads(){
+  fetch(FS + '/downloads/current', {headers: authHeaders()})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d){ dlCount = null; return; }
+      var n = val((d.fields||{}).count);
+      dlCount = (n === '' ? null : Number(n));
+    })
+    .catch(function(){ dlCount = null; })
+    .then(function(){ if(window.__rows) render(window.__rows); });
+}
+
+function render(rows){
+  window.__rows = rows;
+  var now=Date.now(), d1=24*3600*1000, d7=7*d1;
+  function ts(o){ return toMs(pick(o,FIELDS.lastSeen)); }
+  var active24=0, active7=0, opens=0, hasOpens=false;
+  rows.forEach(function(o){
+    var t=ts(o);
+    if(t){ if(now-t<=d1) active24++; if(now-t<=d7) active7++; }
+    var n=Number(pick(o,FIELDS.opens));
+    if(!isNaN(n) && pick(o,FIELDS.opens)!==''){ opens+=n; hasOpens=true; }
+  });
+  function card(num,label,empty){ return '<div class="stat"><div class="stat__num'+(empty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>'; }
+  var none = rows.length===0;
+  $('stats').innerHTML =
+    card(none?'مفيش بيانات لسه':rows.length,'إجمالي التثبيتات',none)+
+    card(none?'مفيش بيانات لسه':active24,'نشط في آخر 24 ساعة',none)+
+    card(none?'مفيش بيانات لسه':active7,'نشط في آخر 7 أيام',none)+
+    card(hasOpens?opens:(none?'مفيش بيانات لسه':'—'),'إجمالي الفتحات',!hasOpens)+
+    card(dlCount===null?'مفيش بيانات لسه':dlCount,'ضغطات زرار التحميل',dlCount===null)+
+    card('مفيش بيانات لسه','مشاركات',true)+
+    card((usersInfo.total===null||usersInfo.total===0)?'مفيش بيانات لسه':usersInfo.total,'مستخدمون مسجّلون',(usersInfo.total===null||usersInfo.total===0))+
+    card((usersInfo.premium===null||usersInfo.premium===0)?'مفيش بيانات لسه':usersInfo.premium,'مشتركو برايم',(usersInfo.premium===null||usersInfo.premium===0));
+
+  function group(list, names, id, label){
+    var m={}, total=list.length;
+    list.forEach(function(o){ var k=pick(o,names)||'—'; m[k]=(m[k]||0)+1; });
+    var keys=Object.keys(m).sort(function(a,b){return m[b]-m[a];});
+    if(!keys.length){ $(id).innerHTML=emptyState('مفيش بيانات لسه','مفيش صفوف في installs لحد الآن.'); return; }
+    var max=Math.max.apply(null,keys.map(function(k){return m[k];}));
+    $(id).innerHTML='<table><thead><tr><th>'+label+'</th><th>العدد</th><th></th></tr></thead><tbody>'+
+      keys.map(function(k){ return '<tr><td dir="auto">'+esc(k)+'</td><td class="num">'+m[k]+'</td>'+
+        '<td><div class="bar"><i style="width:'+Math.round(m[k]/max*100)+'%"></i></div></td></tr>'; }).join('')+
+      '</tbody></table><p class="meta">'+total+' صف.</p>';
+  }
+  renderPremium();
+  group(rows, FIELDS.model, 'by-model', 'الموديل');
+  group(rows, FIELDS.version, 'by-version', 'النسخة');
+
+  if(!rows.length){ $('recent').innerHTML=emptyState('مفيش بيانات لسه','مفيش صفوف في installs لحد الآن.'); }
+  else {
+    var sorted=rows.slice().sort(function(a,b){ return ts(b)-ts(a); }).slice(0,20);
+    $('recent').innerHTML='<table><thead><tr><th>الموديل</th><th>النسخة</th><th>أندرويد</th><th>آخر ظهور</th><th>الفتحات</th></tr></thead><tbody>'+
+      sorted.map(function(o){ return '<tr><td dir="auto">'+esc(pick(o,FIELDS.model)||'—')+'</td>'+
+        '<td dir="auto">'+esc(pick(o,FIELDS.version)||'—')+'</td>'+
+        '<td class="num">'+esc(pick(o,FIELDS.android)||'—')+'</td>'+
+        '<td class="num">'+esc(fmtDate(pick(o,FIELDS.lastSeen)))+'</td>'+
+        '<td class="num">'+esc(pick(o,FIELDS.opens)!==''?pick(o,FIELDS.opens):'—')+'</td></tr>'; }).join('')+
+      '</tbody></table>';
+  }
+
+  var lastAt = 0;
+  rows.forEach(function(o){ var t = toMs(pick(o,FIELDS.lastSeen)); if(t > lastAt) lastAt = t; });
+  var sub = document.getElementById('sub');
+  if(sub) sub.textContent = 'من مجموعة installs على Firestore — أرقام حقيقية بس. آخر نشاط مسجّل: ' + (lastAt ? fmtDate(lastAt) : 'مفيش بيانات لسه') + '.';
+
+  $('fields-note').textContent = 'الحقول المقروءة من installs: ' + Object.keys(FIELDS).map(function(k){ return k+' ('+FIELDS[k].join(' / ')+')'; }).join(' · ')
+    + ' · ومن usage: date · sessions · minutes · users · pages · cold_start_ms · cold_start_n · first_screen_ms · first_screen_n.';
+}
+
+if (restoreSession()) { $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); load(); }
+$('signin').addEventListener('click', signIn);
+$('pass').addEventListener('keydown', function(e){ if(e.key==='Enter') signIn(); });
+$('signout').addEventListener('click', signOut);
+$('refresh').addEventListener('click', load);
+</script>
+</body>
+</html>

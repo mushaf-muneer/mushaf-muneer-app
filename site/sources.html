@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصادر والتراخيص — قرآن كريم</title>
+<meta name="description" content="كل نص وخط وصوت وصورة في تطبيق قرآن كريم والموقع: مصدره، لينكه، رخصته، ونص الإسناد المطلوب حرفيًا. وكل عنصر لسه مصدره مش متأكد منه مكتوب في قسم قيد التأكيد.">
+<meta name="theme-color" content="#16233f">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://mushaf-muneer.web.app/sources">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kufi-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/naskh-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .src-hero { padding: 40px 0 8px; }
+  .src-hero .h1 { font-size: clamp(28px, 5.4vw, 44px); line-height: 1.25; margin: 10px 0 12px; }
+  .src-hero .lead { max-width: 60ch; }
+  .src-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; padding: 0; list-style: none; }
+  .src-toc a {
+    display: inline-block; padding: 7px 14px; border-radius: 999px;
+    background: var(--card); border: 1px solid rgba(22,35,63,.14);
+    color: var(--navy); font-family: "Kufi", system-ui, sans-serif; font-size: 14px;
+    text-decoration: none;
+  }
+  .src-toc a:hover, .src-toc a:focus-visible { background: var(--green-soft); border-color: rgba(47,107,79,.35); }
+  .src-section { padding: 34px 0 6px; }
+  .src-section > .wrap > .section-head { margin-bottom: 18px; }
+  .src-grid { display: grid; gap: 14px; }
+  .src-item {
+    background: var(--card); border: 1px solid rgba(22,35,63,.10);
+    border-radius: 16px; padding: 18px 18px 16px;
+    box-shadow: 0 1px 0 rgba(22,35,63,.04);
+  }
+  .src-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; justify-content: space-between; }
+  .src-item h3 { margin: 0; font-family: "Kufi", system-ui, sans-serif; font-size: 18px; color: var(--navy); }
+  .src-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    font-family: "Kufi", system-ui, sans-serif; white-space: nowrap;
+  }
+  .tag--lic { background: var(--green-soft); color: #24513c; }
+  .tag--where { background: rgba(22,35,63,.07); color: var(--navy); }
+  .tag--own { background: #f7ecd2; color: #7a5c12; }
+  .tag--pending { background: #fbe9e4; color: #8a3524; }
+  .src-meta { display: grid; gap: 8px; margin: 12px 0 0; }
+  .src-meta > div { display: grid; grid-template-columns: 88px 1fr; gap: 10px; align-items: start; }
+  .src-meta dt { font-family: "Kufi", system-ui, sans-serif; font-size: 13px; color: var(--ink-2); }
+  .src-meta dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
+  .src-meta a { color: #1f4f7a; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+  .src-note { margin: 12px 0 0; font-size: 15px; line-height: 1.85; color: var(--ink-2); }
+  .src-attr { margin-top: 14px; border-top: 1px dashed rgba(22,35,63,.16); padding-top: 12px; }
+  .src-attr__label {
+    display: block; font-family: "Kufi", system-ui, sans-serif; font-size: 13px;
+    color: var(--ink-2); margin-bottom: 8px;
+  }
+  .src-attr__text {
+    margin: 0; padding: 14px 16px; border-radius: 12px; background: #f4efe2;
+    border: 1px solid rgba(22,35,63,.10);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.7; color: #24303f;
+    white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+  }
+  .src-pending {
+    background: #fff6f2; border: 1px solid #e8c3b8; border-radius: 16px;
+    padding: 20px 20px 8px;
+  }
+  .src-pending h3 { color: #8a3524; }
+  .src-pending ol { margin: 12px 0 8px; padding-inline-start: 20px; }
+  .src-pending li { margin-bottom: 10px; line-height: 1.8; font-size: 15px; color: #4a2f27; }
+  .src-pending strong { color: #6f2a1c; }
+  .src-foot-note { margin: 28px 0 0; font-size: 14px; color: var(--ink-2); }
+  @media (min-width: 760px) {
+    .src-grid { grid-template-columns: 1fr 1fr; }
+    .src-item--wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+    .src-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="header" id="top">
+  <div class="wrap header__inner">
+    <a class="brand" href="/" aria-label="قرآن كريم — الصفحة الرئيسية">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/>
+          <path d="M12 6.4v10.2"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">قرآن كريم</span>
+        <span class="brand__sub">صدقة جارية على روح منير عيد</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="/#features">المميزات</a>
+      <a href="/#prayer">المواقيت</a>
+      <a href="/privacy">الخصوصية</a>
+      <a href="/sources" aria-current="page">المصادر</a>
+    </nav>
+    <a class="btn btn--primary" href="/#download">نزّل التطبيق</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="src-hero">
+    <div class="wrap">
+      <span class="eyebrow">المصادر والتراخيص</span>
+      <h1 class="h1">كل حاجة في التطبيق والموقع، ومصدرها وترخيصها</h1>
+      <p class="lead">
+        لكل عنصر: اسمه، اللينك اللي جاي منه، نوع الرخصة بالاسم ونصّها المختصر، نص الإسناد المطلوب
+        حرفيًا زي ما الرخصة بتطلبه، وهل بيظهر جوّه التطبيق ولا في الموقع بس.
+        وأي عنصر لسه مصدره مش متأكد منه مكتوب في قسم «قيد التأكيد» — مش بنخترع رخصة.
+      </p>
+      <ul class="src-toc" aria-label="أقسام الصفحة">
+        <li><a href="#quran">نص القرآن وبيانات المصحف</a></li>
+        <li><a href="#fonts">الخطوط</a></li>
+        <li><a href="#audio">الصوت</a></li>
+        <li><a href="#images">الصور</a></li>
+        <li><a href="#content">المحتوى الديني</a></li>
+        <li><a href="#tools">المكتبات والأدوات</a></li>
+        <li><a href="#pending">قيد التأكيد</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== 1. Quran text ==================== -->
+  <section class="src-section" id="quran">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">نص القرآن وبيانات المصحف</h2>
+        <p class="lead">نص المصحف وحدود الصفحات والأجزاء، وكلهم من مشروع تنزيل.</p>
+      </div>
+
+      <div class="src-grid">
+
+        <article class="src-item src-item--wide">
+          <div class="src-item__head">
+            <h3>نص القرآن الكريم</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">CC BY 3.0</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project — tanzil.net</a></dd></div>
+            <div><dt>الرخصة</dt><dd>Creative Commons Attribution 3.0 (CC BY 3.0). الاستخدام والتوزيع مسموح مع الإسناد، وتعديل النص نفسه <strong>غير مسموح</strong>.</dd></div>
+            <div><dt>الاستخدام</dt><dd>النص منقول حرفيًا من غير أي تغيير، ومضمَّن في التطبيق للقراءة من غير إنترنت.</dd></div>
+          </div>
+          <p class="src-note">
+            الرخصة بتطلب إن إشعار الحقوق ده يتحفظ زي ما هو في أي نسخة منقولة، وإن اسم المصدر
+            (Tanzil Project) يبان ولينك لـ tanzil.net يتحط، عشان المستخدم يقدر يتابع تحديثات النص.
+          </p>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المطلوب — يُنقل كما هو</span>
+            <pre class="src-attr__text" dir="ltr">Tanzil Quran Text
+Copyright (C) 2007-2021 Tanzil Project
+License: Creative Commons Attribution 3.0
+
+This copy of the Quran text is carefully produced, highly
+verified and continuously monitored by a group of specialists
+in Tanzil Project.
+
+TERMS OF USE:
+- Permission is granted to copy and distribute verbatim copies
+  of this text, but CHANGING IT IS NOT ALLOWED.
+- This Quran text can be used in any website or application,
+  provided that its source (Tanzil Project) is clearly indicated,
+  and a link is made to tanzil.net to enable users to keep
+  track of changes.
+- This copyright notice shall be included in all verbatim copies
+  of the text, and shall be reproduced appropriately in all files
+  derived from or containing substantial portion of this text.
+
+Please check updates at: http://tanzil.net/updates/</pre>
+          </div>
+          <p class="src-note">
+            نص الرخصة الكامل: <a href="assets/licenses/cc-by-3.0.txt">CC BY 3.0 Legal Code</a>.
+          </p>
+        </article>
+
+        <article class="src-item src-item--wide">
+          <div class="src-item__head">
+            <h3>حدود الصفحات والأجزاء</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">CC BY</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://tanzil.net/docs/quran_metadata" target="_blank" rel="noopener">Tanzil Quran Metadata — tanzil.net</a></dd></div>
+            <div><dt>الرخصة</dt><dd>Creative Commons Attribution (CC BY).</dd></div>
+            <div><dt>الاستخدام</dt><dd>ترتيب صفحات المصحف (604 صفحة) وبدايات الأجزاء الثلاثين. اتأكدنا إن الصفحات متتالية وبتغطي 6236 آية، وإن أول صفحة هي الفاتحة وآخر صفحة تنتهي عند 114:6.</dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المستخدم في كود التطبيق</span>
+            <pre class="src-attr__text" dir="ltr">Juz start coordinates from Tanzil Quran Metadata (C) 2008-2009 Tanzil.info, CC BY.</pre>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. Fonts ==================== -->
+  <section class="src-section" id="fonts">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">الخطوط</h2>
+        <p class="lead">
+          التلات خطوط برخصة SIL Open Font License 1.1. الرخصة دي بتسمح بالاستخدام والتضمين والتوزيع،
+          وبتمنع بيع الخط لوحده، وبتطلب إن نص الرخصة يتحفظ مع الملفات.
+        </p>
+      </div>
+
+      <div class="src-grid">
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>Amiri Quran</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">OFL 1.1</span>
+              <span class="tag tag--where">التطبيق والموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://github.com/aliftype/amiri" target="_blank" rel="noopener">github.com/aliftype/amiri</a></dd></div>
+            <div><dt>الاستخدام</dt><dd>خط نص المصحف في التطبيق، وفي الموقع لعرض الآيات. مستخدم من غير تعديل.</dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المطلوب</span>
+            <pre class="src-attr__text" dir="ltr">Copyright 2010-2022 The Amiri Quran Project Authors (https://github.com/aliftype/amiri).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.</pre>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>Noto Naskh Arabic</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">OFL 1.1</span>
+              <span class="tag tag--where">التطبيق والموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://github.com/notofonts/arabic" target="_blank" rel="noopener">github.com/notofonts/arabic</a></div>
+            <div><dt>الاستخدام</dt><dd>خط نص الشاشات. في الموقع مستخدم كملف woff2 مقتطع على الحروف العربية لتخفيف حجم الصفحة.</dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المطلوب</span>
+            <pre class="src-attr__text" dir="ltr">Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.</pre>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>Noto Kufi Arabic</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">OFL 1.1</span>
+              <span class="tag tag--where">التطبيق والموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://github.com/notofonts/arabic" target="_blank" rel="noopener">github.com/notofonts/arabic</a></dd></div>
+            <div><dt>الاستخدام</dt><dd>خط العناوين والأزرار. في الموقع مستخدم كملف woff2 مقتطع على الحروف العربية.</dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المطلوب</span>
+            <pre class="src-attr__text" dir="ltr">Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.</pre>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>نص رخصة الخطوط</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">OFL 1.1</span>
+              <span class="tag tag--where">التطبيق والموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://openfontlicense.org" target="_blank" rel="noopener">openfontlicense.org</a></dd></div>
+            <div><dt>النص الكامل</dt><dd><a href="assets/licenses/ofl-1.1.txt">OFL 1.1 — النص الكامل</a>، ومع التطبيق في ملف OFL.txt.</dd></div>
+            <div><dt>ملاحظة</dt><dd>ملفات رخصة الخطوط التلاتة مش بتعلن Reserved Font Name، فمفيش قيد على الاسم.</dd></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. Audio ==================== -->
+  <section class="src-section" id="audio">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">الصوت</h2>
+        <p class="lead">الأذان، والتلاوات، وإذاعة القرآن الكريم من القاهرة.</p>
+      </div>
+
+      <div class="src-grid">
+
+        <article class="src-item src-item--wide">
+          <div class="src-item__head">
+            <h3>ملف الأذان</h3>
+            <div class="src-tags">
+              <span class="tag tag--own">تسجيل خاص بإذن صاحبه</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الرخصة</dt><dd>تسجيل خاص، بإذن صاحبه، مش مرخّص بترخيص مفتوح.</dd></div>
+            <div><dt>الاستخدام</dt><dd>ملف الأذان الافتراضي جوه التطبيق (mono 64 kbps لتخفيف حجم النسخة).</dd></div>
+          </div>
+          <p class="src-note">
+            نص الكريدت اللي بيظهر في التطبيق:
+            «ملف الأذان: تسجيل خاص، بإذن صاحبه، مش مرخّص بترخيص مفتوح.»
+          </p>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>بديل احتياطي — غير مستخدم</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">CC0 1.0</span>
+              <span class="tag tag--where">مش مستخدم</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://freesound.org/people/felix.blume/sounds/131923" target="_blank" rel="noopener">freesound.org — felix.blume, sound 131923</a> وملفات من Wikimedia Commons.</dd></div>
+            <div><dt>الرخصة</dt><dd>CC0 1.0 (Public Domain Dedication) — تنازل عن الحقوق، مفيش إسناد مطلوب.</dd></div>
+            <div><dt>الحالة</dt><dd>متسجّل كبديل في حال احتاجنا نستبدل ملف الأذان. مش داخل في النسخة الحالية.</dd></div>
+          </div>
+          <p class="src-note">نص الرخصة الكامل: <a href="assets/licenses/cc0-1.0.txt">CC0 1.0 Legal Code</a>.</p>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>تلاوة مضمّنة (نموذج)</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">CC0 1.0</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd>عاقب عزيز (Aaqib Azeez) — <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a></dd></div>
+            <div><dt>الرخصة</dt><dd>CC0 1.0 — الملفات الأصلية من غير تعديل.</dd></div>
+            <div><dt>الاستخدام</dt><dd>تلاوة نموذجية جوه التطبيق. باقي التلاوات بتتسمع من سيرفرات mp3quran مباشرة.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>كتالوج التلاوات والاستماع</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">كتالوج طرف تالت</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a> — كتالوج القرّاء والسور عن طريق الـ API بتاعهم.</dd></div>
+            <div><dt>الحقوق</dt><dd>حقوق كل تلاوة لأصحابها من القرّاء. الكتالوج مجرد فهرس لأسماء القرّاء وروابط سيرفراتهم.</dd></div>
+            <div><dt>الاستخدام</dt><dd>التطبيق بيبثّ التلاوة من سيرفرات mp3quran مباشرة. مفيش إعادة نشر للملفات على سيرفراتنا.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>إذاعة القرآن الكريم من القاهرة</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">بث رسمي</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الجهة</dt><dd>الهيئة الوطنية للإعلام — إذاعة القرآن الكريم من القاهرة.</dd></div>
+            <div><dt>الموقع</dt><dd><a href="https://misrquran.gov.eg/" target="_blank" rel="noopener">misrquran.gov.eg</a></dd></div>
+            <div><dt>الاستخدام</dt><dd>بث مباشر للراديو جوه التطبيق، من غير تنزيل ولا تسجيل ولا إعادة نشر.</dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المستخدم</span>
+            <pre class="src-attr__text" dir="rtl">البث من إذاعة القرآن الكريم من القاهرة — الهيئة الوطنية للإعلام</pre>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. Images ==================== -->
+  <section class="src-section" id="images">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">الصور</h2>
+        <p class="lead">مفيش صور stock ولا صور مولّدة في التطبيق ولا في الموقع.</p>
+      </div>
+
+      <div class="src-grid">
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>صورة منير عيد</h3>
+            <div class="src-tags">
+              <span class="tag tag--own">صورة خاصة بإذن</span>
+              <span class="tag tag--where">التطبيق والموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd>صورة من أرشيف العيلة، بموافقة صاحب التطبيق.</dd></div>
+            <div><dt>الرخصة</dt><dd>مش مرخّصة للنشر العام. مستخدمة في كارت «صدقة جارية على روح منير عيد» بس.</dd></div>
+            <div><dt>الاستخدام</dt><dd>الشاشة الرئيسية للتطبيق، والفوتر والهيرو في الموقع.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>شاشات التطبيق على الموقع</h3>
+            <div class="src-tags">
+              <span class="tag tag--own">من التطبيق</span>
+              <span class="tag tag--where">في الموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd>رندر حقيقي من شاشات التطبيق نفسها.</dd></div>
+            <div><dt>الاستخدام</dt><dd>كل صور الأقسام في الصفحة الرئيسية. مفيش موك-أب ولا صورة مصنوعة.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>صور التطبيق (9 صور)</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">CC0 1.0</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>العدد</dt><dd>9 صور، مضمّنة في التطبيق، ومؤلفوها مسجّلين.</dd></div>
+            <div><dt>الرخصة</dt><dd>CC0 1.0 (Public Domain Dedication) — تنازل عن الحقوق، مفيش إسناد مطلوب.</dd></div>
+            <div><dt>ملاحظة</dt><dd>مفيش صور للكعبة ولا للمسجد النبوي في التطبيق ولا في الموقع.</dd></div>
+          </div>
+          <p class="src-note">نص الرخصة الكامل: <a href="assets/licenses/cc0-1.0.txt">CC0 1.0 Legal Code</a>.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. Religious content ==================== -->
+  <section class="src-section" id="content">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">المحتوى الديني</h2>
+        <p class="lead">
+          المواقيت محسوبة على الجهاز بالطريقة المصرية — مفيش جدول مواقيت ولا بيانات من جهة خارجية.
+          أرقام المحتوى في التطبيق: 114 سورة، 6,236 آية، 604 صفحة، 30 جزءًا، 95 دعاء،
+          14,938 حديث، 52 ذكر، 15 اسم، و9 صور. ومفيش ترجمات للقرآن في التطبيق — النص عربي بس.
+        </p>
+      </div>
+
+      <div class="src-grid">
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>مواقيت الصلاة والقبلة</h3>
+            <div class="src-tags">
+              <span class="tag tag--own">حساب على الجهاز</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الطريقة</dt><dd>حساب فلكي على الجهاز بالطريقة المصرية، من إحداثيات موقعك أو من مدينة مختارة.</dd></div>
+            <div><dt>القبلة</dt><dd>اتجاه محسوب من إحداثياتك لإحداثيات الكعبة (21.4225, 39.8262).</dd></div>
+            <div><dt>تنبيه</dt><dd>مفيش بيانات مواقيت جاهزة من أي جهة، ومفيش إسناد مطلوب.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>الأدعية والأذكار</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">CC BY 3.0 + The Unlicense</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المحتوى</dt><dd>95 دعاء و52 ذكر في 13 مجموعة.</dd></div>
+            <div><dt>النص القرآني</dt><dd>الآيات من نص المصحف نفسه — Tanzil، CC BY 3.0، بنفس الإسناد المذكور فوق.</dd></div>
+            <div><dt>الأحاديث القصيرة</dt><dd>كل ذكر أو دعاء مستند على حديث، مكتوب تحته المجموعة ورقم الحديث. مجموعتا البخاري ومسلم من <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a> برخصة The Unlicense.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>الحديث الشريف</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">The Unlicense</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المحتوى</dt><dd>14,938 حديث — صحيح البخاري وصحيح مسلم، مع البحث ورقم الحديث.</dd></div>
+            <div><dt>المصدر</dt><dd><a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">github.com/fawazahmed0/hadith-api</a> — صاحب المستودع fawazahmed0.</dd></div>
+            <div><dt>الرخصة</dt><dd>The Unlicense — ملك عام: الاستخدام والتوزيع والتعديل مسموح من غير شروط ولا إسناد مطلوب.</dd></div>
+            <div><dt>التحقق</dt><dd>آخر حديث في البخاري عندنا مطابق حرفيًا لآخر حديث في ara-bukhari في المستودع، والترقيم نفسه.</dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المستخدم</span>
+            <pre class="src-attr__text" dir="ltr">Hadith text: fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), The Unlicense (public domain).</pre>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>أسماء الله الحسنى</h3>
+            <div class="src-tags">
+              <span class="tag tag--pending">قيد التأكيد</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المحتوى</dt><dd>15 اسم في 3 مجموعات، مع الشرح. (مفيش 99 اسم على الموقع ولا في التطبيق.)</dd></div>
+            <div><dt>الناقص</dt><dd>مصدر القائمة والشرح، والرخصة — تحت التأكيد.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>التفسير — المختصر في تفسير القرآن الكريم</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">شروط QuranEnc</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الكتاب</dt><dd>«المختصر في تفسير القرآن الكريم» — مركز تفسير للدراسات القرآنية.</dd></div>
+            <div><dt>الناشر</dt><dd><a href="https://quranenc.com/ar/browse/arabic_mokhtasar" target="_blank" rel="noopener">QuranEnc.com — arabic_mokhtasar</a></dd></div>
+            <div><dt>الشروط</dt><dd>النص من غير تعديل، وذكر الناشر والمصدر، ورقم الإصدار، وإبقاء معلومات النسخة، وإبلاغ الملاحظات، والتحديث عند صدور نسخة جديدة، ومن غير إعلانات.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>المواسم والتواريخ الهجرية</h3>
+            <div class="src-tags">
+              <span class="tag tag--own">حساب على الجهاز</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الطريقة</dt><dd>التاريخ الهجري من تقويم أم القرى على الجهاز، والمواسم محسوبة من التاريخ.</dd></div>
+            <div><dt>تنبيه</dt><dd>التواريخ تقديرية وبتختلف بحسب الرؤية.</dd></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. Tools ==================== -->
+  <section class="src-section" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">المكتبات والأدوات</h2>
+        <p class="lead">الموقع مش بيحمّل أي مكتبة خارجية، والتطبيق تفاصيله تحت.</p>
+      </div>
+
+      <div class="src-grid">
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>استضافة الموقع</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">خدمة من Google</span>
+              <span class="tag tag--where">في الموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المصدر</dt><dd><a href="https://firebase.google.com/products/hosting" target="_blank" rel="noopener">Firebase Hosting</a> — Google.</dd></div>
+            <div><dt>الرخصة</dt><dd>خدمة مستضافة بشروط استخدام Google، مش برنامج مفتوح المصدر.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>مكتبات الموقع</h3>
+            <div class="src-tags">
+              <span class="tag tag--own">مفيش مكتبات</span>
+              <span class="tag tag--where">في الموقع</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الحالة</dt><dd>مفيش أي مكتبة JavaScript أو CSS خارجية. الصفحة HTML وCSS وJS مكتوبين لنا، والخطوط مستضافة عندنا.</dd></div>
+            <div><dt>التحليلات</dt><dd>مفيش أي تتبع أو إعلانات أو أدوات تحليل على الموقع.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>مكتبات التطبيق</h3>
+            <div class="src-tags">
+              <span class="tag tag--pending">قيد التأكيد</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>المكتبات</dt><dd>مفيش أي مكتبة JavaScript خارجية. أندرويد: Firebase Cloud Messaging، برخصة Apache 2.0.</dd></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. Pending ==================== -->
+  <section class="src-section" id="pending">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="h2">قيد التأكيد</h2>
+        <p class="lead">العنصر الوحيد اللي لسه مصدره مش متأكدين منه. مش بنكتب رخصة مش متأكدين منها.</p>
+      </div>
+      <div class="src-pending">
+        <h3 class="h3">العناصر الناقصة</h3>
+        <ol>
+          <li><strong>أسماء الله الحسنى</strong> — 15 اسم في 3 مجموعات، ومصدر القائمة والشرح لسه مش متأكدين منه.</li>
+        </ol>
+      </div>
+      <p class="src-foot-note">
+        الصفحة دي بتتحدّث مع كل عنصر جديد يدخل التطبيق أو الموقع. آخر تحديث: 15 ديسمبر 2026.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/>
+            <path d="M12 6.4v10.2"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">قرآن كريم</span>
+          <span class="brand__sub">صدقة جارية على روح منير عيد</span>
+        </span>
+      </div>
+      <nav class="footer__links" aria-label="روابط الفوتر">
+        <a href="/#features">المميزات</a>
+        <a href="/#prayer">المواقيت</a>
+        <a href="/privacy">الخصوصية</a>
+        <a href="/sources" aria-current="page">المصادر والتراخيص</a>
+      </nav>
+    </div>
+    <p class="footer__note" style="margin-top:22px">
+      المواقيت محسوبة على الجهاز بالطريقة المصرية، مش جدول مسجد. راجع ميعاد مسجدك لو بتصلي جماعة.
+    </p>
+    <div class="footer__bottom">
+      <span>تطبيق مجاني، مفيش إعلانات ومفيش تتبع.</span>
+      <span>آخر تحديث للموقع: 15 ديسمبر 2026</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

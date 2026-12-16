@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم قرآن كريم</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16233f">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kufi-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/naskh-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Kufi";src:url("assets/fonts/kufi-400.woff2") format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Naskh";src:url("assets/fonts/naskh-400.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+:root{
+  --cream:#fcf7ea;--cream-2:#f6eddb;--card:#fffdf7;--navy:#16233f;--navy-2:#22324d;
+  --gold:#c9a227;--green:#2f6b4f;--green-soft:#e6eee2;--ink:#1b2a27;--ink-2:#46554f;
+  --line:rgba(22,35,63,.12);--bad:#a33325;--bad-soft:#fbe9e4;--warn:#8a6a12;--warn-soft:#fbf1d6;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);color:var(--ink);
+  font-family:"Naskh","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,button,.kufi,.brand-name,nav a,th{font-family:"Kufi",system-ui,sans-serif;font-weight:400}
+a{color:#1f4f7a}
+.hidden{display:none !important}
+.meta{color:var(--ink-2);font-size:13px;margin:2px 0}
+.bad{color:var(--bad)}
+.ok{color:var(--green)}
+
+/* ---------- gate ---------- */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:
+  radial-gradient(900px 500px at 80% -10%, #f1e7cd 0%, transparent 60%), var(--cream)}
+.gate__card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:28px;box-shadow:0 18px 50px rgba(22,35,63,.08)}
+.gate__mark{width:46px;height:46px;border-radius:12px;background:var(--navy);display:grid;place-items:center;margin-bottom:14px}
+.gate h1{font-size:22px;color:var(--navy);margin:0 0 4px}
+.gate p.meta{margin-bottom:18px}
+label{display:block;font-family:"Kufi",system-ui,sans-serif;font-size:13px;color:var(--ink-2);margin:12px 0 6px}
+input[type=email],input[type=password],input[type=text],input[type=search],textarea,select{
+  width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;
+  font-family:"Naskh",system-ui,sans-serif;font-size:15px;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+textarea{min-height:96px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid transparent;
+  background:var(--navy);color:#fff;font-size:14px;cursor:pointer}
+.btn:hover{background:var(--navy-2)}
+.btn--ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+.btn--ghost:hover{background:var(--green-soft)}
+.btn--gold{background:var(--gold);color:#231a00}
+.btn--sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn--wide{width:100%;justify-content:center;margin-top:18px}
+
+/* ---------- app shell ---------- */
+.shell{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#e9edf5;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.side__brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+.side__brand svg{flex:0 0 auto}
+.brand-name{font-size:16px;color:#fff}
+.brand-sub{font-size:11px;color:#a9b5cc;display:block}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.side nav button{
+  text-align:right;background:transparent;border:0;color:#c9d3e6;padding:10px 12px;border-radius:10px;
+  font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.side nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.side nav button[aria-current="page"]{background:rgba(201,162,39,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(201,162,39,.35)}
+.side__foot{margin-top:auto;font-size:12px;color:#93a1bb;padding:10px 8px;border-top:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.side__foot strong{display:block;color:#e9edf5;font-size:13px;word-break:break-all}
+.main{padding:22px 26px 60px;max-width:1500px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:24px;color:var(--navy);margin:0}
+.top .meta{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card + .card{margin-top:14px}
+.card h2{font-size:17px;color:var(--navy);margin:0 0 2px}
+.card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+@media (max-width:719px){
+  .grid--stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid--stats > *:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@media (min-width:720px){
+  .grid--stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .grid--stats > *{grid-column:span 2}
+  .grid--stats > *:nth-child(4),.grid--stats > *:nth-child(5){grid-column:span 3}
+}
+@media (min-width:1280px){
+  .grid--stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid--stats > *,
+  .grid--stats > *:nth-child(4),
+  .grid--stats > *:nth-child(5),
+  .grid--stats > *:last-child:nth-child(odd){grid-column:auto}
+}
+@media (min-width:900px){
+  #acc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #acc-stats > *{grid-column:auto}
+}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat__num{font-family:"Kufi",system-ui,sans-serif;font-size:30px;color:var(--navy);line-height:1.2}
+.stat__num.empty{font-size:16px;color:var(--ink-2)}
+.stat__label{font-size:13px;color:var(--ink-2);margin-top:4px}
+.empty-state{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--ink-2);background:#fbf7ec}
+.empty-state strong{display:block;color:var(--navy);font-family:"Kufi",system-ui,sans-serif;font-size:15px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:10px}
+.bars__col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bars__bar{width:100%;background:linear-gradient(180deg,#2f7d4f,#1f5c39);border-radius:6px 6px 0 0;min-height:0}
+.bars__val{font-size:10px;color:var(--ink-2)}
+.bars__lab{font-size:9px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:520px){.bars{height:130px;gap:3px}.bars__lab{font-size:8px}.hide-sm{display:none}}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.tw table{min-width:600px}
+.tw td,.tw th{white-space:nowrap}
+.tw td[dir="auto"]{white-space:normal}
+.tw--text table{min-width:0}
+.tw--text td,.tw--text th{white-space:normal}
+th,td{text-align:right;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--ink-2);white-space:nowrap;cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--navy)}
+tbody tr:hover{background:#fbf7ec}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{max-width:280px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-family:"Kufi",system-ui,sans-serif;white-space:nowrap}
+.pill--new{background:var(--warn-soft);color:var(--warn)}
+.pill--seen{background:#e8eef6;color:#2a4a6b}
+.pill--done{background:var(--green-soft);color:var(--green)}
+.pill--bad{background:var(--bad-soft);color:var(--bad)}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.item + .item{margin-top:10px}
+.item p{margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.preview{background:var(--navy);color:#fff;border-radius:12px;padding:14px 16px;margin-top:10px}
+.preview strong{display:block;font-family:"Kufi",system-ui,sans-serif;font-size:15px;margin-bottom:2px}
+.preview span{font-size:14px;color:#dfe6f2;white-space:pre-wrap}
+.note{background:#fbf7ec;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--ink-2)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1100px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:10px;padding:12px;flex-wrap:wrap}
+  .side__brand{padding:0 6px}
+  .side nav{flex-direction:row;flex-wrap:wrap}
+  .side__foot{margin:0;border:0;padding:0 8px}
+  .main{padding:16px}
+  .split{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .top h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= gate ======================= -->
+<div class="gate" id="gate">
+  <div class="gate__card">
+    <div class="gate__mark">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/><path d="M12 6.4v10.2"/>
+      </svg>
+    </div>
+    <h1>لوحة تحكم قرآن كريم</h1>
+    <p class="meta">دخول بحساب الأدمن بس. نفس الحساب اللي بيستخدمه التطبيق.</p>
+    <label for="email">الإيميل</label>
+    <input id="email" type="email" autocomplete="username" inputmode="email" placeholder="sadkagara@gmail.com">
+    <label for="pass">الباسورد</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button class="btn btn--wide" id="signin">دخول</button>
+    <p class="meta" id="gate-note" style="margin-top:12px"></p>
+  </div>
+</div>
+
+<!-- ======================= app ======================= -->
+<div class="shell hidden" id="app">
+  <aside class="side">
+    <div class="side__brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/><path d="M12 6.4v10.2"/>
+      </svg>
+      <span><span class="brand-name">قرآن كريم</span><span class="brand-sub">لوحة التحكم</span></span>
+    </div>
+    <nav aria-label="أقسام اللوحة">
+      <button data-pane="overview" aria-current="page">نظرة عامة</button>
+      <button data-pane="suggestions">الاقتراحات <span class="pill pill--new" id="nav-sug" style="display:none"></span></button>
+      <button data-pane="errors">الأخطاء <span class="pill pill--bad" id="nav-err" style="display:none"></span></button>
+      <button data-pane="devices">الأجهزة والمستخدمين</button>
+      <button data-pane="users">المستخدمون وبرايم</button>
+      <button data-pane="usage">الاستخدام</button>
+      <button data-pane="accounts">الحسابات النشطة</button>
+      <button data-pane="notify">الإشعارات</button>
+      <button data-pane="announce">الإعلانات</button>
+      <button data-pane="content">المحتوى</button>
+      <button data-pane="release">النسخ والتحميل</button>
+      <a href="/stats" style="text-align:right;color:#c9d3e6;padding:10px 12px;border-radius:10px;font-size:14px;text-decoration:none;font-family:'Kufi',system-ui,sans-serif" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">إحصائيات الاستخدام ↗</a>
+    </nav>
+    <div class="side__foot">
+      <strong id="who">—</strong>
+      <span id="uid" class="side__uid" style="word-break:break-all;font-size:11px;opacity:.85" hidden></span>
+      <button class="btn btn--ghost btn--sm" id="signout" style="margin-top:10px;color:#e9edf5;border-color:rgba(255,255,255,.25)">خروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="pane-title">نظرة عامة</h1>
+        <p class="meta" id="pane-sub">كل رقم هنا من السيرفر مباشرة. أي قسم مالوش بيانات حقيقية مكتوب فيه «مفيش بيانات لسه».</p>
+      </div>
+      <button class="btn btn--ghost btn--sm" id="refresh">تحديث</button>
+    </div>
+
+    <!-- ---------- overview ---------- -->
+    <section id="pane-overview">
+      <div class="grid grid--stats" id="stats"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>آخر نشاط</h2><p class="meta">أحدث تحديث وصلك من الأجهزة أو الاقتراحات أو الأخطاء.</p></div></div>
+        <div id="activity"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>توزيع الإصدارات</h2><p class="meta">من سجلات الأجهزة.</p></div></div>
+        <div id="versions"></div>
+      </div>
+    </section>
+
+    <!-- ---------- suggestions ---------- -->
+    <section id="pane-suggestions" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>الاقتراحات</h2><p class="meta">اللي المستخدمين بيبعتوه من جوّه التطبيق.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="sug-filter" style="width:auto">
+              <option value="all">كل الحالات</option>
+              <option value="new">وصل</option>
+              <option value="seen">اتشاف</option>
+              <option value="done">تم</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="sug-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="sug-list"></div>
+      </div>
+    </section>
+
+    <!-- ---------- errors ---------- -->
+    <section id="pane-errors" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>الأخطاء</h2><p class="meta">أخطاء التطبيق المسجّلة على السيرفر، مرتبة بالأحدث، وكل خطأ متكرر بيتجمّع في صف واحد بعدّاده.</p></div>
+          <div class="toolbar" style="margin:0">
+            <a class="btn btn--ghost btn--sm" href="https://console.firebase.google.com/project/mushaf-muneer/crashlytics/app/android:com.instinct.mushaf/issues" target="_blank" rel="noopener">Crashlytics ↗</a>
+            <button class="btn btn--ghost btn--sm" id="err-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="err-list"></div>
+      </div>
+    </section>
+
+    <!-- ---------- devices ---------- -->
+    <section id="pane-devices" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>الأجهزة والمستخدمين</h2><p class="meta">كل جهاز سجّل نفسه على السيرفر.</p></div>
+          <div class="toolbar" style="margin:0">
+            <input type="search" id="dev-search" placeholder="بحث بالجهاز أو الإصدار أو أندرويد">
+            <button class="btn btn--ghost btn--sm" id="dev-csv">تصدير CSV</button>
+            <button class="btn btn--ghost btn--sm" id="dev-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="dev-table"></div>
+      </div>
+    </section>
+
+    <!-- ---------- users + premium ---------- -->
+    <section id="pane-users" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>المستخدمون واشتراك برايم</h2><p class="meta">من مجموعة <code dir="ltr">users</code> على Firestore — كل حساب بيسجّله التطبيق أول ما المستخدم يدخل.</p></div>
+          <div class="toolbar" style="margin:0">
+            <input type="search" id="u-search" placeholder="بحث بالإيميل أو الموبايل أو الجهاز">
+            <button class="btn btn--ghost btn--sm" id="u-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="u-table"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>اللي التطبيق لازم يبعته لمجموعة users</h2><p class="meta">ده العقد اللي اللوحة بتقرا منه. أي حقل ناقص بيظهر «—» في الجدول.</p></div></div>
+        <div id="u-contract"></div>
+      </div>
+    </section>
+
+    <!-- ---------- usage ---------- -->
+    <section id="pane-usage" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>حالة الموقع</h2><p class="meta">زمن استجابة الصفحات الأساسية — بيتقاس دلوقتي من متصفحك، مش رقم محفوظ.</p></div>
+          <button class="btn btn--ghost btn--sm" id="speed-reload">قِس تاني</button>
+        </div>
+        <div id="speed-body"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>حجم النقل اليومي من Firebase</h2><p class="meta">من Cloud Monitoring. الرقم ده اللي بيتحاسب عليه حد الـ360 ميجا في اليوم على خطة Spark.</p></div>
+          <button class="btn btn--ghost btn--sm" id="transfer-reload">تحديث</button>
+        </div>
+        <div id="transfer-body"></div>
+      </div>
+      <div class="grid grid--stats" id="usage-stats" style="margin-top:14px"></div>
+      <div class="split" style="margin-top:14px">
+        <div class="card">
+          <div class="card__head"><div><h2>آخر 14 يوم</h2><p class="meta">دقايق الاستخدام في اليوم.</p></div></div>
+          <div id="usage-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card__head"><div><h2>أكثر 10 صفحات</h2><p class="meta">مجمّعة على آخر 14 يوم.</p></div></div>
+          <div id="usage-pages"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>متوسط آخر 30 يوم</h2><p class="meta">متوسط الدقايق والجلسات في اليوم، على الأيام اللي فيها بيانات بس.</p></div></div>
+        <div id="usage-avg"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>اللي التطبيق لازم يبعته لمجموعة usage</h2><p class="meta">مستند واحد لكل يوم. أي يوم مش موجود بيتحسب صفر في الرسم.</p></div></div>
+        <div id="usage-contract"></div>
+      </div>
+    </section>
+
+    <!-- ---------- active accounts ---------- -->
+    <section id="pane-accounts" class="hidden">
+      <div class="grid grid--stats grid--3" id="acc-stats"></div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>الحسابات</h2><p class="meta">من مجموعة <code dir="ltr">users</code>، و«آخر ظهور» بيتجاب من صف التثبيت المربوط بـ install_id لو موجود.</p></div>
+          <div class="toolbar" style="margin:0">
+            <input type="search" id="acc-search" placeholder="بحث بالإيميل أو الموبايل أو الجهاز">
+            <button class="btn btn--ghost btn--sm" id="acc-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="acc-table"></div>
+      </div>
+    </section>
+
+    <!-- ---------- notifications ---------- -->
+    <section id="pane-notify" class="hidden">
+      <div class="split">
+        <div class="card">
+          <div class="card__head"><div><h2>إشعار جديد</h2><p class="meta">بيتبعت لكل الأجهزة المتسطّبة عن طريق نفس مُرسل Apps Script.</p></div></div>
+          <label for="n-title">العنوان</label>
+          <input id="n-title" type="text" maxlength="80" placeholder="مثال: تحديث جديد">
+          <label for="n-body">النص</label>
+          <textarea id="n-body" maxlength="400" placeholder="اكتب نص الإشعار"></textarea>
+          <div class="preview" id="n-preview">
+            <strong id="n-preview-title">العنوان هيظهر هنا</strong>
+            <span id="n-preview-body">والنص هنا. المعاينة دي بنفس شكل الكارت جوه التطبيق.</span>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" id="send">إرسال</button>
+            <span class="meta" id="send-note"></span>
+          </div>
+          <pre id="send-raw" class="note hidden" style="margin-top:12px;white-space:pre-wrap;max-height:180px;overflow:auto"></pre>
+        </div>
+        <div class="card">
+          <div class="card__head"><div><h2>اللي اتبعت</h2><p class="meta">سجل الإرسال.</p></div></div>
+          <div id="sent-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>رسالة جوه التطبيق</h2><p class="meta">سطر بيظهر في شاشة التطبيق. الحفظ هنا بيغيّر اللي المستخدمين شايفينه.</p></div></div>
+        <label for="m-text">نص الرسالة</label>
+        <textarea id="m-text" maxlength="300"></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="m-save">حفظ وتشغيل</button>
+          <button class="btn btn--ghost" id="m-off">إيقاف</button>
+          <span class="meta" id="m-note"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- announcements ---------- -->
+    <section id="pane-announce" class="hidden">
+      <div class="split">
+        <div class="card">
+          <div class="card__head"><div><h2>إعلان جديد</h2><p class="meta">بيتخزن في مجموعة announcements، والتطبيق بيقراها ويعرضها في الرئيسية.</p></div></div>
+          <label for="a-title">العنوان</label>
+          <input id="a-title" type="text" maxlength="80" placeholder="مثال: تحديث جديد للنسخة">
+          <label for="a-text">النص</label>
+          <textarea id="a-text" maxlength="400" placeholder="نص الإعلان اللي هيظهر للمستخدم"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:12px">
+            <input id="a-active" type="checkbox" style="width:auto" checked> <span>نشط (يظهر في التطبيق)</span>
+          </label>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" id="a-save">حفظ الإعلان</button>
+            <span class="meta" id="a-note"></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__head"><div><h2>الإعلانات</h2><p class="meta">كل الإعلانات المحفوظة وحالتها.</p></div>
+            <button class="btn btn--ghost btn--sm" id="a-reload">تحديث</button></div>
+          <div id="a-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- content ---------- -->
+    <section id="pane-content" class="hidden">
+      <div class="card">
+        <div class="card__head"><div><h2>المحتوى: أذكار، أدعية، أحاديث، أسماء الله</h2></div></div>
+        <div id="content-body"></div>
+      </div>
+    </section>
+
+    <!-- ---------- release ---------- -->
+    <section id="pane-release" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>النسخة والتحميل</h2><p class="meta">من ملف <code dir="ltr">/version.json</code> على الموقع.</p></div>
+          <button class="btn btn--ghost btn--sm" id="ver-reload">تحديث</button>
+        </div>
+        <div id="ver-body"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ====== الإعدادات في مكان واحد ====== */
+var CONFIG = {
+  apiKey: 'AIzaSyC1jgrJlPSLcuN_HUbEELUC9C51KFYG09Y',
+  projectId: 'mushaf-muneer',
+  authDomain: 'mushaf-muneer.firebaseapp.com',
+  appId: '1:186549994736:web:6f361a6741ce42acc16e35',
+  senderUrl: 'https://script.google.com/macros/s/AKfycbwEdnhu3VHJGlylxm6A0OmDEX3uGqnpx4D1bshQk64xlBd0NzfDd1pDIM9rN1xbQOHq4Q/exec'
+};
+var FS = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId + '/databases/(default)/documents';
+var session = { token: '', uid: '', email: '' };
+var state = { suggestions: [], errors: [], devices: [], sent: [] };
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function val(field){
+  if(!field) return '';
+  if(field.stringValue!=null) return field.stringValue;
+  if(field.integerValue!=null) return field.integerValue;
+  if(field.doubleValue!=null) return field.doubleValue;
+  if(field.booleanValue!=null) return field.booleanValue;
+  if(field.timestampValue!=null) return field.timestampValue;
+  if(field.arrayValue) return (field.arrayValue.values||[]).map(val);
+  if(field.mapValue){
+    var o = {}, f = field.mapValue.fields || {};
+    Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+    return o;
+  }
+  if(field.nullValue!=null) return '';
+  return '';
+}
+function authHeaders(){ return {'authorization':'Bearer '+session.token,'content-type':'application/json'}; }
+function refreshIdToken(){
+  if(!session.refresh) return Promise.reject(new Error('الجلسة انتهت — سجّل دخول تاني.'));
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+CONFIG.apiKey,{
+    method:'POST', headers:{'content-type':'application/x-www-form-urlencoded'},
+    body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(session.refresh)
+  }).then(function(r){
+    if(!r.ok) throw new Error('تجديد الجلسة رجع '+r.status);
+    return r.json();
+  }).then(function(d){
+    session.token = d.id_token;
+    saveSession();
+    return session.token;
+  });
+}
+function fsFetch(url, opts, retried){
+  opts = opts || {};
+  return fetch(url, opts).then(function(r){
+    if(r.status === 401 && !retried){
+      return refreshIdToken().then(function(t){
+        var o = {method:opts.method, body:opts.body, headers:{}};
+        Object.keys(opts.headers||{}).forEach(function(k){ o.headers[k]=opts.headers[k]; });
+        o.headers['authorization'] = 'Bearer ' + t;
+        return fsFetch(url, o, true);
+      });
+    }
+    return r;
+  });
+}
+var RETRY = {
+  usage: function(){ loadUsage(); },
+  errors: function(){ loadErrors(); },
+  accounts: function(){ loadAccounts(); },
+  transfer: function(){ loadTransfer(); },
+  users: function(){ loadUsers(); },
+  announce: function(){ loadAnnouncements(); },
+  suggestions: function(){ loadSuggestions(); },
+  devices: function(){ loadDevices(); }
+};
+function failState(key, err){
+  var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
+  return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
+    + '<strong style="color:#8a2b2b">تعذّر تحميل البيانات</strong>'
+    + '<span>'+esc(msg)+'</span>'
+    + '<button class="btn btn--ghost btn--sm" data-retry="'+esc(key)+'" style="margin-top:10px">حاول تاني</button></div>';
+}
+function emptyState(title, sub){
+  return '<div class="empty-state"><strong>'+esc(title)+'</strong><span>'+esc(sub||'')+'</span></div>';
+}
+function fmtDate(v){
+  if(v==null || v==='') return '—';
+  var n = (typeof v==='string' && /^[0-9]{10,}$/.test(v)) ? Number(v) : v;
+  var d = new Date(n);
+  if(isNaN(d)) return String(v);
+  try{ return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(d); }
+  catch(e){ return d.toISOString(); }
+}
+function todayKey(){
+  try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()); }
+  catch(e){ return new Date().toISOString().slice(0,10); }
+}
+function dayKeyOf(v){
+  if(!v) return '';
+  var d = new Date(v); if(isNaN(d)) return '';
+  try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(d); }
+  catch(e){ return d.toISOString().slice(0,10); }
+}
+
+/* ====== auth ====== */
+function signIn(){
+  var email = $('email').value.trim(), pass = $('pass').value;
+  if(!email || !pass){ $('gate-note').textContent = 'اكتب الإيميل والباسورد.'; return; }
+  $('gate-note').textContent = 'بيدخل…';
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CONFIG.apiKey,{
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({email:email,password:pass,returnSecureToken:true})
+  }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+    .then(function(res){
+      if(!res.ok){
+        var m = res.d.error && res.d.error.message ? res.d.error.message : 'خطأ';
+        $('gate-note').textContent = 'الدخول ماحصلش: ' + m;
+        return;
+      }
+      session.token = res.d.idToken; session.refresh = res.d.refreshToken || ''; session.uid = res.d.localId; session.email = res.d.email;
+      $('pass').value = '';
+      startApp();
+    }).catch(function(e){ $('gate-note').textContent = 'مشكلة شبكة: ' + e.message; });
+}
+
+function saveSession(){
+  try { sessionStorage.setItem('mushaf_admin', JSON.stringify({token:session.token, refresh:session.refresh||'', uid:session.uid, email:session.email, exp:Date.now()+55*60*1000})); } catch(e){}
+}
+function restoreSession(){
+  try {
+    var raw = sessionStorage.getItem('mushaf_admin');
+    if(!raw) return false;
+    var s = JSON.parse(raw);
+    if(!s || !s.token || !s.exp || Date.now() > s.exp) return false;
+    session = {token:s.token, refresh:s.refresh||'', uid:s.uid, email:s.email};
+    return true;
+  } catch(e){ return false; }
+}
+document.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('[data-retry]') : null;
+  if(!b) return;
+  var k = b.getAttribute('data-retry');
+  if(RETRY[k]) RETRY[k]();
+});
+function startApp(){
+  $('gate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  saveSession();
+  $('who').textContent = session.email;
+  var uidEl = $('uid');
+  uidEl.textContent = session.uid ? 'المعرّف: ' + session.uid : '';
+  uidEl.hidden = !session.uid;
+  initUsersUI(); initUsageUI(); renderStats(); renderVersions(); loadAll();
+}
+function signOut(){
+  try { sessionStorage.removeItem('mushaf_admin'); } catch(e){}
+  session = {token:'',uid:'',email:''};
+  $('app').classList.add('hidden');
+  $('gate').classList.remove('hidden');
+  $('gate-note').textContent = '';
+}
+
+/* ====== firestore helpers ====== */
+function fsList(path, pageSize){
+  return fsFetch(FS + '/' + path + '?pageSize=' + (pageSize||300), {headers: authHeaders()})
+    .then(function(r){
+      if(r.status === 403) throw new Error('مفيش صلاحية قراءة على ' + path + ' (403). راجع قواعد Firestore.');
+      if(!r.ok) throw new Error('قراءة ' + path + ' رجعت ' + r.status);
+      return r.json();
+    }).then(function(d){ return d.documents || []; });
+}
+function fsQuery(collectionId, orderField, limit){
+  var q = {structuredQuery:{ from:[{collectionId:collectionId}],
+    orderBy: orderField ? [{field:{fieldPath:orderField}, direction:'DESCENDING'}] : undefined,
+    limit: limit||100 }};
+  if(!q.structuredQuery.orderBy) delete q.structuredQuery.orderBy;
+  return fsFetch(FS + ':runQuery', {method:'POST', headers: authHeaders(), body: JSON.stringify(q)})
+    .then(function(r){
+      if(r.status === 403) throw new Error('مفيش صلاحية قراءة على ' + collectionId + ' (403).');
+      if(!r.ok) throw new Error('استعلام ' + collectionId + ' رجع ' + r.status);
+      return r.json();
+    }).then(function(rows){
+      return (rows||[]).filter(function(x){ return x.document; }).map(function(x){
+        var f = x.document.fields || {};
+        var o = { _id: x.document.name.split('/').pop() };
+        Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+        return o;
+      });
+    });
+}
+function toField(v){
+  if(typeof v === 'boolean') return {booleanValue:v};
+  if(typeof v === 'number') return {integerValue:String(v)};
+  return {stringValue:String(v)};
+}
+function fsDelete(path){
+  return fsFetch(FS + '/' + path, {method:'DELETE', headers: authHeaders()})
+    .then(function(r){ if(!r.ok) throw new Error('الحذف رجع ' + r.status); return true; });
+}
+function fsAdd(collectionId, fields){
+  var body = {fields:{}};
+  Object.keys(fields).forEach(function(k){ body.fields[k] = toField(fields[k]); });
+  return fsFetch(FS + '/' + collectionId, {method:'POST', headers: authHeaders(), body: JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('التسجيل رجع ' + r.status); return true; });
+}
+function fsPatch(path, fields){
+  var mask = Object.keys(fields).map(function(k){ return 'updateMask.fieldPaths='+encodeURIComponent(k); }).join('&');
+  var body = {fields:{}};
+  Object.keys(fields).forEach(function(k){ body.fields[k] = toField(fields[k]); });
+  return fsFetch(FS + '/' + path + '?' + mask, {method:'PATCH', headers: authHeaders(), body: JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('التحديث رجع ' + r.status); return true; });
+}
+
+/* ====== loaders ====== */
+function initUsageUI(){
+  usageContract();
+  var b=$('speed-reload'); if(b) b.addEventListener('click', measureSpeed);
+  var tr=$('transfer-reload'); if(tr) tr.addEventListener('click', loadTransfer);
+  var accReload=$('acc-reload'); if(accReload) accReload.addEventListener('click', loadAccounts);
+  var accSearch=$('acc-search'); if(accSearch) accSearch.addEventListener('input', renderAccounts);
+}
+function initUsersUI(){
+  usersContract();
+  $('u-reload').addEventListener('click', loadUsers);
+  $('u-search').addEventListener('input', renderUsers);
+  $('u-table').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-uact]') : null;
+    if(!b) return;
+    var uid = b.getAttribute('data-uid'), act = b.getAttribute('data-uact');
+    if(act==='on'){
+      var inp = document.querySelector('[data-udate="'+uid+'"]');
+      var ms = (inp && inp.value) ? new Date(inp.value + 'T23:59:59').getTime() : (Date.now() + 30*86400000);
+      setPremium(uid, true, ms);
+    } else if(act==='off'){
+      setPremium(uid, false, 0);
+    } else if(act==='copy'){
+      copyText(b.getAttribute('data-copy') || '', b);
+    }
+  });
+}
+function loadAll(){
+  loadSuggestions(); loadErrors(); loadDevices(); loadUsers(); loadMessage(); loadVersion(); loadSent();
+}
+function loadSuggestions(){
+  $('sug-list').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsQuery('suggestions','createdAt',100).then(function(items){
+    state.suggestions = items;
+    renderSuggestions();
+    var n = items.filter(function(i){ return (i.status||'new') === 'new'; }).length;
+    $('nav-sug').textContent = n ? String(n) : '';
+    $('nav-sug').style.display = n ? '' : 'none';
+    renderStats();
+  }).catch(function(e){ $('sug-list').innerHTML = failState('suggestions', e); $('nav-sug').style.display='none'; renderStats(); });
+}
+function renderSuggestions(){
+  var f = $('sug-filter').value;
+  var items = state.suggestions.filter(function(i){ return f==='all' ? true : (i.status||'new')===f; });
+  if(!state.suggestions.length){
+    $('sug-list').innerHTML = emptyState('مفيش بيانات لسه', 'مفيش اقتراحات على السيرفر لحد الآن.');
+    return;
+  }
+  if(!items.length){ $('sug-list').innerHTML = emptyState('مفيش نتائج', 'مفيش اقتراحات بالحالة دي.'); return; }
+  $('sug-list').innerHTML = items.map(function(it){
+    var st = it.status || 'new';
+    var label = st==='done' ? 'تم' : (st==='seen' ? 'اتشاف' : 'وصل');
+    var cls = st==='done' ? 'done' : (st==='seen' ? 'seen' : 'new');
+    return '<div class="item">'
+      + '<div class="row" style="justify-content:space-between">'
+      + '<span class="pill pill--'+cls+'">'+label+'</span>'
+      + '<span class="meta">'+esc(fmtDate(it.createdAt))+'</span></div>'
+      + '<p>'+esc(it.text||'')+'</p>'
+      + '<p class="meta">'+esc(it.screen||'')+' · '+esc(it.device||'')+' · '+esc(it.version||'')+'</p>'
+      + (it.reply ? '<p class="meta">الرد: '+esc(it.reply)+'</p>' : '')
+      + '<div class="row" style="margin-top:8px">'
+      + '<input type="text" class="reply" data-id="'+esc(it._id)+'" placeholder="رد (اختياري)" style="flex:1;min-width:180px">'
+      + '<button class="btn btn--ghost btn--sm" data-act="seen" data-id="'+esc(it._id)+'">اتشاف</button>'
+      + '<button class="btn btn--sm" data-act="done" data-id="'+esc(it._id)+'">تم</button>'
+      + '</div></div>';
+  }).join('');
+}
+function updateSuggestion(id, status){
+  var box = document.querySelector('.reply[data-id="'+id+'"]');
+  var reply = box ? box.value.trim() : '';
+  var fields = {status:status};
+  if(reply) fields.reply = reply;
+  fsPatch('suggestions/'+id, fields).then(loadSuggestions)
+    .catch(function(e){ alert(e.message); });
+}
+
+function loadErrors(){
+  $('err-list').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsList('errors',100).then(function(docs){
+    state.errors = docs.map(function(doc){
+      var f = doc.fields || {}; var o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+    $('nav-err').textContent = state.errors.length ? String(state.errors.length) : '';
+    $('nav-err').style.display = state.errors.length ? '' : 'none';
+    renderErrors(); renderStats();
+  }).catch(function(e){ $('err-list').innerHTML = failState('errors', e); $('nav-err').style.display='none'; renderStats(); });
+}
+function renderErrors(){
+  if(!state.errors.length){
+    $('err-list').innerHTML = emptyState('مفيش بيانات لسه','مفيش أخطاء مسجّلة على السيرفر لحد الآن. لما التطبيق يبعت استثناء غير متوقع، هيتكتب هنا بالتفاصيل وعدّاد التكرار.')
+      + '<div class="note" style="margin-top:12px"><strong class="kufi">اللي التطبيق يبعته لمجموعة errors:</strong>'
+      + '<div class="meta" style="margin-top:6px" dir="ltr">message · stack · device · versionCode · uid / install_id · timestamp · screen · count · lastSeen</div></div>';
+    return;
+  }
+  var sorted = state.errors.slice().sort(function(a,b){
+    return Number(b.lastSeen||b.timestamp||0) - Number(a.lastSeen||a.timestamp||0);
+  });
+  var rows = sorted.map(function(f){
+    var st = f.status || 'new';
+    var label = st==='done' ? 'تم' : (st==='seen' ? 'اتشاف' : 'جديد');
+    var cls = st==='done' ? 'done' : (st==='seen' ? 'seen' : 'bad');
+    var bits = [];
+    if(f.screen) bits.push('الشاشة: '+f.screen);
+    if(f.device) bits.push('الجهاز: '+f.device);
+    if(f.versionCode) bits.push('versionCode: '+f.versionCode);
+    else if(f.version) bits.push('الإصدار: '+f.version);
+    if(f.uid) bits.push('uid: '+f.uid);
+    if(f.install_id||f.installId) bits.push('install: '+(f.install_id||f.installId));
+    if(f.firstSeen) bits.push('أول مرة: '+fmtDate(f.firstSeen));
+    var stack = f.stack ? '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">تفاصيل الـ stack</summary><pre class="note" style="white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:6px;font-size:11px" dir="ltr">'+esc(String(f.stack).slice(0,4000))+'</pre></details>' : '';
+    return '<tr><td style="min-width:260px">'+esc(f.message||'')+stack
+      + '<div class="meta" style="margin-top:4px">'+esc(bits.join(' · '))+'</div></td>'
+      + '<td class="num">'+esc(f.count||1)+'</td>'
+      + '<td class="num">'+esc(fmtDate(f.lastSeen||f.timestamp))+'</td>'
+      + '<td><span class="pill pill--'+cls+'">'+label+'</span></td>'
+      + '<td><div class="row" style="gap:6px;flex-wrap:nowrap">'
+      + '<button class="btn btn--ghost btn--sm" data-erract="seen" data-id="'+esc(f._id)+'">اتشاف</button>'
+      + '<button class="btn btn--sm" data-erract="done" data-id="'+esc(f._id)+'">تم</button>'
+      + '</div></td></tr>';
+  }).join('');
+  $('err-list').innerHTML = '<div class="tw"><table><thead><tr><th>الخطأ</th><th>العدد</th><th>آخر مرة</th><th>الحالة</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">'+sorted.length+' خطأ مسجّل. «تم» بيقفل الخطأ من غير ما يمسحه.</p>';
+}
+
+function loadDevices(){
+  $('dev-table').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsList('devices',300).then(function(docs){
+    state.devices = docs.map(function(doc){
+      var f = doc.fields || {}; var o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+    renderDevices(); renderStats(); renderVersions();
+  }).catch(function(e){ $('dev-table').innerHTML = failState('devices', e); renderStats(); renderVersions(); });
+}
+var devSort = {key:'updatedAt', dir:-1};
+function renderDevices(){
+  var q = ($('dev-search').value||'').trim().toLowerCase();
+  var rows = state.devices.filter(function(d){
+    if(!q) return true;
+    return [d.device,d.version,d.android,d.uid,d.email].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  if(!state.devices.length){
+    $('dev-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش أجهزة سجّلت نفسها على السيرفر لحد الآن.');
+    return;
+  }
+  if(!rows.length){ $('dev-table').innerHTML = emptyState('مفيش نتائج','مفيش جهاز مطابق للبحث.'); return; }
+  rows = rows.slice().sort(function(a,b){
+    var x = a[devSort.key]||'', y = b[devSort.key]||'';
+    if(x===y) return 0;
+    return (x>y?1:-1)*devSort.dir;
+  });
+  var body = rows.map(function(d){
+    return '<tr><td>'+esc(d.device||'—')+'</td>'
+      + '<td class="num">'+esc(d.android||'—')+'</td>'
+      + '<td class="num">'+esc(d.version||'—')+'</td>'
+      + '<td>'+(d.notifications===true?'مسموحة':'مقفولة')+'</td>'
+      + '<td class="num">'+esc(fmtDate(d.lastActiveAt||d.updatedAt))+'</td>'
+      + '<td class="meta" style="word-break:break-all">'+esc(d.uid||'')+'</td></tr>';
+  }).join('');
+  $('dev-table').innerHTML = '<div class="tw"><table><thead><tr>'
+    + '<th data-sort="device">الجهاز</th><th data-sort="android">أندرويد</th><th data-sort="version">الإصدار</th>'
+    + '<th>الإشعارات</th><th data-sort="updatedAt">آخر نشاط</th><th>المعرّف</th>'
+    + '</tr></thead><tbody>'+body+'</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">'+rows.length+' من '+state.devices.length+' جهاز.</p>';
+}
+function exportCsv(){
+  if(!state.devices.length){ alert('مفيش بيانات لسه.'); return; }
+  var cols = ['device','android','version','notifications','updatedAt','lastActiveAt','uid'];
+  var lines = [cols.join(',')].concat(state.devices.map(function(d){
+    return cols.map(function(c){ var v = d[c]==null?'':String(d[c]); return '"'+v.replace(/"/g,'""')+'"'; }).join(',');
+  }));
+  var blob = new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'devices-'+todayKey()+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function renderStats(){
+  var devices = state.devices;
+  var today = todayKey();
+  var activeToday = devices.filter(function(d){ return dayKeyOf(d.lastActiveAt||d.updatedAt) === today; }).length;
+  var vers = {};
+  devices.forEach(function(d){ var v = d.version||'—'; vers[v]=(vers[v]||0)+1; });
+  var newSug = state.suggestions.filter(function(i){ return (i.status||'new')==='new'; }).length;
+  function card(num, label, isEmpty){
+    return '<div class="stat"><div class="stat__num'+(isEmpty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>';
+  }
+  $('stats').innerHTML =
+    card(devices.length? String(devices.length) : 'مفيش بيانات لسه', 'جهاز مسجّل', !devices.length)
+    + card(devices.length? String(activeToday) : 'مفيش بيانات لسه', 'نشط النهارده', !devices.length)
+    + card(Object.keys(vers).length? String(Object.keys(vers).length) : 'مفيش بيانات لسه', 'إصدار مستخدم', !Object.keys(vers).length)
+    + card(state.suggestions.length? String(newSug) : 'مفيش بيانات لسه', 'اقتراح جديد', !state.suggestions.length)
+    + card(state.errors.length? String(state.errors.length) : 'مفيش بيانات لسه', 'خطأ مسجّل', !state.errors.length);
+
+  var acts = [];
+  devices.forEach(function(d){ if(d.lastActiveAt||d.updatedAt) acts.push({at:d.lastActiveAt||d.updatedAt, what:'جهاز: '+(d.device||'—')}); });
+  state.suggestions.forEach(function(s){ if(s.createdAt) acts.push({at:s.createdAt, what:'اقتراح: '+String(s.text||'').slice(0,60)}); });
+  state.errors.forEach(function(e){ if(e.lastSeen) acts.push({at:e.lastSeen, what:'خطأ: '+String(e.message||'').slice(0,60)}); });
+  acts.sort(function(a,b){ return new Date(b.at)-new Date(a.at); });
+  $('activity').innerHTML = acts.length
+    ? acts.slice(0,8).map(function(a){ return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span>'+esc(a.what)+'</span><span class="meta">'+esc(fmtDate(a.at))+'</span></div>'; }).join('')
+    : emptyState('مفيش بيانات لسه','مفيش نشاط مسجّل على السيرفر.');
+}
+function renderVersions(){
+  var vers = {};
+  state.devices.forEach(function(d){ var v=d.version||'—'; vers[v]=(vers[v]||0)+1; });
+  var keys = Object.keys(vers);
+  $('versions').innerHTML = keys.length
+    ? keys.map(function(v){ return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span dir="ltr">'+esc(v)+'</span><span class="meta">'+vers[v]+' جهاز</span></div>'; }).join('')
+    : emptyState('مفيش بيانات لسه','مفيش إصدارات مسجّلة.');
+}
+
+/* ====== notifications ====== */
+function updatePreview(){
+  var t = $('n-title').value.trim(), b = $('n-body').value.trim();
+  $('n-preview-title').textContent = t || 'العنوان هيظهر هنا';
+  $('n-preview-body').textContent = b || 'والنص هنا. المعاينة دي بنفس شكل الكارت جوه التطبيق.';
+}
+function sendNotification(){
+  var title = $('n-title').value.trim(), body = $('n-body').value.trim();
+  if(!title && !body){ $('send-note').textContent = 'اكتب عنوان أو نص.'; return; }
+  var ok = window.confirm('الإشعار ده هيروح لكل الأجهزة المتسطّبة.\n\nالعنوان: ' + (title||'—') + '\nالنص: ' + (body||'—') + '\n\nأرسل؟');
+  if(!ok) return;
+  $('send-note').textContent = 'بيبعت…';
+  $('send-raw').classList.add('hidden');
+  fetch(CONFIG.senderUrl,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({title:title,body:body})})
+    .then(function(r){ return r.text(); })
+    .then(function(text){
+      var looksHtml = /^\s*</.test(text||'');
+      if(looksHtml){
+        $('send-note').innerHTML = '<span class="bad">الرد جه صفحة تحقق من جوجل مش نتيجة إرسال. افتح اللوحة وأنت مسجّل دخول في جوجل وجرّب تاني.</span>';
+        $('send-raw').textContent = (text||'').slice(0,400);
+        $('send-raw').classList.remove('hidden');
+        return;
+      }
+      var data = {};
+      try{ data = JSON.parse(text); }catch(e){ data = {ok:false, fcm:text}; }
+      var fcmName = '';
+      try{ fcmName = JSON.parse(data.fcm||'{}').name || ''; }catch(e){ fcmName = ''; }
+      $('send-note').innerHTML = data.ok ? '<span class="ok">تم الإرسال</span>' : '<span class="bad">الإرسال ماحصلش</span>';
+      $('send-raw').textContent = text;
+      $('send-raw').classList.remove('hidden');
+      var entry = {title:title, body:body, sentAt:new Date().toISOString(), sentBy:session.email,
+                   ok:!!data.ok, fcmName:fcmName, audience:'all'};
+      fsAdd('notifications_log', entry).then(function(){
+        $('send-note').innerHTML += ' <span class="meta">واتسجّل في السجل.</span>';
+        loadSent();
+      }).catch(function(e){
+        state.sent.unshift(entry);
+        renderSent('مفيش بيانات لسه: مفيش collection اسمها notifications_log (أو القواعد رافضة الكتابة: '+e.message+'). السجل هنا مؤقت في الصفحة دي بس.');
+      });
+    }).catch(function(e){ $('send-note').innerHTML = '<span class="bad">مشكلة شبكة: '+esc(e.message)+'</span>'; });
+}
+function loadSent(){
+  fsList('notifications_log',50).then(function(docs){
+    state.sent = docs.map(function(doc){
+      var f = doc.fields||{}; var o={_id:doc.name.split('/').pop()};
+      Object.keys(f).forEach(function(k){ o[k]=val(f[k]); });
+      return o;
+    }).sort(function(a,b){ return new Date(b.sentAt||0)-new Date(a.sentAt||0); });
+    renderSent();
+  }).catch(function(){
+    state.sent = state.sent.filter(function(x){ return !x._id; });
+    renderSent('مفيش بيانات لسه: مفيش collection اسمها notifications_log على السيرفر، فالسجل هنا مؤقت في الصفحة دي بس. لو عايزه دائم، التطبيق/المرسل لازم يسجّل كل إرسال فيه.');
+  });
+}
+function renderSent(note){
+  var html = '';
+  if(note) html += emptyState('السجل مؤقت', note);
+  if(!state.sent.length && !note) html += emptyState('مفيش بيانات لسه','مفيش إشعارات متسجّلة.');
+  else html += state.sent.map(function(s){
+    return '<div class="item"><div class="row" style="justify-content:space-between">'
+      + '<strong class="kufi">'+esc(s.title||'(بدون عنوان)')+'</strong>'
+      + '<span class="meta">'+esc(fmtDate(s.at||s.sentAt))+'</span></div>'
+      + '<p class="meta">'+esc(s.body||'')+'</p>'
+      + '<span class="pill '+(s.ok===false?'pill--bad':'pill--done')+'">'+(s.ok===false?'فشل':'تم')+'</span></div>';
+  }).join('');
+  $('sent-list').innerHTML = html;
+}
+
+function loadMessage(){
+  fsFetch(FS + '/messages/current',{headers:authHeaders()})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d){ $('m-note').textContent = 'مفيش رسالة محفوظة.'; return; }
+      var f = d.fields || {};
+      $('m-text').value = val(f.text) || '';
+      $('m-note').textContent = val(f.active)===true ? 'الرسالة شغالة دلوقتي.' : 'الرسالة متوقفة.';
+    }).catch(function(){ $('m-note').textContent = 'مش قادر أقرأ الرسالة.'; });
+}
+function saveMessage(active){
+  var text = $('m-text').value.trim();
+  if(active && !text){ $('m-note').textContent = 'اكتب نص الرسالة الأول.'; return; }
+  var fields = {text:text, id:String(Date.now()), active:!!active};
+  fsPatch('messages/current', fields).then(function(){
+    $('m-note').textContent = active ? 'اتحفظت وهتظهر في التطبيق.' : 'اتقفلت.';
+  }).catch(function(){
+    var body = {fields:{text:{stringValue:text},id:{stringValue:String(Date.now())},active:{booleanValue:!!active}}};
+    fsFetch(FS + '/messages?documentId=current',{method:'POST',headers:authHeaders(),body:JSON.stringify(body)})
+      .then(function(r){ $('m-note').textContent = r.ok ? (active?'اتحفظت وهتظهر في التطبيق.':'اتقفلت.') : 'الحفظ ماحصلش: '+r.status; })
+      .catch(function(e){ $('m-note').textContent = 'مشكلة شبكة: '+e.message; });
+  });
+}
+
+/* ====== announcements ====== */
+var announcements = [];
+function loadAnnouncements(){
+  $('a-list').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsQuery('announcements','created_at',50).then(function(rows){
+    announcements = rows;
+    renderAnnouncements();
+  }).catch(function(e){ $('a-list').innerHTML = failState('announce', e); });
+}
+function renderAnnouncements(){
+  if(!announcements.length){ $('a-list').innerHTML = emptyState('مفيش بيانات لسه','مفيش إعلانات محفوظة.'); return; }
+  $('a-list').innerHTML = announcements.map(function(a){
+    return '<div class="item"><div class="row" style="justify-content:space-between">'
+      + '<strong class="kufi">'+esc(a.title||'(بدون عنوان)')+'</strong>'
+      + '<span class="pill '+(a.active===true?'pill--done':'pill--seen')+'">'+(a.active===true?'نشط':'متوقف')+'</span></div>'
+      + '<p>'+esc(a.text||'')+'</p>'
+      + '<p class="meta">اتعمل: '+esc(fmtDate(a.created_at))+' · اتحدّث: '+esc(fmtDate(a.updated_at))+'</p>'
+      + '<div class="row" style="margin-top:6px">'
+      + '<button class="btn btn--ghost btn--sm" data-aact="toggle" data-id="'+esc(a._id)+'">'+(a.active===true?'إيقاف':'تفعيل')+'</button>'
+      + '<button class="btn btn--ghost btn--sm" data-aact="del" data-id="'+esc(a._id)+'">حذف</button>'
+      + '</div></div>';
+  }).join('');
+}
+function saveAnnouncement(){
+  var title = $('a-title').value.trim(), text = $('a-text').value.trim(), active = $('a-active').checked;
+  if(!text){ $('a-note').textContent = 'اكتب نص الإعلان.'; return; }
+  var now = Date.now();
+  fsAdd('announcements', {title:title, text:text, active:!!active, created_at:now, updated_at:now})
+    .then(function(){ $('a-note').textContent = 'اتحفظ.'; $('a-title').value=''; $('a-text').value=''; loadAnnouncements(); })
+    .catch(function(e){ $('a-note').textContent = 'الحفظ ماحصلش: ' + e.message; });
+}
+function toggleAnnouncement(id){
+  var a = announcements.filter(function(x){ return x._id===id; })[0];
+  if(!a) return;
+  fsPatch('announcements/'+id, {active: a.active===true ? false : true, updated_at: Date.now()})
+    .then(loadAnnouncements).catch(function(e){ alert(e.message); });
+}
+function deleteAnnouncement(id){
+  if(!confirm('تحذف الإعلان ده نهائيًا؟')) return;
+  fsDelete('announcements/'+id).then(loadAnnouncements).catch(function(e){ alert(e.message); });
+}
+
+/* ====== users + premium ====== */
+var users = [];
+function loadUsers(){
+  $('u-table').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsQuery('users', null, 200).then(function(rows){
+    users = rows;
+    renderUsers();
+  }).catch(function(e){
+    $('u-table').innerHTML = failState('users', e);
+  });
+}
+function shortDate(ms){
+  try{ return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'short',timeZone:'Africa/Cairo'}).format(new Date(Number(ms))); }
+  catch(e){ return String(ms); }
+}
+function dateInputValue(ms){
+  try{ var d = new Date(Number(ms)); if(isNaN(d)) return ''; return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(d); }
+  catch(e){ return ''; }
+}
+function premiumState(u){
+  var on = u.premium === true;
+  var until = Number(u.premium_until || 0);
+  if(!on) return {active:false, label:'مش مشترك', cls:'pill--seen', until:until};
+  if(until && until < Date.now()) return {active:false, label:'منتهي ' + shortDate(until), cls:'pill--seen', until:until};
+  return {active:true, label: until ? 'برايم لحد ' + shortDate(until) : 'برايم مفتوح', cls:'pill--done', until:until};
+}
+function renderUsers(){
+  var q = ($('u-search').value || '').trim().toLowerCase();
+  if(!users.length){
+    $('u-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش حساب واحد في مجموعة users لحد الآن. التطبيق لسه مش بيكتب مستند لكل مستخدم — الحقول المطلوبة مكتوبة تحت.');
+    return;
+  }
+  var rows = users.filter(function(u){
+    if(!q) return true;
+    return [u.email,u.phone,u.name,u.device,u.version,u.uid,u._id].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  if(!rows.length){ $('u-table').innerHTML = emptyState('مفيش نتائج','مفيش مستخدم مطابق للبحث.'); return; }
+  rows = rows.slice().sort(function(a,b){ return Number(b.created_at||0) - Number(a.created_at||0); });
+  var body = rows.map(function(u){
+    var id = u._id;
+    var p = premiumState(u);
+    var who = u.email || u.phone || u.name || id;
+    return '<tr>'
+      + '<td dir="auto"><strong style="font-weight:600">'+esc(who)+'</strong>'
+        + (u.name && (u.email||u.phone) ? '<div class="meta">'+esc(u.name)+'</div>' : '')
+        + '<div class="meta" style="word-break:break-all;font-size:11px">'+esc(id)+'</div></td>'
+      + '<td><div class="meta">سجّل: '+esc(u.created_at?fmtDate(u.created_at):'—')+'</div>'
+        + '<div class="meta">دخل: '+esc((u.last_login||u.lastLoginAt)?fmtDate(u.last_login||u.lastLoginAt):'—')+'</div></td>'
+      + '<td dir="auto"><div>'+esc(u.version||'—')+'</div><div class="meta">'+esc(u.device||'—')+'</div></td>'
+      + '<td><span class="pill '+p.cls+'">'+esc(p.label)+'</span></td>'
+      + '<td><div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center">'
+        + '<input type="date" data-udate="'+esc(id)+'" value="'+esc(p.until?dateInputValue(p.until):dateInputValue(Date.now()+30*86400000))+'" style="max-width:140px;padding:6px 8px">'
+        + '<button class="btn btn--ghost btn--sm" data-uact="on" data-uid="'+esc(id)+'">تفعيل</button>'
+        + '<button class="btn btn--ghost btn--sm" data-uact="off" data-uid="'+esc(id)+'">إلغاء</button>'
+        + '</div>'
+        + '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap">'
+        + '<button class="btn btn--ghost btn--sm" data-uact="copy" data-uid="'+esc(id)+'" data-copy="'+esc(u.email||u.phone||id)+'">نسخ '+(u.email?'الإيميل':(u.phone?'الموبايل':'المعرّف'))+'</button>'
+        + (u.phone ? '<a class="btn btn--ghost btn--sm" href="https://wa.me/'+esc(String(u.phone).replace(/[^0-9]/g,''))+'" target="_blank" rel="noopener">واتساب</a>' : '')
+        + '</div></td></tr>';
+  }).join('');
+  $('u-table').innerHTML = '<div class="tw"><table><thead><tr><th>المستخدم</th><th>التواريخ</th><th>النسخة والجهاز</th><th>برايم</th><th>تحكم</th></tr></thead><tbody>'+body+'</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">'+rows.length+' من '+users.length+' مستخدم.</p>';
+}
+function copyText(text, btn){
+  var done = function(){ if(!btn) return; var t = btn.textContent; btn.textContent = 'اتنسخ ✓'; setTimeout(function(){ btn.textContent = t; }, 1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ legacyCopy(text); done(); });
+  } else { legacyCopy(text); done(); }
+}
+function legacyCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }catch(e){}
+}
+function setPremium(uid, on, until){
+  fsPatch('users/'+uid, {premium: on, premium_until: Number(until)||0}).then(function(){
+    loadUsers();
+  }).catch(function(e){ alert('تحديث برايم ماحصلش: ' + e.message); });
+}
+function usersContract(){
+  var rows = [
+    ['uid','string','معرّف الحساب (Firebase Auth uid) — وده اسم المستند نفسه'],
+    ['email','string','إيميل الحساب (فاضي لو الدخول بالموبايل)'],
+    ['phone','string','رقم الموبايل لو الحساب بموبايل'],
+    ['name','string','الاسم اللي المستخدم كتبه (اختياري)'],
+    ['created_at','number (epoch ms)','وقت إنشاء الحساب'],
+    ['last_login','number (epoch ms)','آخر دخول'],
+    ['version / versionCode','string / number','نسخة التطبيق وقت آخر دخول'],
+    ['device','string','موديل الجهاز'],
+    ['install_id','string','بيربط الحساب بصفه في مجموعة installs'],
+    ['premium','boolean','الأدمن بس اللي بيكتبه — التطبيق يقراه'],
+    ['premium_until','number (epoch ms)','آخر يوم للاشتراك — الأدمن بس اللي بيكتبه']
+  ];
+  $('u-contract').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الحقل</th><th>النوع</th><th>الوظيفة</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td dir="ltr" style="text-align:right"><code>'+esc(r[0])+'</code></td><td dir="ltr" style="text-align:right" class="meta">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>'; }).join('')
+    + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:10px">القواعد بتمنع المستخدم إنه يكتب <code dir="ltr">premium</code> أو <code dir="ltr">premium_until</code> في مستنده بنفسه — القراءة لنفسه مسموحة، والكتابة فيهم للأدمن بس.</p>';
+}
+
+/* ====== usage (daily app usage) ====== */
+var usageRows = [];
+function usageDate(o){
+  var d = o.date || o.day || o._id || '';
+  return String(d).slice(0,10);
+}
+function usageNum(o, keys){
+  for(var i=0;i<keys.length;i++){ var v = o[keys[i]]; if(v!==undefined && v!==null && v!==''){ var n = Number(v); if(!isNaN(n)) return n; } }
+  return null;
+}
+function usagePages(o){
+  var p = o.pages || o.top_pages || o.topPages;
+  var out = {};
+  if(!p) return out;
+  if(Array.isArray(p)){ p.forEach(function(x){ if(x && x.path) out[String(x.path)] = Number(x.count||x.n||0)||0; }); return out; }
+  if(typeof p === 'object'){ Object.keys(p).forEach(function(k){ out[k] = Number(p[k])||0; }); }
+  return out;
+}
+function dayList(n){
+  var out=[], base=new Date();
+  for(var i=n-1;i>=0;i--){
+    var d=new Date(base.getTime()-i*86400000);
+    out.push(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(d));
+  }
+  return out;
+}
+function loadUsage(){
+  ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ var el=$(id); if(el) el.innerHTML='<p class="meta">بيحمّل…</p>'; });
+  fsList('usage', 400).then(function(docs){
+    usageRows = docs.map(function(doc){
+      var f=doc.fields||{}, o={_id: doc.name.split('/').pop()};
+      Object.keys(f).forEach(function(k){ o[k]=val(f[k]); });
+      return o;
+    });
+    renderUsage();
+  }).catch(function(e){
+    ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ var el=$(id); if(el) el.innerHTML=failState('usage', e); });
+  });
+}
+function renderUsage(){
+  var today = dayList(1)[0];
+  var byDate = {};
+  usageRows.forEach(function(o){ var d = usageDate(o); if(d) byDate[d] = o; });
+  var todayRow = byDate[today];
+  var sessions = todayRow ? usageNum(todayRow,['sessions','session_count','sessionCount']) : null;
+  var minutes  = todayRow ? usageNum(todayRow,['minutes','total_minutes','totalMinutes']) : null;
+  var uniq     = todayRow ? usageNum(todayRow,['users','unique_users','uniqueUsers','users_count']) : null;
+  var avgLen = (sessions && minutes!==null && sessions>0) ? Math.round(minutes/sessions*10)/10 : null;
+
+  function card(num,label,empty){ return '<div class="stat"><div class="stat__num'+(empty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>'; }
+  var noToday = !todayRow;
+  $('usage-stats').innerHTML =
+    card(noToday?'مفيش بيانات لسه':sessions,'جلسات النهارده',noToday)+
+    card(noToday?'مفيش بيانات لسه':minutes,'دقايق الاستخدام النهارده',noToday)+
+    card(avgLen===null?'مفيش بيانات لسه':avgLen+' د','متوسط الجلسة',avgLen===null)+
+    card(noToday?'مفيش بيانات لسه':uniq,'مستخدمين فريدين النهارده',noToday);
+
+  // 14-day chart
+  var days = dayList(14);
+  var vals = days.map(function(d){ var r = byDate[d]; return r ? (usageNum(r,['minutes','total_minutes','totalMinutes'])||0) : 0; });
+  var max = Math.max.apply(null, vals.concat([1]));
+  var any = vals.some(function(v){ return v>0; });
+  if(!any){
+    $('usage-chart').innerHTML = emptyState('مفيش بيانات لسه','مفيش أي يوم فيه دقايق استخدام مسجّلة في آخر 14 يوم.');
+  } else {
+    $('usage-chart').innerHTML = '<div class="bars">' + days.map(function(d,i){
+      var v = vals[i], h = Math.round(v/max*100);
+      return '<div class="bars__col" title="'+esc(d)+': '+esc(v)+' دقيقة">'
+        + '<div class="bars__bar" style="height:'+Math.max(h,v>0?4:0)+'%"></div>'
+        + '<div class="bars__val">'+esc(v||'')+'</div>'
+        + '<div class="bars__lab">'+esc(d.slice(5))+'</div></div>';
+    }).join('') + '</div><p class="meta" style="margin-top:8px">أقصى يوم: '+max+' دقيقة · المجموع: '+vals.reduce(function(a,b){return a+b;},0)+' دقيقة.</p>';
+  }
+
+  // top pages over last 14 days
+  var agg = {};
+  days.forEach(function(d){ var r = byDate[d]; if(!r) return; var p = usagePages(r); Object.keys(p).forEach(function(k){ agg[k]=(agg[k]||0)+p[k]; }); });
+  var keys = Object.keys(agg).sort(function(a,b){ return agg[b]-agg[a]; }).slice(0,10);
+  if(!keys.length){
+    $('usage-pages').innerHTML = emptyState('مفيش بيانات لسه','مفيش صفحات مسجّلة في آخر 14 يوم.');
+  } else {
+    var pmax = Math.max.apply(null, keys.map(function(k){ return agg[k]; }));
+    $('usage-pages').innerHTML = '<table><thead><tr><th>الصفحة</th><th>الفتحات</th><th></th></tr></thead><tbody>'
+      + keys.map(function(k){ return '<tr><td dir="auto">'+esc(k)+'</td><td class="num">'+agg[k]+'</td>'
+        + '<td><div class="bar"><i style="width:'+Math.round(agg[k]/pmax*100)+'%"></i></div></td></tr>'; }).join('')
+      + '</tbody></table>';
+  }
+
+  // 30-day averages
+  var d30 = dayList(30);
+  var rows30 = d30.map(function(d){ return byDate[d]; }).filter(Boolean);
+  if(!rows30.length){
+    $('usage-avg').innerHTML = emptyState('مفيش بيانات لسه','مفيش أي يوم فيه بيانات في آخر 30 يوم.');
+  } else {
+    var sumM=0, sumS=0, cntM=0, cntS=0;
+    rows30.forEach(function(r){
+      var m = usageNum(r,['minutes','total_minutes','totalMinutes']); if(m!==null){ sumM+=m; cntM++; }
+      var se = usageNum(r,['sessions','session_count','sessionCount']); if(se!==null){ sumS+=se; cntS++; }
+    });
+    $('usage-avg').innerHTML = '<div class="grid grid--stats">'
+      + card(cntM?Math.round(sumM/cntM*10)/10+' د':'مفيش بيانات لسه','متوسط الدقايق اليومي',!cntM)
+      + card(cntS?Math.round(sumS/cntS*10)/10:'مفيش بيانات لسه','متوسط الجلسات اليومي',!cntS)
+      + card(cntM+' من 30','أيام فيها بيانات',!cntM)
+      + '</div>';
+  }
+}
+
+/* ====== hosting transfer (Cloud Monitoring, cached in Firestore) ====== */
+var TRANSFER_LIMIT = 360000000;
+function loadTransfer(){
+  $('transfer-body').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsFetch(FS + '/metrics/hosting', {headers: authHeaders()}).then(function(r){
+    if(r.status === 404) return null;
+    if(!r.ok) throw new Error('قراءة حجم النقل رجعت ' + r.status);
+    return r.json();
+  }).then(function(doc){
+    if(!doc || !doc.fields) return renderTransfer(null);
+    var f = doc.fields, o = {};
+    Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+    renderTransfer(o);
+  }).catch(function(e){ $('transfer-body').innerHTML = failState('transfer', e); });
+}
+function fmtMB(bytes){
+  var n = Number(bytes||0);
+  if(n >= 1073741824) return (n/1073741824).toFixed(2) + ' جيجا';
+  return (n/1048576).toFixed(1) + ' ميجا';
+}
+function renderTransfer(o){
+  if(!o){
+    $('transfer-body').innerHTML = emptyState('مفيش بيانات لسه','مفيش قراءة محفوظة لحجم النقل.');
+    return;
+  }
+  var day = Number(o.day_bytes||0), month = Number(o.month_bytes||0), at = Number(o.updated_at||0);
+  var pct = Math.round(day / TRANSFER_LIMIT * 1000)/10;
+  var cls = pct >= 70 ? 'bad' : (pct >= 40 ? 'seen' : 'done');
+  var label = pct >= 70 ? 'قربت من الحد' : (pct >= 40 ? 'نص الحد' : 'تحت السيطرة');
+  var age = at ? (Date.now() - at) : null;
+  var stale = age !== null && age > 26*3600*1000;
+  $('transfer-body').innerHTML =
+    '<div class="row" style="justify-content:space-between;align-items:baseline;gap:10px">'
+    + '<div><div class="stat__num">'+esc(fmtMB(day))+'</div><div class="stat__label">آخر 24 ساعة — من أصل 360 ميجا</div></div>'
+    + '<span class="pill pill--'+cls+'">'+esc(label+' · '+pct+'%')+'</span></div>'
+    + '<div class="bar" style="margin-top:12px"><i style="width:'+Math.min(100,pct)+'%;background:'+(pct>=70?'#b23b3b':'#2f7d4f')+'"></i></div>'
+    + '<p class="meta" style="margin-top:10px">الشهر كله: '+esc(fmtMB(month))+' · آخر تحديث للرقم: '+esc(at?fmtDate(at):'—')+(stale?' — الرقم قديم، محتاج تحديث':'')+'</p>'
+    + (pct>=70 ? '<p class="meta" style="color:#8a2b2b;margin-top:6px">وصلنا '+pct+'% من حد اليوم.</p>' : '');
+}
+
+/* ====== site speed ====== */
+var SPEED_URLS = [['/','الصفحة الرئيسية'],['/install','صفحة التثبيت'],['/stats','الإحصائيات'],['/version.json','ملف النسخة']];
+function speedClass(ms){ if(ms<0) return 'bad'; if(ms<400) return 'done'; if(ms<900) return 'seen'; return 'bad'; }
+function speedLabel(ms){ if(ms<0) return 'فشل'; if(ms<400) return 'سريع'; if(ms<900) return 'مقبول'; return 'بطيء'; }
+function measureSpeed(){
+  $('speed-body').innerHTML = '<p class="meta">بيقيس…</p>';
+  var out = [], chain = Promise.resolve();
+  SPEED_URLS.forEach(function(u){
+    chain = chain.then(function(){
+      var t0 = performance.now();
+      return fetch(u[0] + '?ping=' + Date.now(), {cache:'no-store'})
+        .then(function(r){ return r.text().then(function(t){ out.push({path:u[0],label:u[1],ms:Math.round(performance.now()-t0),status:r.status,bytes:t.length}); }); })
+        .catch(function(){ out.push({path:u[0],label:u[1],ms:-1,status:0,bytes:0}); });
+    });
+  });
+  chain.then(function(){
+    $('speed-body').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الصفحة</th><th>الحالة</th><th>الزمن</th><th class="hide-sm">الحجم</th><th>التقييم</th></tr></thead><tbody>'
+      + out.map(function(o){
+        return '<tr><td dir="auto"><code>'+esc(o.path)+'</code> <span class="meta">'+esc(o.label)+'</span></td>'
+          + '<td class="num">'+esc(o.status||'—')+'</td>'
+          + '<td class="num">'+esc(o.ms<0?'—':o.ms+' ms')+'</td>'
+          + '<td class="num hide-sm">'+esc(o.bytes?Math.round(o.bytes/1024)+' KB':'—')+'</td>'
+          + '<td><span class="pill pill--'+speedClass(o.ms)+'">'+speedLabel(o.ms)+'</span></td></tr>';
+      }).join('') + '</tbody></table></div>'
+      + '<p class="meta" style="margin-top:8px">القياس من متصفحك على الشبكة الحالية، من غير كاش. تحت 400ms سريع، لحد 900ms مقبول، فوق كده بطيء.</p>';
+  });
+}
+
+/* ====== active accounts ====== */
+function lastSeenOf(u){
+  var byInstall = {};
+  (state.installs||[]).forEach(function(d){ var k = d.install_id || d.installId || d._id; if(k) byInstall[k] = d; });
+  var key = u.install_id || u.installId;
+  var d = key ? byInstall[key] : null;
+  var cands = [Number(u.last_login||0), Number(d ? (d.last_seen||d.lastActiveAt||d.updatedAt||0) : 0)];
+  return Math.max.apply(null, cands.concat([0]));
+}
+function loadAccounts(){
+  $('acc-stats').innerHTML = '<p class="meta">بيحمّل…</p>';
+  $('acc-table').innerHTML = '<p class="meta">بيحمّل…</p>';
+  var needUsers = users.length ? Promise.resolve(users) : fsQuery('users', null, 200).then(function(r){ users = r; return r; }).catch(function(){ return []; });
+  var needInstalls = fsList('installs', 400).then(function(docs){
+    state.installs = docs.map(function(doc){
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+  }).catch(function(){ state.installs = state.installs || []; });
+  Promise.all([needUsers, needInstalls]).then(function(){
+    renderAccounts();
+  }).catch(function(e){
+    $('acc-stats').innerHTML = failState('accounts', e);
+    $('acc-table').innerHTML = failState('accounts', e);
+  });
+}
+function renderAccounts(){
+  var now = Date.now(), d1=86400000;
+  var devs = state.installs || [];
+  function devTs(d){ return Number(d.last_seen||d.lastActiveAt||d.updatedAt||0); }
+  var dev24 = devs.filter(function(d){ return devTs(d) && now-devTs(d)<=d1; }).length;
+  var dev7  = devs.filter(function(d){ return devTs(d) && now-devTs(d)<=7*d1; }).length;
+  var dev30 = devs.filter(function(d){ return devTs(d) && now-devTs(d)<=30*d1; }).length;
+  var premium = users.filter(function(u){ var until=Number(u.premium_until||0); return u.premium===true && (!until || until>now); }).length;
+  function card(num,label,empty){ return '<div class="stat"><div class="stat__num'+(empty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>'; }
+  $('acc-stats').innerHTML =
+    card(devs.length?devs.length:'مفيش بيانات لسه','أجهزة مسجّلة',!devs.length)+
+    card(users.length?users.length:'مفيش بيانات لسه','حسابات مسجّلة',!users.length)+
+    card(devs.length?dev24:'مفيش بيانات لسه','أجهزة نشطة 24 ساعة',!devs.length)+
+    card(devs.length?dev7:'مفيش بيانات لسه','أجهزة نشطة 7 أيام',!devs.length)+
+    card(devs.length?dev30:'مفيش بيانات لسه','أجهزة نشطة 30 يوم',!devs.length)+
+    card(users.length?premium:'مفيش بيانات لسه','معاهم برايم',!users.length);
+
+  if(!users.length){
+    $('acc-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش حسابات مسجّلة في users لحد الآن. لما التطبيق يكتب مستند لكل حساب بعد الدخول، الحسابات هتظهر هنا.');
+    return;
+  }
+  var q = ($('acc-search').value||'').trim().toLowerCase();
+  var rows = users.filter(function(u){
+    if(!q) return true;
+    return [u.email,u.phone,u.name,u.device,u.version,u._id].join(' ').toLowerCase().indexOf(q)!==-1;
+  }).sort(function(a,b){ return lastSeenOf(b)-lastSeenOf(a); });
+  if(!rows.length){ $('acc-table').innerHTML = emptyState('مفيش نتائج','مفيش حساب مطابق للبحث.'); return; }
+  $('acc-table').innerHTML = '<div class="tw"><table><thead><tr><th>الحساب</th><th>آخر ظهور</th><th>النسخة</th><th>الجهاز</th><th>برايم</th></tr></thead><tbody>'
+    + rows.map(function(u){
+      var ls = lastSeenOf(u);
+      var p = premiumState(u);
+      return '<tr><td dir="auto"><strong>'+esc(u.email||u.phone||u.name||u._id)+'</strong>'
+        + (u.name && (u.email||u.phone) ? '<div class="meta">'+esc(u.name)+'</div>' : '')+'</td>'
+        + '<td class="num">'+esc(ls?fmtDate(ls):'—')+'</td>'
+        + '<td dir="auto">'+esc(u.version||'—')+'</td>'
+        + '<td dir="auto">'+esc(u.device||'—')+'</td>'
+        + '<td><span class="pill '+p.cls+'">'+esc(p.label)+'</span></td></tr>';
+    }).join('') + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">'+rows.length+' من '+users.length+' حساب.</p>';
+}
+
+/* ====== contracts (what the app must write) ====== */
+function usageContract(){
+  var rows = [
+    ['date','string','تاريخ اليوم YYYY-MM-DD — وده اسم المستند نفسه (usage/2026-12-15)'],
+    ['sessions','number','عدد الجلسات في اليوم'],
+    ['minutes','number','مجموع دقايق الاستخدام في اليوم'],
+    ['users','number','عدد المستخدمين الفريدين في اليوم'],
+    ['pages','map<string,number>','لكل صفحة: عدد الفتحات (مثال: {home: 12, reader: 8})'],
+    ['updated_at','number (epoch ms)','آخر تحديث للمستند']
+  ];
+  $('usage-contract').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الحقل</th><th>النوع</th><th>الوظيفة</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td dir="ltr" style="text-align:right"><code>'+esc(r[0])+'</code></td><td dir="ltr" style="text-align:right" class="meta">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>'; }).join('')
+    + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:10px">اللوحة بتقبل كمان <code dir="ltr">total_minutes</code> و<code dir="ltr">unique_users</code> كأسماء بديلة. مجموعة <code dir="ltr">usage</code> قراءتها للأدمن بس، والكتابة للتطبيق.</p>';
+}
+
+/* ====== content + release ====== */
+function loadContent(){
+  $('content-body').innerHTML = emptyState('مفيش بيانات لسه',
+    'التطبيق بيقرأ الأذكار والأدعية والأحاديث والأسماء من داخل البناء نفسه، مش من Firestore. يعني تعديل المحتوى من اللوحة مش ممكن يغيّر حاجة في الأجهزة المستسطّبة. لو عايز التحرير من هنا، التطبيق لازم يقرأ المحتوى من collections (adhkar, duas, hadith, names) بحقول id, text, ref, group, order, updatedAt, active — وبعدها القسم ده يبقى جداول تعديل كاملة.');
+}
+function loadVersion(){
+  $('ver-body').innerHTML = '<p class="meta">بيحمّل…</p>';
+  fetch('/version.json',{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('version.json رجع ' + r.status); return r.json(); })
+    .then(function(v){
+      $('ver-body').innerHTML = '<table><tbody>'
+        + '<tr><th style="width:180px">الإصدار</th><td dir="ltr">'+esc(v.version||'—')+'</td></tr>'
+        + '<tr><th>versionCode</th><td dir="ltr">'+esc(v.versionCode||'—')+'</td></tr>'
+        + '<tr><th>التاريخ</th><td dir="ltr">'+esc(v.date||'—')+'</td></tr>'
+        + '<tr><th>ملف الـ APK</th><td dir="ltr">'+esc(v.apk||'—')+'</td></tr>'
+        + '<tr><th>الحجم</th><td dir="ltr">'+esc(v.size||'—')+' بايت</td></tr>'
+        + '<tr><th>SHA-256</th><td dir="ltr" style="word-break:break-all">'+esc(v.sha256||'—')+'</td></tr>'
+        + '<tr><th>لينك التحميل</th><td dir="ltr" style="word-break:break-all">'+esc(v.url||'—')+'</td></tr>'
+        + '<tr><th>ملاحظات</th><td>'+esc(v.notes||'—')+'</td></tr>'
+        + '</tbody></table>';
+    }).catch(function(e){
+      $('ver-body').innerHTML = emptyState('مفيش بيانات لسه','ملف /version.json لسه مش منشور (' + e.message + '). هيتنشر أول ما لينك النسخة الحقيقي ييجي.');
+    });
+}
+
+/* ====== panes + events ====== */
+var TITLES = {
+  overview:'نظرة عامة', suggestions:'الاقتراحات', errors:'الأخطاء',
+  devices:'الأجهزة والمستخدمين', users:'المستخدمون وبرايم', usage:'الاستخدام', accounts:'الحسابات النشطة',
+  notify:'الإشعارات', announce:'الإعلانات', content:'المحتوى', release:'النسخ والتحميل'
+};
+function showPane(name){
+  Object.keys(TITLES).forEach(function(k){
+    var el = $('pane-'+k);
+    if(el) el.classList.toggle('hidden', k!==name);
+  });
+  document.querySelectorAll('.side nav button').forEach(function(b){
+    if(b.getAttribute('data-pane')===name) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  $('pane-title').textContent = TITLES[name] || '';
+  if(name==='content') loadContent();
+  if(name==='release') loadVersion();
+  if(name==='notify') loadSent();
+  if(name==='announce') loadAnnouncements();
+  if(name==='users') loadUsers();
+  if(name==='usage'){ loadUsage(); measureSpeed(); loadTransfer(); }
+  if(name==='accounts'){ loadAccounts(); }
+}
+document.querySelectorAll('.side nav button').forEach(function(b){
+  b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); });
+});
+if (restoreSession()) { startApp(); }
+$('signin').addEventListener('click', signIn);
+$('pass').addEventListener('keydown', function(e){ if(e.key==='Enter') signIn(); });
+$('signout').addEventListener('click', signOut);
+$('refresh').addEventListener('click', loadAll);
+$('sug-reload').addEventListener('click', loadSuggestions);
+$('sug-filter').addEventListener('change', renderSuggestions);
+$('err-reload').addEventListener('click', loadErrors);
+$('dev-reload').addEventListener('click', loadDevices);
+$('dev-search').addEventListener('input', renderDevices);
+$('dev-csv').addEventListener('click', exportCsv);
+$('send').addEventListener('click', sendNotification);
+$('n-title').addEventListener('input', updatePreview);
+$('n-body').addEventListener('input', updatePreview);
+$('m-save').addEventListener('click', function(){ saveMessage(true); });
+$('m-off').addEventListener('click', function(){ saveMessage(false); });
+$('ver-reload').addEventListener('click', loadVersion);
+$('a-save').addEventListener('click', saveAnnouncement);
+$('a-reload').addEventListener('click', loadAnnouncements);
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort]') : null;
+  if(!t) return;
+  if(t.hasAttribute('data-act')){ updateSuggestion(t.getAttribute('data-id'), t.getAttribute('data-act')); return; }
+  if(t.hasAttribute('data-aact')){
+    var aid = t.getAttribute('data-id');
+    if(t.getAttribute('data-aact')==='del') deleteAnnouncement(aid); else toggleAnnouncement(aid);
+    return;
+  }
+  if(t.hasAttribute('data-erract')){
+    var id = t.getAttribute('data-id');
+    fsPatch('errors/'+id,{status:t.getAttribute('data-erract')}).then(loadErrors).catch(function(err){ alert(err.message); });
+    return;
+  }
+  if(t.hasAttribute('data-sort')){
+    var k = t.getAttribute('data-sort');
+    if(devSort.key===k) devSort.dir *= -1; else { devSort.key = k; devSort.dir = 1; }
+    renderDevices();
+  }
+});
+</script>
+</body>
+</html>

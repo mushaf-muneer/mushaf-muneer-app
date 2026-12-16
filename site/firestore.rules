@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'oYy3BhgMlzQ7LA694qRAGu86R3V2';
+    }
+
+    // ===== leaderboard (من وكيل التطبيق) =====
+    // 1) المستند الخاص: صاحبه بس يقرا ويكتب
+    match /leaderboard/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // 2) المستند العام: وجود المستند نفسه هو معنى «ظاهر». القراءة لأي مستخدم مسجّل، والكتابة/الحذف لصاحبه.
+    match /leaderboard_public/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(
+                                 ['pointsWeek','pointsMonth','weekKey','monthKey','display','updatedAt'])
+                            && request.resource.data.display is string
+                            && request.resource.data.display.size() <= 40;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // user records: the user reads/creates/updates their own profile, but never the premium fields
+    match /users/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+      // «حذف الحساب» من التطبيق: صاحب المستند يمسح مستنده بالتوكن بتاعه قبل ما يحذف حساب الدخول
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && !request.resource.data.keys().hasAny(['premium', 'premium_until']);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['premium', 'premium_until']);
+    }
+    // hosting transfer snapshot written by the site agent, read by the admin only
+    match /metrics/{id} {
+      allow read, write: if isAdmin();
+    }
+    // daily usage written by the app, read by the admin only
+    match /usage/{date} {
+      allow read, delete: if isAdmin();
+      // التطبيق بيكتب من غير تسجيل دخول. الحقول الإجبارية: sessions و minutes أرقام.
+      // الباقي اختياري بس لو موجود لازم يكون بنوعه الصح: updated_at · users · pages · أزمنة الفتح.
+      allow create, update: if request.resource.data.keys().hasAll(['sessions', 'minutes'])
+        && request.resource.data.sessions is number
+        && request.resource.data.minutes is number
+        && (!('updated_at' in request.resource.data) || request.resource.data.updated_at is number)
+        && (!('users' in request.resource.data) || request.resource.data.users is number)
+        && (!('pages' in request.resource.data) || request.resource.data.pages is map || request.resource.data.pages is list)
+        && (!('cold_start_ms' in request.resource.data) || request.resource.data.cold_start_ms is number)
+        && (!('cold_start_n' in request.resource.data) || request.resource.data.cold_start_n is number)
+        && (!('first_screen_ms' in request.resource.data) || request.resource.data.first_screen_ms is number)
+        && (!('first_screen_n' in request.resource.data) || request.resource.data.first_screen_n is number);
+    }
+    // error reports: the app writes them, only the owner account reads them
+    match /errors/{key} {
+      allow read, delete: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasAll(['message', 'screen', 'count', 'lastSeen', 'version'])
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 300
+        && request.resource.data.screen is string
+        && request.resource.data.screen.size() <= 40
+        && request.resource.data.count is int
+        && request.resource.data.count >= 0
+        && request.resource.data.count <= 1000000;
+      allow update: if isAdmin();
+      // detailed crash shape from the app: message + timestamp (+ optional stack/device/versionCode/uid/install_id)
+      allow create, update: if request.resource.data.keys().hasAll(['message', 'timestamp'])
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 400
+        && request.resource.data.timestamp is number
+        && (!('stack' in request.resource.data) || (request.resource.data.stack is string && request.resource.data.stack.size() <= 12000))
+        && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 80))
+        && (!('versionCode' in request.resource.data) || request.resource.data.versionCode is number)
+        && (!('count' in request.resource.data) || request.resource.data.count is number);
+    }
+    // suggestions: anyone may send one, only the owner account reads or answers
+    match /suggestions/{id} {
+      allow create: if request.resource.data.keys().hasAll(['text', 'screen', 'createdAt', 'status', 'installId', 'version'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.screen is string
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+    // installs that registered a notification token
+    match /devices/{installId} {
+      allow create, update: if request.resource.data.token is string
+        && request.resource.data.token.size() > 20
+        && request.resource.data.token.size() <= 4096
+        && request.resource.data.installId is string
+        && request.resource.data.installId.size() <= 64;
+      allow read, delete: if isAdmin();
+    }
+    // in-app message written by the dashboard, read by every install
+    match /messages/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /notifications_log/{id} {
+      allow read, create, delete: if isAdmin();
+    }
+    // install + usage stats written by the app itself (no auth), read by the admin only
+    match /installs/{id} {
+      allow create, update: if true;
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    // announcements written by the dashboard, read by every install
+    match /announcements/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    // download click counter: the site increments by one, the admin reads it
+    match /downloads/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.count is int && request.resource.data.count == 1;
+      allow update: if request.resource.data.count is int
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count']);
+    }
+  }
+}
