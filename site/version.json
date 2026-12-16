@@ -1,12 +1,12 @@
 {
-  "version": "1.2.0",
-  "versionCode": 33,
+  "version": "1.2.1",
+  "versionCode": 34,
   "date": "2026-12-16",
-  "apk": "mushaf-muneer-1.2.0.apk",
-  "size": 12309094,
-  "sha256": "78a3c97b21eab9fc82d22f6b0658d14cf5d5cec3cddd911b846a2fb941f09abc",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.2.0/mushaf-muneer-1.2.0.apk",
-  "notes": "«الصلاة والأذان» بأربع تبويبات · مواقيت حسب مدينة المستخدم · أذان بصوت كامل وإيقاف من الإشعار · إعدادات منظمة · أذونات بحالاتها الحقيقية",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.2.0",
+  "apk": "mushaf-muneer-1.2.1.apk",
+  "size": 12313190,
+  "sha256": "3107302ba1f8473d6226a9e7023f12a466658f0a535bd693c451b33e1c85aca7",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.2.1/mushaf-muneer-1.2.1.apk",
+  "notes": "إصلاح التحديث: التنزيل جوه التطبيق مع نسبة تقدّم، وبرومبت تثبيت أول ما يخلص، وسبب واضح لو فشل",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.2.1",
   "mirror": ""
 }
