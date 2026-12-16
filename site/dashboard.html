@@ -197,6 +197,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       <button data-pane="release">النسخ والتحميل</button>
       <button data-pane="status">حالة الموقع</button>
       <button data-pane="audit">سجل العمليات</button>
+      <button data-pane="config">الإعدادات عن بعد</button>
       <a href="/stats" style="text-align:right;color:#c9d3e6;padding:10px 12px;border-radius:10px;font-size:14px;text-decoration:none;font-family:'Kufi',system-ui,sans-serif" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">إحصائيات الاستخدام ↗</a>
     </nav>
     <div class="side__foot">
@@ -428,12 +429,6 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         </div>
         <div id="status-body"></div>
       </div>
-      <div class="card">
-        <div class="card__head">
-          <div><h2>حجم النقل من Firebase</h2><p class="meta">آخر قراءة محفوظة من Cloud Monitoring. الرقم بيتعرض بتاريخه، ومش بيبان حي وهو واقف.</p></div>
-        </div>
-        <div id="transfer-body"></div>
-      </div>
     </section>
 
     <!-- ---------- audit log ---------- -->
@@ -454,6 +449,44 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           </div>
         </div>
         <div id="audit-body"></div>
+      </div>
+    </section>
+
+    <!-- ---------- remote config ---------- -->
+    <section id="pane-config" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>حالة النظام</h2><p class="meta">المفتاح ده بيطفي التطبيق للناس كلها. تغييره محتاج تأكيد مزدوج وبيتسجّل في سجل العمليات.</p></div>
+          <button class="btn btn--ghost btn--sm" id="rc-reload">تحديث</button>
+        </div>
+        <div id="rc-server"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>الميزات</h2><p class="meta">كل مفتاح بيتقرا عند إقلاع التطبيق. القيمة الافتراضية هي اللي التطبيق بيمشي عليها لو المستند مش موجود.</p></div></div>
+        <div id="rc-flags"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>الإصدارات</h2><p class="meta">أقل نسخة مسموحة والتحديث الإجباري.</p></div></div>
+        <div id="rc-versions"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>نصوص وحدود وروابط</h2><p class="meta">النصوص اللي بتظهر في التطبيق، حدود التذكيرات، روابط الصفحات، وإزاحة التاريخ الهجري.</p></div></div>
+        <div id="rc-rest"></div>
+      </div>
+      <div class="card">
+        <div class="card__head">
+          <div><h2>معاينة الـJSON والنشر</h2><p class="meta">ده بالظبط اللي التطبيق هيقراه من <code dir="ltr">config/app</code>. راجع قبل ما تنشر.</p></div>
+          <div class="row" style="margin:0">
+            <button class="btn btn--ghost btn--sm" id="rc-refresh-preview">معاينة</button>
+            <button class="btn btn--sm" id="rc-publish">نشر</button>
+          </div>
+        </div>
+        <p class="meta" id="rc-note"></p>
+        <pre class="note" id="rc-preview" style="white-space:pre-wrap;max-height:320px;overflow:auto;font-size:12px" dir="ltr"></pre>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>تاريخ النشر</h2><p class="meta">كل نشر بيتحفظ بنسخته. تقدر ترجع لنسخة سابقة.</p></div></div>
+        <div id="rc-history"></div>
       </div>
     </section>
 
@@ -608,7 +641,7 @@ function startApp(){
   var uidEl = $('uid');
   uidEl.textContent = session.uid ? 'المعرّف: ' + session.uid : '';
   uidEl.hidden = !session.uid;
-  initUsersUI(); initUsageUI(); initStatusUI(); renderStats(); renderVersions(); loadAll();
+  initUsersUI(); initUsageUI(); initStatusUI(); initConfigUI(); renderStats(); renderVersions(); loadAll();
   renderSiteStatus(); checkSiteStatus();
 }
 function signOut(){
@@ -675,6 +708,34 @@ function initUsageUI(){
   usageContract();
   var accReload=$('acc-reload'); if(accReload) accReload.addEventListener('click', loadAccounts);
   var accSearch=$('acc-search'); if(accSearch) accSearch.addEventListener('input', renderAccounts);
+}
+function initConfigUI(){
+  var rb = $('rc-reload'); if(rb) rb.addEventListener('click', loadConfig);
+  var rp = $('rc-publish'); if(rp) rp.addEventListener('click', rcPublish);
+  var rv = $('rc-refresh-preview'); if(rv) rv.addEventListener('click', rcPreview);
+  document.addEventListener('change', function(ev){
+    var t = ev.target;
+    if(!t) return;
+    if(t.getAttribute && t.getAttribute('data-rcflag')) rcOnChange();
+    if(t.id === 'rc-minver' || t.id === 'rc-hard'){ rcOnChange(); rcCheckMinVersion(); }
+  });
+  document.addEventListener('input', function(ev){
+    var t = ev.target;
+    if(!t || !t.id) return;
+    if(['rc-upurl','rc-upnotes','rc-ann','rc-banner','rc-hijri','rc-content','rc-rem','rc-qs','rc-qe','rc-lprivacy','rc-lsources','rc-lsupport'].indexOf(t.id) !== -1) rcOnChange();
+  });
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('#rc-toggle-online,[data-rcrollback]') : null;
+    if(!b) return;
+    if(b.id === 'rc-toggle-online'){
+      rcDraft = rcCollect();
+      rcDraft.server_online = !(rcDraft.server_online === true);
+      renderConfig();
+      return;
+    }
+    var rid = b.getAttribute('data-rcrollback');
+    if(rid) rcRollback(rid);
+  });
 }
 function initStatusUI(){
   ['ov-status-check','status-check'].forEach(function(id){
@@ -1695,12 +1756,260 @@ function loadVersion(){
     });
 }
 
+/* ====== الإعدادات عن بعد (config/app) ====== */
+var RC_DEFAULTS = {
+  schema: 1, server_online: true, min_version: 31, hard_update: false,
+  update_url: '', update_notes: '',
+  flags: { quran:true, listen:true, azkar:true, duaa:true, hadith:true, asmaa:true, radio:true,
+           seasons:true, ramadan:true, khatma:true, levels:true, leaderboard:true,
+           certificates:true, ajaar:true, premium:true, accounts:true },
+  texts: { announcement: '', home_banner: '' },
+  limits: { max_reminders_per_day: 5, quiet_start_hour: 23, quiet_end_hour: 7 },
+  links: { privacy: '', sources: '', support: '' },
+  hijri_shift_days: 0, content_version: 1
+};
+var RC_FLAG_META = {
+  quran:['القرآن','شاشة المصحف والقراءة'],
+  listen:['الاستماع','التلاوات الصوتية'],
+  azkar:['الأذكار','أذكار الصباح والمساء والنوم'],
+  duaa:['الأدعية','الأدعية المأثورة'],
+  hadith:['الحديث','أحاديث مختارة'],
+  asmaa:['أسماء الله الحسنى','شاشة الأسماء'],
+  radio:['إذاعة القرآن','بث إذاعة القرآن'],
+  seasons:['المواسم الإسلامية','محتوى المواسم'],
+  ramadan:['قسم رمضان','شاشة شهر رمضان'],
+  khatma:['ختمة القرآن','خطة الختم اليومية'],
+  levels:['النجوم والمستويات','نظام النجوم والمستويات'],
+  leaderboard:['لوحة الصدارة','ترتيب المستخدمين'],
+  certificates:['الشهادات','شهادات الإتمام'],
+  ajaar:['الأجر','عدّاد الأجر والحسنات'],
+  premium:['برايم','ميزات الاشتراك'],
+  accounts:['الحساب والمزامنة','تسجيل الدخول والمزامنة']
+};
+var rcDraft = null;
+var rcLoaded = false;
+var rcLatestVersionCode = null;
+
+function toFieldDeep(v){
+  if(v === null || v === undefined) return {nullValue: null};
+  if(typeof v === 'boolean') return {booleanValue: v};
+  if(typeof v === 'number'){
+    return (Number.isInteger(v)) ? {integerValue: String(v)} : {doubleValue: v};
+  }
+  if(Array.isArray(v)) return {arrayValue: {values: v.map(toFieldDeep)}};
+  if(typeof v === 'object'){
+    var f = {};
+    Object.keys(v).forEach(function(k){ f[k] = toFieldDeep(v[k]); });
+    return {mapValue: {fields: f}};
+  }
+  return {stringValue: String(v)};
+}
+function rcMerge(base, got){
+  var out = JSON.parse(JSON.stringify(base));
+  if(!got || typeof got !== 'object') return out;
+  ['schema','server_online','min_version','hard_update','update_url','update_notes','hijri_shift_days','content_version'].forEach(function(k){
+    if(got[k] !== undefined && got[k] !== '') out[k] = got[k];
+  });
+  ['flags','texts','limits','links'].forEach(function(k){
+    if(got[k] && typeof got[k] === 'object'){
+      Object.keys(got[k]).forEach(function(kk){ if(got[k][kk] !== '') out[k][kk] = got[k][kk]; });
+    }
+  });
+  return out;
+}
+function loadConfig(){
+  var box = $('rc-server'); if(!box) return;
+  ['rc-server','rc-flags','rc-versions','rc-rest'].forEach(function(id){ var el=$(id); if(el) el.innerHTML='<p class="meta">بيحمّل…</p>'; });
+  fsFetch(FS + '/config/app', {headers: authHeaders()}).then(function(r){
+    if(r.status === 404) return null;
+    if(!r.ok) throw new Error('قراءة config/app رجعت ' + r.status);
+    return r.json();
+  }).then(function(doc){
+    var got = null;
+    if(doc && doc.fields){
+      got = {};
+      Object.keys(doc.fields).forEach(function(k){ got[k] = val(doc.fields[k]); });
+    }
+    rcDraft = rcMerge(RC_DEFAULTS, got);
+    rcLoaded = true;
+    renderConfig(got ? 'المستند موجود على السيرفر — التعديلات هنا مش منشورة لحد ما تدوس «نشر».'
+                     : 'مفيش مستند config/app على السيرفر لسه. اللي شايفه ده القيم الافتراضية، وأول نشر هيكتب المستند.');
+    loadConfigHistory();
+  }).catch(function(e){
+    rcLoaded = false;
+    ['rc-server','rc-flags','rc-versions','rc-rest'].forEach(function(id){ var el=$(id); if(el) el.innerHTML=failState('config', e); });
+  });
+}
+function rcOnChange(){
+  rcDraft = rcCollect();
+  rcPreview();
+}
+function renderConfig(note){
+  if(!rcDraft) return;
+  if(note !== undefined){ var n=$('rc-note'); if(n) n.textContent = note; }
+
+  var on = rcDraft.server_online === true;
+  $('rc-server').innerHTML = '<div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">'
+    + '<div><div class="stat__num" style="font-size:22px">' + (on ? 'التطبيق شغال' : 'التطبيق موقوف للكل') + '</div>'
+    + '<div class="stat__label">' + (on ? 'server_online = true' : 'server_online = false — كل المستخدمين هيشوفوا شاشة إيقاف') + '</div></div>'
+    + '<button class="btn ' + (on ? '' : 'btn--ghost') + '" id="rc-toggle-online" style="' + (on ? 'background:#a33325' : '') + '">'
+    + (on ? 'إيقاف التطبيق للكل' : 'إرجاع التطبيق') + '</button></div>';
+
+  var flagKeys = Object.keys(RC_FLAG_META);
+  Object.keys(rcDraft.flags || {}).forEach(function(k){ if(flagKeys.indexOf(k) === -1) flagKeys.push(k); });
+  $('rc-flags').innerHTML = '<div class="split" style="gap:10px">' + flagKeys.map(function(k){
+    var meta = RC_FLAG_META[k] || [k, ''];
+    var on2 = rcDraft.flags[k] === true;
+    return '<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0">'
+      + '<input type="checkbox" data-rcflag="' + esc(k) + '" ' + (on2 ? 'checked' : '') + ' style="width:auto;margin-top:4px">'
+      + '<span><strong style="font-family:Kufi,sans-serif;font-size:14px">' + esc(meta[0]) + '</strong>'
+      + '<span class="meta" style="display:block">' + esc(meta[1]) + '</span>'
+      + '<span class="meta" dir="ltr" style="display:block;font-size:11px">' + esc(k) + ' = ' + (on2 ? 'true' : 'false')
+      + ' · افتراضي: ' + (RC_DEFAULTS.flags[k] === undefined ? '—' : String(RC_DEFAULTS.flags[k])) + '</span></span></label>';
+  }).join('') + '</div>';
+
+  $('rc-versions').innerHTML = '<div class="split">'
+    + '<div><label for="rc-minver">أقل نسخة مسموحة (min_version = versionCode)</label>'
+    + '<input id="rc-minver" type="number" min="1" value="' + esc(rcDraft.min_version) + '">'
+    + '<p class="meta" id="rc-minver-warn"></p></div>'
+    + '<div><label>التحديث</label>'
+    + '<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="rc-hard" type="checkbox" ' + (rcDraft.hard_update ? 'checked' : '') + ' style="width:auto"> <span>تحديث إجباري (hard_update)</span></label>'
+    + '<label for="rc-upurl" style="margin-top:10px">لينك التحديث</label>'
+    + '<input id="rc-upurl" type="text" dir="ltr" value="' + esc(rcDraft.update_url || '') + '">'
+    + '<label for="rc-upnotes">رسالة الإصدار</label>'
+    + '<input id="rc-upnotes" type="text" maxlength="200" value="' + esc(rcDraft.update_notes || '') + '"></div></div>';
+
+  $('rc-rest').innerHTML = '<div class="split">'
+    + '<div>'
+    + '<label for="rc-ann">إعلان التطبيق (texts.announcement)</label><input id="rc-ann" type="text" maxlength="200" value="' + esc(rcDraft.texts.announcement || '') + '">'
+    + '<label for="rc-banner">بانر الرئيسية (texts.home_banner)</label><input id="rc-banner" type="text" maxlength="200" value="' + esc(rcDraft.texts.home_banner || '') + '">'
+    + '<label for="rc-hijri">إزاحة التاريخ الهجري (hijri_shift_days)</label><input id="rc-hijri" type="number" min="-3" max="3" value="' + esc(rcDraft.hijri_shift_days) + '">'
+    + '<label for="rc-content">إصدار المحتوى (content_version)</label><input id="rc-content" type="number" min="1" value="' + esc(rcDraft.content_version) + '">'
+    + '</div><div>'
+    + '<label for="rc-rem">أقصى تذكيرات في اليوم (limits.max_reminders_per_day)</label><input id="rc-rem" type="number" min="0" value="' + esc(rcDraft.limits.max_reminders_per_day) + '">'
+    + '<label for="rc-qs">بداية الهدوء (limits.quiet_start_hour)</label><input id="rc-qs" type="number" min="0" max="23" value="' + esc(rcDraft.limits.quiet_start_hour) + '">'
+    + '<label for="rc-qe">نهاية الهدوء (limits.quiet_end_hour)</label><input id="rc-qe" type="number" min="0" max="23" value="' + esc(rcDraft.limits.quiet_end_hour) + '">'
+    + '<label for="rc-lprivacy">رابط الخصوصية</label><input id="rc-lprivacy" type="text" dir="ltr" value="' + esc(rcDraft.links.privacy || '') + '">'
+    + '<label for="rc-lsources">رابط المصادر</label><input id="rc-lsources" type="text" dir="ltr" value="' + esc(rcDraft.links.sources || '') + '">'
+    + '<label for="rc-lsupport">رابط التواصل مع المطور</label><input id="rc-lsupport" type="text" dir="ltr" value="' + esc(rcDraft.links.support || '') + '">'
+    + '</div></div>';
+
+  rcPreview();
+  rcCheckMinVersion();
+}
+function rcCollect(){
+  var flags = {};
+  Object.keys(RC_FLAG_META).forEach(function(k){
+    var cb = document.querySelector('[data-rcflag="' + k + '"]');
+    if(cb) flags[k] = !!cb.checked;
+  });
+  Object.keys((rcDraft && rcDraft.flags) || {}).forEach(function(k){
+    if(flags[k] === undefined){ var cb2 = document.querySelector('[data-rcflag="' + k + '"]'); if(cb2) flags[k] = !!cb2.checked; }
+  });
+  function num(id, dflt){ var el=$(id); if(!el) return dflt; var n=Number(el.value); return isNaN(n)? dflt : n; }
+  function str(id, dflt){ var el=$(id); return el ? el.value.trim() : dflt; }
+  return {
+    schema: 1,
+    updated_at: new Date().toISOString(),
+    server_online: (rcDraft && rcDraft.server_online) === true,
+    min_version: num('rc-minver', RC_DEFAULTS.min_version),
+    hard_update: !!($('rc-hard') && $('rc-hard').checked),
+    update_url: str('rc-upurl', ''),
+    update_notes: str('rc-upnotes', ''),
+    flags: flags,
+    texts: { announcement: str('rc-ann',''), home_banner: str('rc-banner','') },
+    limits: { max_reminders_per_day: num('rc-rem',5), quiet_start_hour: num('rc-qs',23), quiet_end_hour: num('rc-qe',7) },
+    links: { privacy: str('rc-lprivacy',''), sources: str('rc-lsources',''), support: str('rc-lsupport','') },
+    hijri_shift_days: num('rc-hijri',0),
+    content_version: num('rc-content',1)
+  };
+}
+function rcPreview(){
+  var el = $('rc-preview'); if(!el || !rcLoaded) return;
+  var draft = rcCollect();
+  el.textContent = JSON.stringify(draft, null, 2);
+}
+function rcCheckMinVersion(){
+  var warn = $('rc-minver-warn');
+  if(!warn) return;
+  fetch('/version.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(v){
+    rcLatestVersionCode = Number(v.versionCode || 0);
+    var min = Number(($('rc-minver') || {}).value || 0);
+    warn.className = 'meta';
+    warn.textContent = '';
+    if(min > rcLatestVersionCode){
+      warn.className = 'meta bad';
+      warn.textContent = 'تحذير: min_version (' + min + ') أعلى من آخر نسخة منشورة (versionCode ' + rcLatestVersionCode + '). كل المستخدمين هيحصروا على شاشة تحديث ومفيش نسخة تنزّل.';
+    } else {
+      warn.textContent = 'آخر نسخة منشورة: versionCode ' + rcLatestVersionCode + '.';
+    }
+  }).catch(function(){});
+}
+function rcPublish(){
+  if(!rcDraft){ return; }
+  var draft = rcCollect();
+  var turningOff = (rcDraft.server_online === true) && (draft.server_online === false);
+  if(turningOff){
+    if(!window.confirm('هتوقف التطبيق للناس كلها. متأكد؟')) return;
+    var typed = window.prompt('تأكيد تاني: اكتب كلمة «إيقاف» لو فعلاً عايز توقف التطبيق للكل.');
+    if(String(typed || '').trim() !== 'إيقاف'){ $('rc-note').textContent = 'الإيقاف اتلغى — مفيش حاجة اتنشرت.'; return; }
+  }
+  if(draft.min_version > (rcLatestVersionCode || 0) && rcLatestVersionCode){
+    if(!window.confirm('min_version أعلى من آخر نسخة منشورة. تنشر كده؟')) return;
+  }
+  $('rc-note').textContent = 'بينشر…';
+  var fields = {};
+  Object.keys(draft).forEach(function(k){ fields[k] = toFieldDeep(draft[k]); });
+  var mask = Object.keys(fields).map(function(k){ return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+  fsFetch(FS + '/config/app?' + mask, {method:'PATCH', headers: authHeaders(), body: JSON.stringify({fields: fields})})
+    .then(function(r){ if(!r.ok) throw new Error('النشر رجع ' + r.status); return true; })
+    .then(function(){
+      return fsAdd('config_history', {snapshot: JSON.stringify(draft), actor: session.email || '', at: Date.now(), server_online: draft.server_online});
+    })
+    .then(function(){
+      audit('config.publish', 'config/app', draft.server_online ? 'منشور' : 'إيقاف عام (server_online=false)');
+      $('rc-note').textContent = 'اتنشر الساعة ' + fmtDate(Date.now()) + ' واتسجّل في تاريخ النشر وسجل العمليات.';
+      rcDraft = draft;
+      loadConfigHistory();
+    })
+    .catch(function(e){ $('rc-note').textContent = 'النشر ماحصلش: ' + e.message; });
+}
+function loadConfigHistory(){
+  var el = $('rc-history'); if(!el) return;
+  fsQuery('config_history', 'at', 30).then(function(rows){
+    if(!rows.length){ el.innerHTML = emptyState('مفيش نشر لسه','أول ما تنشر إعدادات، النسخة هتتحفظ هنا وتقدر ترجع لها.'); return; }
+    rows = rows.slice().sort(function(a,b){ return Number(b.at||0) - Number(a.at||0); });
+    el.innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الوقت</th><th>اللي نشر</th><th>الحالة</th><th></th></tr></thead><tbody>'
+      + rows.map(function(r){
+          return '<tr><td class="num">' + esc(fmtDate(r.at)) + '</td>'
+            + '<td dir="auto">' + esc(r.actor || '—') + '</td>'
+            + '<td><span class="pill ' + (r.server_online === false ? 'pill--bad' : 'pill--done') + '">'
+            + (r.server_online === false ? 'إيقاف عام' : 'شغال') + '</span></td>'
+            + '<td><button class="btn btn--ghost btn--sm" data-rcrollback="' + esc(r._id) + '">رجوع للنسخة دي</button></td></tr>';
+        }).join('')
+      + '</tbody></table></div><p class="meta" style="margin-top:8px">' + rows.length + ' نشر محفوظ.</p>';
+  }).catch(function(e){ el.innerHTML = failState('config', e); });
+}
+function rcRollback(id){
+  fsFetch(FS + '/config_history/' + id, {headers: authHeaders()}).then(function(r){
+    if(!r.ok) throw new Error('قراءة النسخة رجعت ' + r.status);
+    return r.json();
+  }).then(function(doc){
+    var f = doc.fields || {};
+    var snap = val(f.snapshot) || '';
+    var obj = JSON.parse(snap);
+    rcDraft = rcMerge(RC_DEFAULTS, obj);
+    rcLoaded = true;
+    renderConfig('اتحمّلت نسخة قديمة في المحرر — دوس «نشر» لتطبيقها على التطبيق.');
+    window.scrollTo(0, 0);
+  }).catch(function(e){ alert('الرجوع ماحصلش: ' + e.message); });
+}
 /* ====== panes + events ====== */
 var TITLES = {
   overview:'نظرة عامة', suggestions:'الاقتراحات', errors:'الأخطاء',
   devices:'الأجهزة والمستخدمين', users:'المستخدمون وبرايم', usage:'الاستخدام', accounts:'الحسابات النشطة',
   notify:'الإشعارات', announce:'الإعلانات', content:'المحتوى', release:'النسخ والتحميل',
-  status:'حالة الموقع', audit:'سجل العمليات'
+  status:'حالة الموقع', audit:'سجل العمليات', config:'الإعدادات عن بعد'
 };
 function showPane(name){
   Object.keys(TITLES).forEach(function(k){
@@ -1718,9 +2027,10 @@ function showPane(name){
   if(name==='announce') loadAnnouncements();
   if(name==='users') loadUsers();
   if(name==='usage'){ loadUsage(); }
-  if(name==='status'){ renderSiteStatus(); loadTransfer(); }
+  if(name==='status'){ renderSiteStatus(); }
   if(name==='accounts'){ loadAccounts(); }
   if(name==='audit'){ loadAudit(); }
+  if(name==='config'){ loadConfig(); }
 }
 document.querySelectorAll('.side nav button').forEach(function(b){
   b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); });
