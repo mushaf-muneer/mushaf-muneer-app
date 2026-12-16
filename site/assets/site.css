@@ -694,6 +694,9 @@ p { margin: 0; }
 }
 .dl-steps .small { margin: 10px 0 0; }
 
+.dl-noscript { margin-top: 18px; }
+.dl-noscript p { margin: 10px 0 0; max-width: 46ch; }
+
 .dl-qr { display: none; }
 @media (min-width: 900px) {
   .dl-qr {

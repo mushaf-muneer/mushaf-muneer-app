@@ -18,6 +18,7 @@
 body{margin:0;background:var(--cream);color:var(--ink);font-family:"Naskh",system-ui,sans-serif;font-size:16px;line-height:1.7}
 h1,h2,h3,button,.kufi,th{font-family:"Kufi",system-ui,sans-serif;font-weight:400}
 a{color:#1f4f7a}
+.meta a{display:inline-block;padding:5px 3px}
 .hidden{display:none !important}
 .meta{color:var(--ink-2);font-size:13px;margin:2px 0}
 .bad{color:var(--bad)} .ok{color:var(--green)}
@@ -83,6 +84,7 @@ td[dir="auto"]{white-space:normal}
 </div>
 
 <div id="app" class="hidden">
+  <div id="session-banner" class="hidden"></div>
   <div class="top">
     <div>
       <h1>إحصائيات الاستخدام</h1>
@@ -220,6 +222,7 @@ function signOut(){ try { sessionStorage.removeItem('mushaf_admin'); } catch(e){
 var usersInfo = {total:null, premium:null, rows:[], err:''};
 function loadUsers(){
   fetch(FS + '/users?pageSize=300', {headers: authHeaders()}).then(function(r){
+    if(r.status===401){ showSessionBanner(); var e1=new Error('انتهت الجلسة'); e1.silent=true; throw e1; }
     if(r.status===403) throw new Error('مفيش صلاحية قراءة على users (403).');
     if(!r.ok) throw new Error('قراءة users رجعت '+r.status);
     return r.json();
@@ -238,11 +241,13 @@ function loadUsers(){
     }).length;
     render(window.__rows||[]);
   }).catch(function(e){
+    if(sessionDead) return;
     usersInfo.total=null; usersInfo.premium=null; usersInfo.err=e.message;
     render(window.__rows||[]);
   });
 }
 function renderPremium(){
+  if(sessionDead) return;
   if(usersInfo.total===null){ $('premium-list').innerHTML=emptyState('مفيش بيانات لسه', usersInfo.err||'مفيش قراءة من users.'); return; }
   var now=Date.now();
   var act=usersInfo.rows.filter(function(u){ var until=Number(u.premium_until||0); return u.premium===true && (!until || until>now); });
@@ -272,6 +277,25 @@ function usageScreens(o){
   return out;
 }
 function dayList(n){ var out=[], base=new Date(); for(var i=n-1;i>=0;i--){ var d=new Date(base.getTime()-i*86400000); out.push(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(d)); } return out; }
+var sessionDead = false;
+function showSessionBanner(){
+  if(sessionDead) return;
+  sessionDead = true;
+  var b = $('session-banner'); if(!b) return;
+  b.className = '';
+  b.innerHTML = '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1;margin-bottom:16px">'
+    + '<strong style="color:#8a2b2b">انتهت الجلسة.</strong>'
+    + '<span>اللي على الشاشة من آخر تحميل ناجح — مش بيتمسح. سجّل دخول تاني عشان تحدّث الأرقام.</span>'
+    + '<button class="btn btn--ghost" id="relogin" style="margin-top:10px">تسجيل الدخول</button></div>';
+  var btn = $('relogin');
+  if(btn) btn.addEventListener('click', function(){ signOut(); });
+  [].forEach.call(document.querySelectorAll('.meta'), function(el){
+    if((el.textContent||'').trim() === 'بيحمّل…') el.textContent = 'محتاج تسجيل دخول عشان يتحمّل.';
+  });
+}
+/* ما نمسحش اللي على الشاشة، وما نعرضش كروت خطأ متفرقة لو الجلسة انتهت */
+function showFailInto(el, key, err){ if(sessionDead) return; if(el) el.innerHTML = failState(key, err); }
+function markLoading(el){ if(!el) return; if((el.innerText||'').trim()==='') el.innerHTML = '<p class="meta">بيحمّل…</p>'; }
 function failState(key, err){
   var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
   return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
@@ -281,6 +305,7 @@ function failState(key, err){
 function fsList(path, pageSize){
   return fetch(FS + '/' + path + '?pageSize=' + (pageSize||300), {headers: authHeaders()})
     .then(function(r){
+      if(r.status === 401){ showSessionBanner(); var e401 = new Error('انتهت الجلسة'); e401.silent = true; throw e401; }
       if(r.status === 403) throw new Error('مفيش صلاحية قراءة على ' + path + ' (403). راجع قواعد Firestore.');
       if(!r.ok) throw new Error('قراءة ' + path + ' رجعت ' + r.status);
       return r.json();
@@ -288,7 +313,7 @@ function fsList(path, pageSize){
 }
 function loadUsage(){
   var ids = ['usage-stats','usage-chart','usage-table','usage-screens','usage-avg'];
-  ids.forEach(function(id){ var el=$(id); if(el) el.innerHTML='<p class="meta">بيحمّل…</p>'; });
+  ids.forEach(function(id){ markLoading($(id)); });
   fsList('usage', 400).then(function(docs){
     usageRows = docs.map(function(doc){
       var f = doc.fields || {}, o = {_id: doc.name.split('/').pop()};
@@ -297,7 +322,7 @@ function loadUsage(){
     });
     renderUsage();
   }).catch(function(e){
-    ids.forEach(function(id){ var el=$(id); if(el) el.innerHTML = failState('usage', e); });
+    ids.forEach(function(id){ showFailInto($(id), 'usage', e); });
   });
 }
 function renderUsage(){
@@ -410,12 +435,13 @@ document.addEventListener('click', function(e){
 });
 
 function load(){
-  ['stats','by-model','by-version','recent'].forEach(function(id){ $(id).innerHTML='<p class="meta">بيحمّل…</p>'; });
+  ['stats','by-model','by-version','recent'].forEach(function(id){ markLoading($(id)); });
   loadUsage();
   var all=[], pageToken='';
   function next(){
     var url = FS + '/installs?pageSize=300' + (pageToken ? '&pageToken='+encodeURIComponent(pageToken) : '');
     return fetch(url,{headers:authHeaders()}).then(function(r){
+      if(r.status===401){ showSessionBanner(); var e4=new Error('انتهت الجلسة'); e4.silent=true; throw e4; }
       if(r.status===403) throw new Error('مفيش صلاحية قراءة على installs (403) — راجع قواعد Firestore.');
       if(!r.ok) throw new Error('قراءة installs رجعت '+r.status);
       return r.json();
@@ -431,7 +457,8 @@ function load(){
     });
   }
   loadDownloads(); loadAnnouncements(); loadUsers();
-  next().then(render).catch(function(e){
+  next().then(function(all){ if(sessionDead) return; render(all); }).catch(function(e){
+    if(sessionDead) return;
     var msg=e.message;
     ['stats','by-model','by-version','recent'].forEach(function(id){ $(id).innerHTML=emptyState('مفيش بيانات لسه',msg); });
   });
@@ -440,6 +467,7 @@ function load(){
 var dlCount = null;
 function loadAnnouncements(){
   fetch(FS + '/announcements?pageSize=50', {headers: authHeaders()})
+    .then(function(r){ if(r.status===401){ showSessionBanner(); var e2=new Error('انتهت الجلسة'); e2.silent=true; throw e2; } return r; })
     .then(function(r){ return r.ok ? r.json() : {documents:[]}; })
     .then(function(d){
       var rows = (d.documents||[]).map(function(doc){
@@ -456,11 +484,12 @@ function loadAnnouncements(){
               + '<td><span class="pill '+(on?'pill--done':'pill--seen')+'">'+(on?'نشط':'متوقف')+'</span></td>'
               + '<td class="num">'+esc(fmtDate(a.created_at))+'</td></tr>';
           }).join('') + '</tbody></table><p class="meta">'+rows.length+' إعلان.</p>';
-    }).catch(function(e){ $('ann-list').innerHTML = emptyState('مفيش بيانات لسه', e.message); });
+    }).catch(function(e){ if(sessionDead) return; $('ann-list').innerHTML = emptyState('مفيش بيانات لسه', e.message); });
 }
 
 function loadDownloads(){
   fetch(FS + '/downloads/current', {headers: authHeaders()})
+    .then(function(r){ if(r.status===401){ showSessionBanner(); var e3=new Error('انتهت الجلسة'); e3.silent=true; throw e3; } return r; })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
       if(!d){ dlCount = null; return; }

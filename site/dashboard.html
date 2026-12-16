@@ -609,6 +609,12 @@ function showFail(el, key, err){
   if(sessionDead) return;
   if(el) el.innerHTML = failState(key, err);
 }
+/* ما نمسحش اللي على الشاشة عشان نحط «بيحمّل…»: لو فيه بيانات قديمة بتفضل ظاهرة
+   لحد ما الجديد يوصل — ولو الطلب فشل، اللي على الشاشة مش بيتمسح. */
+function markLoading(el){
+  if(!el) return;
+  if((el.innerText||'').trim() === '') el.innerHTML = '<p class="meta">بيحمّل…</p>';
+}
 function failState(key, err){
   var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
   return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
@@ -813,7 +819,7 @@ function loadAll(){
   loadAudit();
 }
 function loadSuggestions(){
-  $('sug-list').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('sug-list'));
   fsQuery('suggestions','createdAt',100).then(function(items){
     state.suggestions = items;
     renderSuggestions();
@@ -864,7 +870,7 @@ var errFilter = {version:'all', kind:'all', days:'all', status:'open', q:''};
 function errTs(o){ return Number(o.lastSeen || o.last_seen || o.timestamp || o.at || 0); }
 function errFirst(o){ return Number(o.firstSeen || o.first_seen || o.timestamp || errTs(o) || 0); }
 function loadErrors(){
-  $('err-list').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('err-list'));
   fsList('errors', 300).then(function(docs){
     state.errors = docs.map(function(doc){
       var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
@@ -1038,7 +1044,7 @@ function normDevice(o){
   };
 }
 function loadDevices(){
-  $('dev-table').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('dev-table'));
   fsList('installs', 300).then(function(docs){
     state.devices = docs.map(function(doc){
       var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
@@ -1227,7 +1233,7 @@ function saveMessage(active){
 /* ====== announcements ====== */
 var announcements = [];
 function loadAnnouncements(){
-  $('a-list').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('a-list'));
   fsQuery('announcements','created_at',50).then(function(rows){
     announcements = rows;
     renderAnnouncements();
@@ -1271,7 +1277,7 @@ function deleteAnnouncement(id){
 /* ====== users + premium ====== */
 var users = [];
 function loadUsers(){
-  $('u-table').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('u-table'));
   fsQuery('users', null, 200).then(function(rows){
     users = rows;
     renderUsers();
@@ -1379,7 +1385,7 @@ var siteRows = [];
 var siteRange = 7;
 function loadSiteEvents(){
   var box = $('site-visits'); if(!box) return;
-  box.innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading(box);
   fsList('site_events', 400).then(function(docs){
     siteRows = docs.map(function(doc){
       var id = doc.name.split('/').pop();
@@ -1477,7 +1483,7 @@ function dayList(n){
   return out;
 }
 function loadUsage(){
-  ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ var el=$(id); if(el) el.innerHTML='<p class="meta">بيحمّل…</p>'; });
+  ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ markLoading($(id)); });
   fsList('usage', 400).then(function(docs){
     usageRows = docs.map(function(doc){
       var f=doc.fields||{}, o={_id: doc.name.split('/').pop()};
@@ -1683,7 +1689,7 @@ function audit(action, target, meta){
 var auditRows = [];
 function loadAudit(){
   var el = $('audit-body'); if(!el) return;
-  el.innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading(el);
   fsQuery('audit_log', 'at', 200).then(function(rows){
     auditRows = rows;
     renderAudit();
@@ -1730,8 +1736,8 @@ function lastSeenOf(u){
   return Math.max.apply(null, cands.concat([0]));
 }
 function loadAccounts(){
-  $('acc-stats').innerHTML = '<p class="meta">بيحمّل…</p>';
-  $('acc-table').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('acc-stats'));
+  markLoading($('acc-table'));
   var needUsers = users.length ? Promise.resolve(users) : fsQuery('users', null, 200).then(function(r){ users = r; return r; }).catch(function(){ return []; });
   var needInstalls = fsList('installs', 400).then(function(docs){
     state.installs = docs.map(function(doc){
@@ -1810,7 +1816,7 @@ function loadContent(){
     'التطبيق بيقرأ الأذكار والأدعية والأحاديث والأسماء من داخل البناء نفسه، مش من Firestore. يعني تعديل المحتوى من اللوحة مش ممكن يغيّر حاجة في الأجهزة المستسطّبة. لو عايز التحرير من هنا، التطبيق لازم يقرأ المحتوى من collections (adhkar, duas, hadith, names) بحقول id, text, ref, group, order, updatedAt, active — وبعدها القسم ده يبقى جداول تعديل كاملة.');
 }
 function loadVersion(){
-  $('ver-body').innerHTML = '<p class="meta">بيحمّل…</p>';
+  markLoading($('ver-body'));
   fetch('/version.json',{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('version.json رجع ' + r.status); return r.json(); })
     .then(function(v){
@@ -1892,7 +1898,7 @@ function rcMerge(base, got){
 }
 function loadConfig(){
   var box = $('rc-server'); if(!box) return;
-  ['rc-server','rc-flags','rc-versions','rc-rest'].forEach(function(id){ var el=$(id); if(el) el.innerHTML='<p class="meta">بيحمّل…</p>'; });
+  ['rc-server','rc-flags','rc-versions','rc-rest'].forEach(function(id){ markLoading($(id)); });
   fsFetch(FS + '/config/app', {headers: authHeaders()}).then(function(r){
     if(r.status === 404) return null;
     if(!r.ok) throw new Error('قراءة config/app رجعت ' + r.status);
