@@ -137,7 +137,7 @@ td[dir="auto"]{white-space:normal}
     <div class="card">
       <h2>الإعلانات</h2>
       <p class="meta">آخر الإعلانات المحفوظة وحالتها — بتتكتب من <a href="/dashboard">لوحة التحكم</a>.</p>
-      <div id="ann-list"></div>
+      <div id="ann-list"><p class="meta">بيحمّل…</p></div>
     </div>
 
     <div class="card">
@@ -289,13 +289,21 @@ function showSessionBanner(){
     + '<button class="btn btn--ghost" id="relogin" style="margin-top:10px">تسجيل الدخول</button></div>';
   var btn = $('relogin');
   if(btn) btn.addEventListener('click', function(){ signOut(); });
+  /* سطر واحد لكل كارت، ومفيش سطر برّه أي كارت */
+  var seenCard = [];
   [].forEach.call(document.querySelectorAll('.meta'), function(el){
-    if((el.textContent||'').trim() === 'بيحمّل…') el.textContent = 'محتاج تسجيل دخول عشان يتحمّل.';
+    if((el.textContent||'').trim() !== 'بيحمّل…') return;
+    var parent = el.parentElement;
+    var card = el.closest ? el.closest('.card') : null;
+    if(!card || seenCard.indexOf(card) >= 0){ if(parent) parent.removeChild(el); return; }
+    seenCard.push(card);
+    el.textContent = 'محتاج تسجيل دخول عشان يتحمل.';
   });
 }
 /* ما نمسحش اللي على الشاشة، وما نعرضش كروت خطأ متفرقة لو الجلسة انتهت */
 function showFailInto(el, key, err){ if(sessionDead) return; if(el) el.innerHTML = failState(key, err); }
-function markLoading(el){ if(!el) return; if((el.innerText||'').trim()==='') el.innerHTML = '<p class="meta">بيحمّل…</p>'; }
+/* الشبكات (grid) مش كارت: مفيش placeholder جوّاها، الكروت بترسم حالتها بنفسها */
+function markLoading(el){ if(!el) return; if(el.classList && el.classList.contains('grid')) return; if((el.innerText||'').trim()==='') el.innerHTML = '<p class="meta">بيحمّل…</p>'; }
 function failState(key, err){
   var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
   return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
