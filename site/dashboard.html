@@ -202,12 +202,12 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     </nav>
     <div class="side__foot">
       <strong id="who">—</strong>
-      <span id="uid" class="side__uid" style="word-break:break-all;font-size:11px;opacity:.85" hidden></span>
       <button class="btn btn--ghost btn--sm" id="signout" style="margin-top:10px;color:#e9edf5;border-color:rgba(255,255,255,.25)">خروج</button>
     </div>
   </aside>
 
   <main class="main">
+    <div id="session-banner" class="hidden"></div>
     <div class="top">
       <div>
         <h1 id="pane-title">نظرة عامة</h1>
@@ -563,8 +563,12 @@ function fsFetch(url, opts, retried){
         Object.keys(opts.headers||{}).forEach(function(k){ o.headers[k]=opts.headers[k]; });
         o.headers['authorization'] = 'Bearer ' + t;
         return fsFetch(url, o, true);
+      }).catch(function(e){
+        showSessionBanner();
+        throw e;
       });
     }
+    if(r.status === 401){ showSessionBanner(); }
     return r;
   });
 }
@@ -577,6 +581,34 @@ var RETRY = {
   suggestions: function(){ loadSuggestions(); },
   devices: function(){ loadDevices(); }
 };
+var sessionDead = false;
+function showSessionBanner(){
+  if(sessionDead) return;
+  sessionDead = true;
+  var b = $('session-banner');
+  if(!b) return;
+  b.className = '';
+  b.innerHTML = '<div class="note" style="border-color:#d9b3b3;background:#fdf1f1;color:#8a2b2b;'
+    + 'display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px">'
+    + '<span><strong>انتهت الجلسة.</strong> اللي على الشاشة من آخر تحميل ناجح — مش بيتمسح. '
+    + 'سجّل دخول تاني عشان تحدّث الأرقام.</span>'
+    + '<button class="btn btn--sm" id="session-relogin" type="button">تسجيل الدخول</button></div>';
+  var btn = $('session-relogin');
+  if(btn) btn.addEventListener('click', function(){ signOut(); });
+  // placeholders "بيحمّل…" اللي مش هتتحمّل خلاص تبقى رسالة واضحة بدل ما تفضل معلّقة
+  [].forEach.call(document.querySelectorAll('.meta'), function(el){
+    if((el.textContent||'').trim() === 'بيحمّل…') el.textContent = 'محتاج تسجيل دخول عشان تتحمّل.';
+  });
+}
+function clearSessionBanner(){
+  sessionDead = false;
+  var b = $('session-banner');
+  if(b){ b.className = 'hidden'; b.innerHTML = ''; }
+}
+function showFail(el, key, err){
+  if(sessionDead) return;
+  if(el) el.innerHTML = failState(key, err);
+}
 function failState(key, err){
   var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
   return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
@@ -649,11 +681,9 @@ document.addEventListener('click', function(ev){
 function startApp(){
   $('gate').classList.add('hidden');
   $('app').classList.remove('hidden');
+  clearSessionBanner();
   saveSession();
   $('who').textContent = session.email;
-  var uidEl = $('uid');
-  uidEl.textContent = session.uid ? 'المعرّف: ' + session.uid : '';
-  uidEl.hidden = !session.uid;
   initUsersUI(); initUsageUI(); initStatusUI(); initConfigUI(); renderStats(); renderVersions(); loadAll();
   renderSiteStatus(); checkSiteStatus();
 }
@@ -791,7 +821,7 @@ function loadSuggestions(){
     $('nav-sug').textContent = n ? String(n) : '';
     $('nav-sug').style.display = n ? '' : 'none';
     renderStats();
-  }).catch(function(e){ $('sug-list').innerHTML = failState('suggestions', e); $('nav-sug').style.display='none'; renderStats(); });
+  }).catch(function(e){ showFail($('sug-list'), 'suggestions', e); $('nav-sug').style.display='none'; renderStats(); });
 }
 function renderSuggestions(){
   var f = $('sug-filter').value;
@@ -854,7 +884,7 @@ function loadErrors(){
     $('nav-err').textContent = open ? String(open) : '';
     $('nav-err').style.display = open ? '' : 'none';
     renderErrors(); renderStats();
-  }).catch(function(e){ $('err-list').innerHTML = failState('errors', e); $('nav-err').style.display='none'; renderStats(); });
+  }).catch(function(e){ showFail($('err-list'), 'errors', e); $('nav-err').style.display='none'; renderStats(); });
 }
 function groupErrors(){
   var groups = {};
@@ -1016,7 +1046,7 @@ function loadDevices(){
       return normDevice(o);
     });
     renderDevices(); renderStats(); renderVersions();
-  }).catch(function(e){ $('dev-table').innerHTML = failState('devices', e); renderStats(); renderVersions(); });
+  }).catch(function(e){ showFail($('dev-table'), 'devices', e); renderStats(); renderVersions(); });
 }
 var devSort = {key:'lastActiveAt', dir:-1};
 function renderDevices(){
@@ -1201,7 +1231,7 @@ function loadAnnouncements(){
   fsQuery('announcements','created_at',50).then(function(rows){
     announcements = rows;
     renderAnnouncements();
-  }).catch(function(e){ $('a-list').innerHTML = failState('announce', e); });
+  }).catch(function(e){ showFail($('a-list'), 'announce', e); });
 }
 function renderAnnouncements(){
   if(!announcements.length){ $('a-list').innerHTML = emptyState('مفيش بيانات لسه','مفيش إعلانات محفوظة.'); return; }
@@ -1246,7 +1276,7 @@ function loadUsers(){
     users = rows;
     renderUsers();
   }).catch(function(e){
-    $('u-table').innerHTML = failState('users', e);
+    showFail($('u-table'), 'users', e);
   });
 }
 function shortDate(ms){
@@ -1456,7 +1486,7 @@ function loadUsage(){
     });
     renderUsage();
   }).catch(function(e){
-    ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ var el=$(id); if(el) el.innerHTML=failState('usage', e); });
+    ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ var el=$(id); showFail(el, 'usage', e); });
   });
 }
 function renderUsage(){
@@ -1657,7 +1687,7 @@ function loadAudit(){
   fsQuery('audit_log', 'at', 200).then(function(rows){
     auditRows = rows;
     renderAudit();
-  }).catch(function(e){ el.innerHTML = failState('audit', e); });
+  }).catch(function(e){ showFail(el, 'audit', e); });
 }
 function renderAudit(){
   var el = $('audit-body'); if(!el) return;
@@ -1713,8 +1743,8 @@ function loadAccounts(){
   Promise.all([needUsers, needInstalls]).then(function(){
     renderAccounts();
   }).catch(function(e){
-    $('acc-stats').innerHTML = failState('accounts', e);
-    $('acc-table').innerHTML = failState('accounts', e);
+    showFail($('acc-stats'), 'accounts', e);
+    showFail($('acc-table'), 'accounts', e);
   });
 }
 function renderAccounts(){
@@ -1880,7 +1910,7 @@ function loadConfig(){
     loadConfigHistory();
   }).catch(function(e){
     rcLoaded = false;
-    ['rc-server','rc-flags','rc-versions','rc-rest'].forEach(function(id){ var el=$(id); if(el) el.innerHTML=failState('config', e); });
+    ['rc-server','rc-flags','rc-versions','rc-rest'].forEach(function(id){ var el=$(id); showFail(el, 'config', e); });
   });
 }
 function rcOnChange(){
@@ -2031,7 +2061,7 @@ function loadConfigHistory(){
             + '<td><button class="btn btn--ghost btn--sm" data-rcrollback="' + esc(r._id) + '">رجوع للنسخة دي</button></td></tr>';
         }).join('')
       + '</tbody></table></div><p class="meta" style="margin-top:8px">' + rows.length + ' نشر محفوظ.</p>';
-  }).catch(function(e){ el.innerHTML = failState('config', e); });
+  }).catch(function(e){ showFail(el, 'config', e); });
 }
 function rcRollback(id){
   fsFetch(FS + '/config_history/' + id, {headers: authHeaders()}).then(function(r){
