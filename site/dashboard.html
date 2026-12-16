@@ -405,26 +405,10 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
     <!-- ---------- announcements ---------- -->
     <section id="pane-announce" class="hidden">
-      <div class="split">
-        <div class="card">
-          <div class="card__head"><div><h2>إعلان جديد</h2><p class="meta">بيتخزن في مجموعة announcements، والتطبيق بيقراها ويعرضها في الرئيسية.</p></div></div>
-          <label for="a-title">العنوان</label>
-          <input id="a-title" type="text" maxlength="80" placeholder="مثال: تحديث جديد للنسخة">
-          <label for="a-text">النص</label>
-          <textarea id="a-text" maxlength="400" placeholder="نص الإعلان اللي هيظهر للمستخدم"></textarea>
-          <label style="display:flex;gap:8px;align-items:center;margin-top:12px">
-            <input id="a-active" type="checkbox" style="width:auto" checked> <span>نشط (يظهر في التطبيق)</span>
-          </label>
-          <div class="row" style="margin-top:14px">
-            <button class="btn" id="a-save">حفظ الإعلان</button>
-            <span class="meta" id="a-note"></span>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card__head"><div><h2>الإعلانات</h2><p class="meta">كل الإعلانات المحفوظة وحالتها.</p></div>
-            <button class="btn btn--ghost btn--sm" id="a-reload">تحديث</button></div>
-          <div id="a-list"></div>
-        </div>
+      <div class="card">
+        <div class="card__head"><div><h2>الرسائل والإعلانات</h2><p class="meta">كل الرسائل المحفوظة وحالتها. الكتابة من شاشة «الإشعارات» بس — هنا بتقرا وتشيل.</p></div>
+          <button class="btn btn--ghost btn--sm" id="a-reload">تحديث</button></div>
+        <div id="a-list"></div>
       </div>
     </section>
 
@@ -1452,8 +1436,8 @@ function renderAnnouncements(){
       : 'الاستهداف: كل الأجهزة';
     if(a.token_count!=null) tgtLine += ' · '+esc(a.token_count)+' جهاز ليه توكن';
     var act = pending
-      ? '<span class="meta">التفعيل بيتفتح بعد ما التطبيق يفلتر بالاستهداف (1.2.0) — لو فعّلتها دلوقتي هتظهر لكل الأجهزة.</span>'
-      : '<button class="btn btn--ghost btn--sm" data-aact="toggle" data-id="'+esc(a._id)+'">'+(a.active===true?'إيقاف':'تفعيل')+'</button>';
+      ? '<span class="meta">هتظهر في التطبيق بعد إصدار 1.2.0.</span>'
+      : (a.active===true ? '<span class="meta">ظاهرة في التطبيق دلوقتي.</span>' : '<span class="meta">متوقفة.</span>');
     return '<div class="item"><div class="row" style="justify-content:space-between">'
       + '<strong class="kufi">'+esc(a.title||'(بدون عنوان)')+'</strong>'
       + pill + '</div>'
@@ -1461,25 +1445,27 @@ function renderAnnouncements(){
       + '<p class="meta">'+tgtLine+'</p>'
       + '<p class="meta">اتعمل: '+esc(fmtDate(a.created_at))+' · اتحدّث: '+esc(fmtDate(a.updated_at))+'</p>'
       + '<div class="row" style="margin-top:6px">'
+      + '<button class="btn btn--ghost btn--sm" data-aopen="'+esc(a._id)+'">افتح في شاشة الاستهداف</button>'
+      + '<button class="btn btn--ghost btn--sm" data-adel="'+esc(a._id)+'">حذف</button>'
       + act
-      + '<button class="btn btn--ghost btn--sm" data-aact="del" data-id="'+esc(a._id)+'">حذف</button>'
       + '</div></div>';
   }).join('');
 }
-function saveAnnouncement(){
-  var title = $('a-title').value.trim(), text = $('a-text').value.trim(), active = $('a-active').checked;
-  if(!text){ $('a-note').textContent = 'اكتب نص الإعلان.'; return; }
-  var now = Date.now();
-  fsAdd('announcements', {title:title, text:text, active:!!active, created_at:now, updated_at:now})
-    .then(function(){ audit('announce.save', title || text.slice(0,40), active ? 'نشط' : 'متوقف'); $('a-note').textContent = 'اتحفظ.'; $('a-title').value=''; $('a-text').value=''; loadAnnouncements(); })
-    .catch(function(e){ $('a-note').textContent = 'الحفظ ماحصلش: ' + e.message; });
-}
-function toggleAnnouncement(id){
+function openAnnouncementInComposer(id){
   var a = announcements.filter(function(x){ return x._id===id; })[0];
   if(!a) return;
-  fsPatch('announcements/'+id, {active: a.active===true ? false : true, updated_at: Date.now()})
-    .then(function(){ audit('announce.toggle', a.title || id, a.active===true ? 'إيقاف' : 'تفعيل'); loadAnnouncements(); })
-    .catch(function(e){ alert(e.message); });
+  showPane('notify');
+  $('n-title').value = a.title || '';
+  $('n-body').value = a.text || '';
+  nTarget.version = a.target_version || '';
+  nTarget.model = a.target_model || '';
+  nTarget.android = a.target_android || '';
+  nTarget.lang = a.target_lang || '';
+  notifyOptions();
+  updatePreview();
+  renderNotifyReach();
+  var el = $('n-title'); if(el && el.focus) el.focus();
+  $('send-note').textContent = 'دي نسخة من رسالة محفوظة — عدّل واحفظ كرسالة جديدة.';
 }
 function deleteAnnouncement(id){
   if(!confirm('تحذف الإعلان ده نهائيًا؟')) return;
@@ -2355,17 +2341,13 @@ $('n-body').addEventListener('input', updatePreview);
 $('m-save').addEventListener('click', function(){ saveMessage(true); });
 $('m-off').addEventListener('click', function(){ saveMessage(false); });
 $('ver-reload').addEventListener('click', loadVersion);
-$('a-save').addEventListener('click', saveAnnouncement);
 $('a-reload').addEventListener('click', loadAnnouncements);
 document.addEventListener('click', function(e){
-  var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort],[data-errcopy],[data-errfix],[data-erropen],[data-aact]') : null;
+  var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort],[data-errcopy],[data-errfix],[data-erropen],[data-adel],[data-aopen]') : null;
   if(!t) return;
   if(t.hasAttribute('data-act')){ updateSuggestion(t.getAttribute('data-id'), t.getAttribute('data-act')); return; }
-  if(t.hasAttribute('data-aact')){
-    var aid = t.getAttribute('data-id');
-    if(t.getAttribute('data-aact')==='del') deleteAnnouncement(aid); else toggleAnnouncement(aid);
-    return;
-  }
+  if(t.hasAttribute('data-adel')){ deleteAnnouncement(t.getAttribute('data-adel')); return; }
+  if(t.hasAttribute('data-aopen')){ openAnnouncementInComposer(t.getAttribute('data-aopen')); return; }
   if(t.hasAttribute('data-errcopy')){ copyErrorDetails(Number(t.getAttribute('data-errcopy')), t); return; }
   if(t.hasAttribute('data-errfix')){ markErrors(t.getAttribute('data-errfix'), 'done'); return; }
   if(t.hasAttribute('data-erropen')){ markErrors(t.getAttribute('data-erropen'), 'new'); return; }
