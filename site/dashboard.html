@@ -46,13 +46,13 @@ input[type=email],input[type=password],input[type=text],input[type=search],texta
   font-family:"Naskh",system-ui,sans-serif;font-size:15px;color:var(--ink);outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
 textarea{min-height:96px;resize:vertical}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid transparent;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 18px;border-radius:999px;border:1px solid transparent;
   background:var(--navy);color:#fff;font-size:14px;cursor:pointer}
 .btn:hover{background:var(--navy-2)}
 .btn--ghost{background:transparent;color:var(--navy);border-color:var(--line)}
 .btn--ghost:hover{background:var(--green-soft)}
 .btn--gold{background:var(--gold);color:#231a00}
-.btn--sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn--sm{min-height:44px;padding:6px 12px;font-size:13px;border-radius:8px}
 .btn[disabled],.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn[disabled]:hover,.btn:disabled:hover{background:transparent;border-color:var(--line)}
 .btn--wide{width:100%;justify-content:center;margin-top:18px}
@@ -70,8 +70,12 @@ textarea{min-height:96px;resize:vertical}
   font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .side nav button:hover{background:rgba(255,255,255,.07);color:#fff}
 .side nav button[aria-current="page"]{background:rgba(201,162,39,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(201,162,39,.35)}
-.side__foot{margin-top:auto;font-size:12px;color:#93a1bb;padding:10px 8px;border-top:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.side__foot strong{display:block;color:#e9edf5;font-size:13px;word-break:break-all}
+.side__foot{margin-top:auto;font-size:12px;color:#93a1bb;padding:10px 8px;border-top:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;max-width:100%}
+.side__foot strong{display:block;color:#e9edf5;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
+.side__bar{display:none;align-items:center;gap:10px;padding:8px 12px;min-height:56px}
+.side__toggle{min-width:44px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.side__toggle:focus-visible{outline:2px solid #c9a227;outline-offset:2px}
+.side__current{font-family:"Kufi",system-ui,sans-serif;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .main{padding:22px 26px 60px;max-width:1500px;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
 .top h1{font-size:24px;color:var(--navy);margin:0}
@@ -153,6 +157,17 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 }
 @media (max-width:640px){
   .top h1{font-size:20px}
+  /* التنقل بيتطوي في زرار ☰ جوه هيدر مضغوط */
+  .side{position:sticky;top:0;z-index:60;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:0;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.12)}
+  .side__bar{display:flex}
+  .side__brand{display:none}
+  .side nav{display:none;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:4px 10px 10px}
+  .side.is-open nav{display:flex}
+  .side nav button,.side nav a{width:100%;min-height:44px;text-align:right}
+  .side__foot{display:none}
+  .side.is-open{position:fixed;inset:0;height:auto;overflow-y:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+  .side.is-open .side__foot{display:flex;padding:12px 14px 18px;border-top:1px solid rgba(255,255,255,.12)}
+  .main{padding:14px 14px 48px}
 }
 </style>
 </head>
@@ -180,13 +195,17 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <!-- ======================= app ======================= -->
 <div class="shell hidden" id="app">
   <aside class="side">
+    <div class="side__bar">
+      <button class="side__toggle" id="navToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="sideNav">☰</button>
+      <span class="side__current" id="navCurrent">نظرة عامة</span>
+    </div>
     <div class="side__brand">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/><path d="M12 6.4v10.2"/>
       </svg>
       <span><span class="brand-name">قرآن كريم</span><span class="brand-sub">لوحة التحكم</span></span>
     </div>
-    <nav aria-label="أقسام اللوحة">
+    <nav id="sideNav" aria-label="أقسام اللوحة">
       <button data-pane="overview" aria-current="page">نظرة عامة</button>
       <button data-pane="suggestions">الاقتراحات <span class="pill pill--new" id="nav-sug" style="display:none"></span></button>
       <button data-pane="errors">الأخطاء <span class="pill pill--bad" id="nav-err" style="display:none"></span></button>
@@ -372,8 +391,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
             <div style="min-width:140px"><label for="n-t-android">أندرويد</label><select id="n-t-android" style="width:auto;min-width:130px"></select></div>
             <div style="min-width:120px"><label for="n-t-lang">اللغة</label><select id="n-t-lang" style="width:auto;min-width:110px"></select></div>
           </div>
-          <p class="meta" id="n-reach" style="margin-top:10px">بيتحسب من installs…</p>
-          <p class="meta" id="n-tokens" style="margin-top:4px">بيتحسب من devices…</p>
+          <p class="meta" id="n-reach" style="margin-top:10px">بيتحسب من بيانات التثبيت…</p>
+          <p class="meta" id="n-tokens" style="margin-top:4px">بيتحسب من بيانات التوكنات…</p>
           <div class="preview" id="n-preview" style="margin-top:10px">
             <strong id="n-preview-title">العنوان هيظهر هنا</strong>
             <span id="n-preview-body">والنص هنا. المعاينة دي بنفس شكل الكارت جوه التطبيق.</span>
@@ -406,8 +425,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <!-- ---------- announcements ---------- -->
     <section id="pane-announce" class="hidden">
       <div class="card">
-        <div class="card__head"><div><h2>الرسائل والإعلانات</h2><p class="meta">كل الرسائل المحفوظة وحالتها. الكتابة من شاشة «الإشعارات» بس — هنا بتقرا وتشيل.</p></div>
-          <button class="btn btn--ghost btn--sm" id="a-reload">تحديث</button></div>
+        <div class="card__head"><div><h2>الرسائل والإعلانات</h2><p class="meta">كل الرسائل المحفوظة وحالتها. الكتابة من شاشة «الإشعارات» بس — هنا بتقرا وتشيل.</p></div></div>
         <div id="a-list"></div>
       </div>
     </section>
@@ -687,6 +705,7 @@ function startApp(){
   clearSessionBanner();
   saveSession();
   $('who').textContent = session.email;
+  $('who').title = session.email || '';
   initUsersUI(); initUsageUI(); initStatusUI(); initConfigUI(); renderStats(); renderVersions(); loadAll();
   renderSiteStatus(); checkSiteStatus();
 }
@@ -813,7 +832,7 @@ function initUsersUI(){
 }
 function loadAll(){
   loadSuggestions(); loadErrors(); loadDevices(); loadUsers(); loadMessage(); loadVersion(); loadSent();
-  loadAudit();
+  loadAudit(); loadAnnouncements();
 }
 function loadSuggestions(){
   markLoading($('sug-list'));
@@ -1063,7 +1082,7 @@ function renderErrors(){
     var stackBadge = !stackRaw
       ? '<div style="margin-top:6px"><span class="pill pill--warn">بدون stack</span> <span class="meta">الجهاز بعت الرسالة بس، من غير تتبع مكدس — دي كل اللي عندنا.</span></div>'
       : (stackFrames === 0 ? '<div style="margin-top:6px"><span class="pill pill--warn">stack ناقص</span> <span class="meta">اللي رفع الخطأ مش بيبعت تتبع مكدس، فاللي تحت ده كل اللي وص.</span></div>' : '');
-    var stack = stackRaw ? '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">'
+    var stack = stackRaw ? '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer;min-height:44px;display:flex;align-items:center">'
       + 'stack كامل · ' + stackRaw.length + ' حرف · ' + (stackRaw.split('\n').length) + ' سطر</summary>'
       + '<pre class="note" style="white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;margin-top:6px;font-size:11px;text-align:left;direction:ltr" dir="ltr">'
       + esc(stackRaw).replace(/\t/g,'  ') + '</pre></details>' : '';
@@ -2299,6 +2318,13 @@ function showPane(name){
     else b.removeAttribute('aria-current');
   });
   $('pane-title').textContent = TITLES[name] || '';
+  $('navCurrent').textContent = TITLES[name] || '';
+  var sideEl = document.querySelector('.side');
+  if(sideEl && sideEl.classList.contains('is-open')){
+    sideEl.classList.remove('is-open');
+    $('navToggle').setAttribute('aria-expanded','false');
+    $('navToggle').setAttribute('aria-label','فتح القائمة');
+  }
   if(name==='content') loadContent();
   if(name==='release') loadVersion();
   if(name==='notify'){ loadSent(); if(!(state.devices||[]).length) loadDevices(); if(!state.pushDevices) loadPushDevices().then(function(){ notifyOptions(); renderNotifyReach(); }); notifyOptions(); renderNotifyReach(); }
@@ -2316,6 +2342,12 @@ document.querySelectorAll('.side nav button').forEach(function(b){
 if (restoreSession()) { startApp(); }
 $('signin').addEventListener('click', signIn);
 $('pass').addEventListener('keydown', function(e){ if(e.key==='Enter') signIn(); });
+$('navToggle').addEventListener('click', function(){
+  var sideEl = document.querySelector('.side');
+  var open = sideEl.classList.toggle('is-open');
+  this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  this.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+});
 $('signout').addEventListener('click', signOut);
 $('refresh').addEventListener('click', loadAll);
 $('sug-reload').addEventListener('click', loadSuggestions);
@@ -2341,7 +2373,6 @@ $('n-body').addEventListener('input', updatePreview);
 $('m-save').addEventListener('click', function(){ saveMessage(true); });
 $('m-off').addEventListener('click', function(){ saveMessage(false); });
 $('ver-reload').addEventListener('click', loadVersion);
-$('a-reload').addEventListener('click', loadAnnouncements);
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort],[data-errcopy],[data-errfix],[data-erropen],[data-adel],[data-aopen]') : null;
   if(!t) return;
