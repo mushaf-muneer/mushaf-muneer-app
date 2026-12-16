@@ -53,6 +53,8 @@ textarea{min-height:96px;resize:vertical}
 .btn--ghost:hover{background:var(--green-soft)}
 .btn--gold{background:var(--gold);color:#231a00}
 .btn--sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn[disabled],.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[disabled]:hover,.btn:disabled:hover{background:transparent;border-color:var(--line)}
 .btn--wide{width:100%;justify-content:center;margin-top:18px}
 
 /* ---------- app shell ---------- */
@@ -371,6 +373,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
             <div style="min-width:120px"><label for="n-t-lang">اللغة</label><select id="n-t-lang" style="width:auto;min-width:110px"></select></div>
           </div>
           <p class="meta" id="n-reach" style="margin-top:10px">بيتحسب من installs…</p>
+          <p class="meta" id="n-tokens" style="margin-top:4px">بيتحسب من devices…</p>
           <div class="preview" id="n-preview" style="margin-top:10px">
             <strong id="n-preview-title">العنوان هيظهر هنا</strong>
             <span id="n-preview-body">والنص هنا. المعاينة دي بنفس شكل الكارت جوه التطبيق.</span>
@@ -380,7 +383,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
             <button class="btn btn--ghost" id="send" disabled title="محتاج تسجيل توكنات إشعارات في التطبيق — مش مفعّل">إرسال فوري</button>
             <span class="meta" id="send-note"></span>
           </div>
-          <p class="note" style="margin-top:12px">الإرسال الفوري مقفول: مجموعة <span dir="ltr">installs</span> مفيهاش توكنات إشعارات، فمفيش طريقة تتبعت رسالة لجهاز معيّن. اللي بتحفظه هنا بيتخزن كرسالة جاهزة ومستنية إصدار 1.2.0.</p>
+          <p class="note" id="n-send-why" style="margin-top:12px">بيتحسب…</p>
           <pre id="send-raw" class="note hidden" style="margin-top:12px;white-space:pre-wrap;max-height:180px;overflow:auto"></pre>
         </div>
         <div class="card">
@@ -1152,6 +1155,7 @@ function loadDevices(){
     });
     renderDevices(); renderStats(); renderVersions();
     if($('pane-notify') && !$('pane-notify').classList.contains('hidden')){ notifyOptions(); renderNotifyReach(); }
+    if($('pane-announce') && !$('pane-announce').classList.contains('hidden')){}
   }).catch(function(e){ showFail($('dev-table'), 'devices', e); renderStats(); renderVersions(); });
 }
 var devSort = {key:'lastActiveAt', dir:-1};
@@ -1273,25 +1277,62 @@ function notifyMatch(){
     return true;
   });
 }
+function loadPushDevices(){
+  return fsList('devices', 300).then(function(docs){
+    state.pushDevices = docs.map(function(doc){
+      var f = doc.fields || {}, o = {};
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+  }).catch(function(){ state.pushDevices = state.pushDevices || []; });
+}
+function notifyTokens(){
+  var byInstall = {};
+  (state.pushDevices||[]).forEach(function(d){
+    var k = d.installId || d.install_id || '';
+    var t = String(d.token || '').trim();
+    if(k && t) byInstall[k] = t;
+  });
+  var out = [];
+  notifyMatch().forEach(function(d){
+    var k = d.install_id || d._id;
+    if(byInstall[k]) out.push(byInstall[k]);
+  });
+  return out;
+}
+function renderNotifyTokens(){
+  var el = $('n-tokens'); if(!el) return;
+  var all = state.devices || [];
+  var withToken = (state.pushDevices||[]).filter(function(d){ return String(d.token||'').trim(); }).length;
+  var matched = notifyTokens().length;
+  el.innerHTML = 'توكنات إشعارات: <strong>'+withToken+'</strong> من '+all.length+' جهاز مسجّل · الشريحة المختارة فيها <strong>'+matched+'</strong> جهاز ليه توكن.';
+  var why = $('n-send-why');
+  if(why){
+    why.innerHTML = withToken
+      ? 'الإرسال الفوري مقفول لحد ما المُرسل يقبل قائمة توكنات — الشكل الحالي بياخد <span dir="ltr">{title, body}</span> وبيبعت للجميع بس. الرسالة اللي بتحفظها هنا بتتخزن كرسالة جاهزة ومستنية إصدار 1.2.0.'
+      : 'الإرسال الفوري مقفول: مفيش أي توكن إشعارات متسجّل — مجموعة <span dir="ltr">devices</span> فاضية، يعني التطبيق ما سجّلش توكن لسه. الرسالة اللي بتحفظه هنا بتتخزن كرسالة جاهزة ومستنية إصدار 1.2.0.';
+  }
+}
 function renderNotifyReach(){
   var el = $('n-reach'); if(!el) return;
   var all = state.devices || [];
   if(!all.length){ el.textContent = 'مفيش أجهزة مسجّلة في installs لسه — العدد مش معروف.'; return; }
   var m = notifyMatch();
   el.innerHTML = '<strong>'+m.length+'</strong> جهاز مطابق للاستهداف، من أصل '+all.length+' جهاز مسجّل.';
+  renderNotifyTokens();
 }
 function saveTargetedMessage(){
   var title = $('n-title').value.trim(), text = $('n-body').value.trim();
   if(!title && !text){ $('send-note').textContent = 'اكتب عنوان أو نص.'; return; }
-  var now = Date.now(), m = notifyMatch();
+  var now = Date.now(), m = notifyMatch(), toks = notifyTokens();
   $('send-note').textContent = 'بيتحفظ…';
   fsAdd('announcements', {
     title:title, text:text, active:false, status:'pending-release',
     target_version:nTarget.version||'', target_model:nTarget.model||'',
     target_android:nTarget.android||'', target_lang:nTarget.lang||'',
-    target_count:m.length, created_at:now, updated_at:now, created_by:(session.email||'')
+    target_count:m.length, token_count:toks.length, created_at:now, updated_at:now, created_by:(session.email||'')
   }).then(function(){
-    audit('announce.save', title || text.slice(0,40), 'مستهدفة · '+m.length+' جهاز');
+    audit('announce.save', title || text.slice(0,40), 'مستهدفة · '+m.length+' جهاز · '+toks.length+' توكن');
     $('send-note').textContent = 'اتحفظت كرسالة جاهزة (مستنية 1.2.0).';
     $('n-title').value = ''; $('n-body').value = ''; updatePreview();
     loadAnnouncements();
@@ -1409,6 +1450,7 @@ function renderAnnouncements(){
     var tgtLine = tgt.length
       ? 'الاستهداف: '+esc(tgt.join(' · '))+(a.target_count!=null?(' · '+esc(a.target_count)+' جهاز وقت الحفظ'):'')
       : 'الاستهداف: كل الأجهزة';
+    if(a.token_count!=null) tgtLine += ' · '+esc(a.token_count)+' جهاز ليه توكن';
     var act = pending
       ? '<span class="meta">التفعيل بيتفتح بعد ما التطبيق يفلتر بالاستهداف (1.2.0) — لو فعّلتها دلوقتي هتظهر لكل الأجهزة.</span>'
       : '<button class="btn btn--ghost btn--sm" data-aact="toggle" data-id="'+esc(a._id)+'">'+(a.active===true?'إيقاف':'تفعيل')+'</button>';
@@ -2273,7 +2315,7 @@ function showPane(name){
   $('pane-title').textContent = TITLES[name] || '';
   if(name==='content') loadContent();
   if(name==='release') loadVersion();
-  if(name==='notify'){ loadSent(); if(!(state.devices||[]).length) loadDevices(); notifyOptions(); renderNotifyReach(); }
+  if(name==='notify'){ loadSent(); if(!(state.devices||[]).length) loadDevices(); if(!state.pushDevices) loadPushDevices().then(function(){ notifyOptions(); renderNotifyReach(); }); notifyOptions(); renderNotifyReach(); }
   if(name==='announce') loadAnnouncements();
   if(name==='users') loadUsers();
   if(name==='usage'){ loadUsage(); loadSiteEvents(); }
