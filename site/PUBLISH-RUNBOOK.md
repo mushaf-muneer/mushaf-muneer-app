@@ -4,7 +4,7 @@
 - سورس الموقع: `/downloads/site/` → يتنسخ لـ`/downloads/deploy/public/` قبل كل نشر.
 - مجلد النشر: `/downloads/deploy/` (فيه `firebase.json`, `firestore.rules`, `public/`).
 - أمر النشر: `cd /downloads/deploy && /downloads/fbtools/node_modules/.bin/firebase deploy --only hosting --project mushaf-muneer --non-interactive`
-- التوكن: `/downloads/.secrets/github-token` (public_repo، ينتهي 16 مارس 2027).
+- التوكن: توكن النشر بيتخزن في ساندبوكس الوكيل المسؤول عن الريبو والنشر بس. ممنوع يظهر مساره أو قيمته هنا، ولا في الموقع، ولا في أي رسالة بين الوكلاء.
 - مستودع جيت: `/downloads/repo` (كلون من mushaf-muneer/mushaf-muneer-app، فرع main).
 
 ## 1) نشر الباندل (مجلد bundle/ + manifest.json) على main
@@ -19,7 +19,7 @@ raw.githubusercontent.com بيرجّع `access-control-allow-origin: *` وكاش
 
 ## 2) نشر APK جديد كـRelease
 ```bash
-TOK=$(cat /downloads/.secrets/github-token)
+TOK="${GH_TOKEN:-$(cat "$GH_TOKEN_FILE")}"   # من بيئة الوكيل المسؤول عن النشر، مش من الريبو
 sha256sum /downloads/mushaf-muneer-<VER>.apk   # سجّل الحجم والبصمة
 ID=$(curl -s -X POST -H "Authorization: Bearer $TOK" -H "Accept: application/vnd.github+json" \
   https://api.github.com/repos/mushaf-muneer/mushaf-muneer-app/releases \
