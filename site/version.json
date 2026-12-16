@@ -1,12 +1,12 @@
 {
-  "version": "1.1.0",
-  "versionCode": 31,
+  "version": "1.1.1",
+  "versionCode": 32,
   "date": "2026-12-16",
-  "apk": "mushaf-muneer-1.1.0.apk",
+  "apk": "mushaf-muneer-1.1.1.apk",
   "size": 12304998,
-  "sha256": "7925b4140fe55927242eefd5a7bf0d17deb9258da64925b7f505ed52c198c1c6",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.1.0/mushaf-muneer-1.1.0.apk",
+  "sha256": "932165d2c55493ff9f1094da9d81d42d5a47e8f1bb7ae18ec5360da1f544528c",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.1.1/mushaf-muneer-1.1.1.apk",
   "notes": "قسم رمضان · النجوم والمستويات والشهادات · صفحة المتقدمين · كارت حالة الأذان وإصلاح سكوت الأذان · تحسينات التنزيل · حذف التكرار",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.1.0",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.1.1",
   "mirror": ""
 }
