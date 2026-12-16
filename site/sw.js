@@ -2,7 +2,7 @@
    بيخزّن صفحات الموقع العامة عشان تشتغل من غير إنترنت.
    مبيلمسش /dashboard ولا /stats (صفحات أدمن) ولا /download/ (ملفات APK) ولا /version.json. */
 
-var CACHE = 'mushaf-site-v4';
+var CACHE = 'mushaf-site-v5';
 var PRECACHE = [
   '/',
   '/sources',

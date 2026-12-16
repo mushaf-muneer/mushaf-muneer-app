@@ -304,6 +304,20 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
     <!-- ---------- usage ---------- -->
     <section id="pane-usage" class="hidden">
+      <div class="card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>زيارات الموقع</h2><p class="meta">أرقام تقريبية من عدّاد مجمّع على الموقع: من غير كوكيز ولا بيانات شخصية ولا IP. الزيارة بتتعدّ مرة واحدة لكل جلسة تاب.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="site-range" style="width:auto">
+              <option value="1">النهارده</option>
+              <option value="7" selected>آخر 7 أيام</option>
+              <option value="30">آخر 30 يوم</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="site-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="site-visits"></div>
+      </div>
       <div class="grid grid--stats" id="usage-stats" style="margin-top:14px"></div>
       <div class="split" style="margin-top:14px">
         <div class="card">
@@ -705,6 +719,8 @@ function fsPatch(path, fields){
 /* ====== loaders ====== */
 function initUsageUI(){
   usageContract();
+  var sr=$('site-reload'); if(sr) sr.addEventListener('click', loadSiteEvents);
+  var srg=$('site-range'); if(srg) srg.addEventListener('change', function(){ siteRange = Number(srg.value)||7; renderSiteVisits(); });
   var accReload=$('acc-reload'); if(accReload) accReload.addEventListener('click', loadAccounts);
   var accSearch=$('acc-search'); if(accSearch) accSearch.addEventListener('input', renderAccounts);
 }
@@ -1328,6 +1344,83 @@ function usersContract(){
 }
 
 /* ====== usage (daily app usage) ====== */
+/* ====== زيارات الموقع (site_events) ====== */
+var siteRows = [];
+var siteRange = 7;
+function loadSiteEvents(){
+  var box = $('site-visits'); if(!box) return;
+  box.innerHTML = '<p class="meta">بيحمّل…</p>';
+  fsList('site_events', 400).then(function(docs){
+    siteRows = docs.map(function(doc){
+      var id = doc.name.split('/').pop();
+      var parts = id.split('__');
+      var n = (doc.fields && doc.fields.n) ? Number(val(doc.fields.n)) || 0 : 0;
+      return {date: parts[0] || '', dim: parts[1] || '', key: parts.slice(2).join('__') || '', n: n};
+    });
+    renderSiteVisits();
+  }).catch(function(e){ box.innerHTML = failState('site', e); });
+}
+function renderSiteVisits(){
+  var box = $('site-visits'); if(!box) return;
+  if(!siteRows.length){
+    box.innerHTML = emptyState('مفيش بيانات لسه','العدّاد لسه ما سجّلش زيارات. أول زيارة حقيقية للموقع هتظهر هنا خلال دقيقة.');
+    return;
+  }
+  var days = dayList(siteRange);
+  var inRange = siteRows.filter(function(r){ return days.indexOf(r.date) !== -1; });
+  function sum(dim, key){
+    return inRange.filter(function(r){
+      return r.dim === dim && (key === undefined || r.key === key);
+    }).reduce(function(a, r){ return a + r.n; }, 0);
+  }
+  function byKey(dim){
+    var m = {};
+    inRange.forEach(function(r){ if(r.dim === dim) m[r.key] = (m[r.key] || 0) + r.n; });
+    return Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).map(function(k){ return {key:k, n:m[k]}; });
+  }
+  function card(num, label){
+    return '<div class="stat"><div class="stat__num">' + esc(num) + '</div><div class="stat__label">' + esc(label) + '</div></div>';
+  }
+  var visits = sum('visit');
+  var dl = sum('dl');
+  var devs = byKey('dev');
+  var srcs = byKey('src');
+  var pages = byKey('page');
+  function rows(list, emptyLabel){
+    if(!list.length) return '<p class="meta">' + esc(emptyLabel) + '</p>';
+    var max = Math.max.apply(null, list.map(function(x){ return x.n; }));
+    return '<table><tbody>' + list.slice(0, 8).map(function(x){
+      return '<tr><td dir="auto">' + esc(x.key || '—') + '</td><td class="num">' + esc(x.n) + '</td>'
+        + '<td style="width:40%"><div class="bar"><i style="display:block;height:8px;border-radius:4px;background:#2f7d4f;width:'
+        + Math.round(x.n / max * 100) + '%"></i></div></td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+
+  // visits per day
+  var maxDay = Math.max.apply(null, days.map(function(d){
+    return inRange.filter(function(r){ return r.dim === 'visit' && r.date === d; })
+                  .reduce(function(a, r){ return a + r.n; }, 0);
+  }).concat([1]));
+
+  box.innerHTML = '<div class="grid grid--stats">'
+    + card(visits, 'زيارة (جلسات)') + card(dl, 'ضغطة تحميل')
+    + card(sum('dev','mobile'), 'موبايل') + card(sum('dev','desktop'), 'ديسكتوب') + card(sum('dev','tablet'), 'تابلت')
+    + '</div>'
+    + '<div class="split" style="margin-top:14px">'
+    + '<div><h3 class="h3" style="font-size:14px;margin:0 0 6px">المصدر</h3>' + rows(srcs, 'مفيش مصادر مسجّلة.') + '</div>'
+    + '<div><h3 class="h3" style="font-size:14px;margin:0 0 6px">الصفحة</h3>' + rows(pages, 'مفيش صفحات مسجّلة.') + '</div>'
+    + '</div>'
+    + '<div class="bars" style="margin-top:14px">' + days.map(function(d){
+        var v = inRange.filter(function(r){ return r.dim === 'visit' && r.date === d; })
+                       .reduce(function(a, r){ return a + r.n; }, 0);
+        return '<div class="bars__col" title="' + esc(d) + ': ' + esc(v) + '">'
+          + '<div class="bars__bar" style="height:' + Math.max(Math.round(v / maxDay * 100), v ? 4 : 0) + '%"></div>'
+          + '<div class="bars__val">' + esc(v || '') + '</div>'
+          + '<div class="bars__lab">' + esc(d.slice(5)) + '</div></div>';
+      }).join('') + '</div>'
+    + '<p class="meta" style="margin-top:10px">آخر ' + esc(siteRange) + ' يوم · أرقام تقريبية (أي حد يقدر يزوّد عدّاد، بس مش يقدر يكتب رقم عشوائي).</p>';
+}
+
 var usageRows = [];
 function usageDate(o){
   var d = o.date || o.day || o._id || '';
@@ -1976,7 +2069,7 @@ function showPane(name){
   if(name==='notify') loadSent();
   if(name==='announce') loadAnnouncements();
   if(name==='users') loadUsers();
-  if(name==='usage'){ loadUsage(); }
+  if(name==='usage'){ loadUsage(); loadSiteEvents(); }
   if(name==='status'){ renderSiteStatus(); }
   if(name==='accounts'){ loadAccounts(); }
   if(name==='audit'){ loadAudit(); }

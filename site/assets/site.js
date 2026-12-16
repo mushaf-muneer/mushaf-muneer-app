@@ -157,3 +157,75 @@
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
   items.forEach(function (el) { io.observe(el); });
 })();
+
+/* ---- عدّاد زيارات مجمّع: مفيش كوكيز، مفيش بيانات شخصية، مفيش طرف تالت ----
+   كل عدّاد مستند مستقل: site_events/{date}__{dimension}__{key} وفيه رقم واحد n.
+   معرّف الجلسة في sessionStorage (بيتمسح مع التاب)، والزيادة مرة واحدة لكل جلسة. */
+(function () {
+  try {
+    if (navigator.doNotTrack === "1") return;
+    var API = "https://firestore.googleapis.com/v1/projects/mushaf-muneer/databases/(default)/documents";
+    var d = new Date();
+    var day = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var fresh = false;
+    try {
+      if (!sessionStorage.getItem("mm_sid")) {
+        sessionStorage.setItem("mm_sid", Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
+        fresh = true;
+      }
+    } catch (e) { fresh = true; }
+
+    function bump(dim, key) {
+      var safe = String(key).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40);
+      var id = day + "__" + dim + "__" + safe;
+      var body = {
+        writes: [{
+          transform: {
+            document: "projects/mushaf-muneer/databases/(default)/documents/site_events/" + id,
+            fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }]
+          }
+        }]
+      };
+      fetch(API + ":commit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        keepalive: true
+      }).catch(function () {});
+    }
+
+    function device() {
+      var w = window.innerWidth || 1024;
+      return w < 760 ? "mobile" : (w < 1200 ? "tablet" : "desktop");
+    }
+
+    function source() {
+      try {
+        var ref = document.referrer || "";
+        if (!ref) return "direct";
+        var h = new URL(ref).hostname.replace(/^www\./, "");
+        if (/t\.me|telegram/.test(h)) return "telegram";
+        if (/google\./.test(h)) return "google";
+        if (/bing\.|duckduckgo\.|yahoo\./.test(h)) return "search";
+        if (/facebook|instagram|whatsapp|twitter|x\.com|tiktok/.test(h)) return "social";
+        if (h === location.hostname) return "internal";
+        return h.slice(0, 40);
+      } catch (e) { return "direct"; }
+    }
+
+    function page() {
+      var p = location.pathname.replace(/\/+$/, "") || "/";
+      return p === "/" ? "home" : p.replace(/^\//, "").slice(0, 40);
+    }
+
+    if (fresh) { bump("visit", "all"); bump("src", source()); bump("dev", device()); }
+    bump("page", page());
+    window.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-dl]") : null;
+      if (!t) return;
+      if (t.getAttribute("data-counted") === "1") return;
+      t.setAttribute("data-counted", "1");
+      bump("dl", "click");
+    }, { passive: true });
+  } catch (e) {}
+})();

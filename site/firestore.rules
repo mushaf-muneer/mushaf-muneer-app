@@ -129,6 +129,17 @@ service cloud.firestore {
     match /config_history/{id} {
       allow read, write: if isAdmin();
     }
+    // عدّاد زيارات الموقع: زيادة واحدة بس في كل طلب، والأدمن هو اللي بيقرا
+    match /site_events/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasAll(['n'])
+        && request.resource.data.n is int
+        && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasAll(['n'])
+        && request.resource.data.n is int
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n']);
+    }
     // download click counter: the site increments by one, the admin reads it
     match /downloads/{id} {
       allow read, delete: if isAdmin();
