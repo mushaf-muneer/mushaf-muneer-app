@@ -1,0 +1,65 @@
+name: bundle-actions
+
+# ينفّذ طلبات حزمة الواجهة (رجوع / إيقاف / تشغيل) المكتوبة في admin_actions
+# من لوحة التحكم، ويحدّث حالة الطلب بعد التنفيذ.
+#
+# المطلوب قبل التشغيل:
+#   1) سر في الريبو اسمه FIREBASE_SA_JSON = محتوى service account (Firestore + Firebase Hosting Admin)
+#   2) ملفات الحزم محفوظة في الريبو تحت site/app/b/<version>/mushaf
+#      (site/app/bundle.json و site/app/versions.json بيتكتبوا تلقائيًا في التشغيل،
+#       ومش لازم يتعمل لهم commit — الـdeploy بياخد نسخة الشغل)
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: bundle-actions
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: install deps
+        run: |
+          pip install --quiet pyjwt
+          npm install -g firebase-tools@13 >/dev/null 2>&1
+          firebase --version
+
+      - name: write service account
+        run: |
+          printf '%s' "${{ secrets.FIREBASE_SA_JSON }}" > "$RUNNER_TEMP/sa.json"
+          chmod 600 "$RUNNER_TEMP/sa.json"
+
+      - name: run worker
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          FIREBASE_BIN: firebase
+          DEPLOY_DIR: ${{ runner.temp }}/deploy
+          REPO_ROOT: ${{ github.workspace }}
+        run: python site/tools/bundle_worker.py
+
+      # المستند اللي على الموقع بيتغيّر وقت التنفيذ؛ بنرجّعه للريبو عشان
+      # النسخة المحفوظة تفضل مطابقة للـlive (وأي publish.sh يدوي ما يرجّعش حالة قديمة).
+      - name: commit bundle state back
+        run: |
+          if [ -z "$(git status --porcelain site/app/bundle.json site/app/versions.json)" ]; then
+            echo "no change"; exit 0
+          fi
+          git config user.name  "bundle-worker"
+          git config user.email "bundle-worker@users.noreply.github.com"
+          git add site/app/bundle.json site/app/versions.json
+          git commit -m "bundle: sync state after worker run [skip ci]"
+          git push
