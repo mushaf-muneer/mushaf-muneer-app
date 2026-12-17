@@ -6,7 +6,7 @@
   "size": 12313190,
   "sha256": "3107302ba1f8473d6226a9e7023f12a466658f0a535bd693c451b33e1c85aca7",
   "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.2.1/mushaf-muneer-1.2.1.apk",
-  "notes": "إصلاح التحديث: التنزيل جوه التطبيق مع نسبة تقدّم، وبرومبت تثبيت أول ما يخلص، وسبب واضح لو فشل",
+  "notes": "نسخة جديدة بمعرّف تطبيق مختلف (com.muneer.mushaf): امسح النسخة القديمة قبل التثبيت. الحجم حوالي 203 ميجا.",
   "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.2.1",
   "mirror": ""
 }
