@@ -1,0 +1,11 @@
+{
+ "version": "0.0.1-test",
+ "sha256": "b00d6352adf45f26eec34a203c2d0f5d9c76ce38ced046125703e8b772f6cb44",
+ "size": 295,
+ "min_app_code": 34,
+ "url": "https://mushaf-muneer.web.app/app/b/0.0.1-test/mushaf",
+ "fallback_url": "https://mushaf-muneer.web.app/app/b/0.0.1-test/mushaf",
+ "notes": "رجوع للنسخة 0.0.1-test",
+ "disabled": true,
+ "published_at": "2026-12-17T06:34:44Z"
+}

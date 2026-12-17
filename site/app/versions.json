@@ -1,0 +1,14 @@
+[
+ {
+  "version": "0.0.2-test",
+  "size": 334,
+  "sha256": "27bcf7691ed53befd8224ca6708643ad8df53ed60b20ae82a6bea63a51bc9fa2",
+  "published_at": "2026-12-17T06:34:32Z"
+ },
+ {
+  "version": "0.0.1-test",
+  "size": 295,
+  "sha256": "b00d6352adf45f26eec34a203c2d0f5d9c76ce38ced046125703e8b772f6cb44",
+  "published_at": "2026-12-17T06:34:26Z"
+ }
+]
