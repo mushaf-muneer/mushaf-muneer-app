@@ -21,6 +21,47 @@ service cloud.firestore {
                             && request.resource.data.display.size() <= 40;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+    // ===== مزامنة الحساب (كل مستند مفتاحه uid، ومقفول على صاحبه) =====
+    // الختمة: موقع القراءة + الخطة + أيام النشاط. بيتكتب كتير، فمستند لوحده.
+    match /khatma/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+             ['schema','surah','ayah','juz','page','target','started_at','finished_at','streak','days','updated_at','device','rev'])
+        && request.resource.data.updated_at is number
+        && request.resource.data.rev is int
+        && (!('surah' in request.resource.data) || (request.resource.data.surah is int && request.resource.data.surah >= 0 && request.resource.data.surah <= 114))
+        && (!('ayah' in request.resource.data) || (request.resource.data.ayah is int && request.resource.data.ayah >= 0 && request.resource.data.ayah <= 300))
+        && (!('target' in request.resource.data) || (request.resource.data.target is int && request.resource.data.target >= 0 && request.resource.data.target <= 1000))
+        && (!('streak' in request.resource.data) || (request.resource.data.streak is int && request.resource.data.streak >= 0))
+        && (!('days' in request.resource.data) || (request.resource.data.days is list && request.resource.data.days.size() <= 400))
+        && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 64));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // التتبّع اليومي: صلوات وأذكار ومجاميع. بيتكتب مرة كل يوم (rollup).
+    match /progress/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['schema','prayers','adhkar','totals','updated_at','device','rev'])
+        && request.resource.data.updated_at is number
+        && request.resource.data.rev is int
+        && (!('prayers' in request.resource.data) || request.resource.data.prayers is map)
+        && (!('adhkar' in request.resource.data) || request.resource.data.adhkar is map)
+        && (!('totals' in request.resource.data) || request.resource.data.totals is map)
+        && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 64));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // المفضلة: خريطة عناصر بمفتاح ثابت لكل عنصر، عشان الدمج بين الأجهزة يكون بالعنصر مش بالمستند.
+    match /favourites/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['schema','items','updated_at','device','rev'])
+        && request.resource.data.items is map
+        && request.resource.data.updated_at is number
+        && request.resource.data.rev is int
+        && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 64));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
     // user records: the user reads/creates/updates their own profile, but never the premium fields
     match /users/{uid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
@@ -55,7 +96,8 @@ service cloud.firestore {
     // error reports: the app writes them, only the owner account reads them
     match /errors/{key} {
       allow read, delete: if isAdmin();
-      allow create, update: if request.resource.data.keys().hasAll(['message', 'screen', 'count', 'lastSeen', 'version'])
+      // الشكل القديم (عدّاد): إنشاء بس من التطبيق، والتعديل محصور تحت.
+      allow create: if request.resource.data.keys().hasAll(['message', 'screen', 'count', 'lastSeen', 'version'])
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 300
         && request.resource.data.screen is string
@@ -63,9 +105,8 @@ service cloud.firestore {
         && request.resource.data.count is int
         && request.resource.data.count >= 0
         && request.resource.data.count <= 1000000;
-      allow update: if isAdmin();
       // detailed crash shape from the app: message + timestamp (+ optional stack/device/versionCode/uid/install_id)
-      allow create, update: if request.resource.data.keys().hasAll(['message', 'timestamp'])
+      allow create: if request.resource.data.keys().hasAll(['message', 'timestamp'])
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 400
         && request.resource.data.timestamp is number
@@ -73,6 +114,15 @@ service cloud.firestore {
         && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 80))
         && (!('versionCode' in request.resource.data) || request.resource.data.versionCode is number)
         && (!('count' in request.resource.data) || request.resource.data.count is number);
+      // التعديل الوحيد المسموح للتطبيق: زيادة العدّاد/آخر ظهور على نفس الرسالة والشاشة.
+      // أي محاولة تغيّر الرسالة أو الشاشة أو الـstack بترجع 403.
+      allow update: if isAdmin()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastSeen'])
+            && request.resource.data.get('message', '') == resource.data.get('message', '')
+            && request.resource.data.get('screen', '') == resource.data.get('screen', '')
+            && (!('count' in request.resource.data)
+                || (request.resource.data.count is int
+                    && request.resource.data.count >= resource.data.get('count', 0))));
     }
     // suggestions: anyone may send one, only the owner account reads or answers
     match /suggestions/{id} {
@@ -103,7 +153,55 @@ service cloud.firestore {
     }
     // install + usage stats written by the app itself (no auth), read by the admin only
     match /installs/{id} {
-      allow create, update: if true;
+      // التطبيق بيسجّل التثبيت من غير تسجيل دخول، فمفيش «مالك» نقدر نتأكد منه.
+      // الإنشاء: هوية التثبيت لازم تطابق اسم المستند وبشكل محدود.
+      allow create: if request.resource.data.keys().hasAll(['install_id', 'first_seen'])
+        && request.resource.data.install_id is string
+        && request.resource.data.install_id.size() <= 64
+        && request.resource.data.install_id == id
+        && request.resource.data.first_seen is number
+        // نفس معاملة النوع والحجم على الحقول الاختيارية عند الإنشاء
+        && (!('last_seen' in request.resource.data)
+            || request.resource.data.last_seen is number
+            || (request.resource.data.last_seen is string && request.resource.data.last_seen.size() <= 24))
+        && (!('opens' in request.resource.data)
+            || request.resource.data.opens is number
+            || (request.resource.data.opens is string && request.resource.data.opens.size() <= 12))
+        && (!('android' in request.resource.data)
+            || (request.resource.data.android is string && request.resource.data.android.size() <= 8))
+        && (!('versionCode' in request.resource.data)
+            || request.resource.data.versionCode is number
+            || (request.resource.data.versionCode is string && request.resource.data.versionCode.size() <= 12))
+        && (!('versionName' in request.resource.data)
+            || (request.resource.data.versionName is string && request.resource.data.versionName.size() <= 32))
+        && (!('lang' in request.resource.data)
+            || (request.resource.data.lang is string && request.resource.data.lang.size() <= 8))
+        && (!('model' in request.resource.data)
+            || (request.resource.data.model is string && request.resource.data.model.size() <= 64));
+      // التعديل: مستند موجود بس، والهوية وتاريخ أول ظهور ما يتغيّروش،
+      // والحقول المسموح تغييرها هي حقول التشغيل اليومية.
+      allow update: if request.resource.data.install_id == resource.data.install_id
+        && request.resource.data.first_seen == resource.data.first_seen
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['last_seen', 'opens', 'android', 'versionCode', 'versionName', 'lang', 'model'])
+        // نوع وحجم كل حقل قابل للتغيير — التطبيق بيكتب أرقام أو نصوص رقمية، فالاتنين مقبولين بحجم محدود
+        && (!('last_seen' in request.resource.data)
+            || request.resource.data.last_seen is number
+            || (request.resource.data.last_seen is string && request.resource.data.last_seen.size() <= 24))
+        && (!('opens' in request.resource.data)
+            || request.resource.data.opens is number
+            || (request.resource.data.opens is string && request.resource.data.opens.size() <= 12))
+        && (!('android' in request.resource.data)
+            || (request.resource.data.android is string && request.resource.data.android.size() <= 8))
+        && (!('versionCode' in request.resource.data)
+            || request.resource.data.versionCode is number
+            || (request.resource.data.versionCode is string && request.resource.data.versionCode.size() <= 12))
+        && (!('versionName' in request.resource.data)
+            || (request.resource.data.versionName is string && request.resource.data.versionName.size() <= 32))
+        && (!('lang' in request.resource.data)
+            || (request.resource.data.lang is string && request.resource.data.lang.size() <= 8))
+        && (!('model' in request.resource.data)
+            || (request.resource.data.model is string && request.resource.data.model.size() <= 64));
       allow read: if isAdmin();
       allow delete: if isAdmin();
     }
