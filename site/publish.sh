@@ -5,7 +5,10 @@
 #   1) اللوحة (dashboard.html): لو النسخة المحلية مختلفة عن النسخة الحية، النشر بيقف.
 #      السبب: اللوحة الحية فيها بانلات (الجودة، OTA، الإعدادات الافتراضية) مش موجودة في نسخة قديمة.
 #      للتجاوز عن قصد: ALLOW_DASHBOARD_OVERWRITE=1 ./publish.sh
-#   2) الـrules بتتنشر مع الـhosting في نفس الأمر، فمستحيل تفضل في الريبو من غير ما توصل للإنتاج.
+#   2) قواعد Firestore (firestore.rules) **مش** بتتنشر من هنا خالص. القواعد أرتيفاكت محكوم:
+#      بتتغيّر عن طريق وكيل الموقع، بتتجرّب على الإيميوليتور، وبتتنشر لوحدها. السبب إن ربط نشر
+#      الـhosting بالقواعد خلّى تعديل أمني يرجع لورا جوه كوميت عادي. لو الملف موجود في الشجرة،
+#      السكربت بيقول كده وبيقف عنده: مش بينشره ومش بيلمسه.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEPLOY="${DEPLOY_DIR:-/downloads/deploy}"
@@ -108,7 +111,13 @@ cp -r "$HERE"/*.html "$HERE"/assets "$HERE"/sw.js "$HERE"/manifest.webmanifest "
 if [ -d "$HERE/app" ]; then cp -r "$HERE"/app "$DEPLOY/public/"; fi
 # مستند الإعدادات الافتراضية البعيدة (لو موجود في الريبو)
 if [ -f "$HERE/app/defaults.json" ]; then cp "$HERE"/app/defaults.json "$DEPLOY/public/app/" 2>/dev/null || true; fi
-cp "$HERE/firebase.json" "$HERE/firestore.rules" "$DEPLOY/"
+cp "$HERE/firebase.json" "$DEPLOY/"
+# القواعد مش بتتنقل ولا بتتنشر من هنا. لو موجودة، بنقول بصمتها وبنسيبها في حالها.
+if [ -f "$HERE/firestore.rules" ]; then
+  RULES_SHA="$(sha256sum "$HERE/firestore.rules" | cut -d' ' -f1)"
+  echo "ملاحظة: فيه firestore.rules في الشجرة (sha256: $RULES_SHA)." >&2
+  echo "  النشر ده مش هينشره ومش هيلمسه — القواعد بتتنشر لوحدها عن طريق وكيل الموقع." >&2
+fi
 
 # اللوحة بتتنشر بختم جديد (نفس البصمة، وقت جديد) — وفي الريبو كمان عشان يفضلوا متطابقين
 stamp_dashboard "$HERE/dashboard.html" "$DEPLOY/public/dashboard.html" "$LOCAL_HASH"
@@ -124,6 +133,6 @@ fi
 
 # ---------- 3) النشر ----------
 cd "$DEPLOY"
-"$FIREBASE" deploy --only hosting,firestore:rules --project mushaf-muneer --non-interactive
+"$FIREBASE" deploy --only hosting --project mushaf-muneer --non-interactive
 echo "OK — تحقق من / و/install و/privacy و/sources و/stats و/dashboard إنهم 200"
-echo "OK — والـrules اتنشرت معاهم (firestore:rules) — تحقق من الإصدار في Firebaserules releases."
+echo "OK — الـhosting اتنشر لوحده. القواعد (firestore:rules) ما اتنشرتش من هنا — شوف الإصدار الحالي في Firebase rules releases."
