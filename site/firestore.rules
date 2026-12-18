@@ -5,20 +5,59 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == 'oYy3BhgMlzQ7LA694qRAGu86R3V2';
     }
 
+    // ===== سقف النقط =====
+    // النقط بتتكتب من العميل، فمفيش طريقة نتأكد إنها حقيقية. اللي بنعمله هنا:
+    // نوع صحيح، مدى مسموح، سقف ثابت، وزيادة محدودة في الكتابة الواحدة.
+    // ده بيمنع «اكتب 999999 مرة واحدة»، ومش بيمنع التلاعب المستمر.
+    // الترتيب الموثوق محتاج الحساب على السيرفر (Cloud Function أو worker خارجي).
+    function scoreShape(d) {
+      return (!('pointsWeek' in d) || (d.pointsWeek is int && d.pointsWeek >= 0 && d.pointsWeek <= 100000))
+          && (!('pointsMonth' in d) || (d.pointsMonth is int && d.pointsMonth >= 0 && d.pointsMonth <= 100000))
+          && (!('updatedAt' in d) || d.updatedAt is int);
+    }
+    function scoreBounded(old, cur) {
+      return (!('pointsWeek' in old)
+                || ('pointsWeek' in cur
+                    && cur.pointsWeek >= old.pointsWeek
+                    && cur.pointsWeek - old.pointsWeek <= 500))
+          && (!('pointsMonth' in old)
+                || ('pointsMonth' in cur
+                    && cur.pointsMonth >= old.pointsMonth
+                    && cur.pointsMonth - old.pointsMonth <= 500));
+    }
+
     // ===== leaderboard (من وكيل التطبيق) =====
     // 1) المستند الخاص: صاحبه بس يقرا ويكتب
     match /leaderboard/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && scoreShape(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && scoreShape(request.resource.data)
+        && scoreBounded(resource.data, request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
     // 2) المستند العام: وجود المستند نفسه هو معنى «ظاهر». القراءة لأي مستخدم مسجّل، والكتابة/الحذف لصاحبه.
     match /leaderboard_public/{uid} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
                             && request.auth.uid == uid
                             && request.resource.data.keys().hasOnly(
                                  ['pointsWeek','pointsMonth','weekKey','monthKey','display','updatedAt'])
                             && request.resource.data.display is string
-                            && request.resource.data.display.size() <= 40;
+                            && request.resource.data.display.size() <= 40
+                            && request.resource.data.updatedAt is int
+                            && scoreShape(request.resource.data);
+      allow update: if request.auth != null
+                            && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(
+                                 ['pointsWeek','pointsMonth','weekKey','monthKey','display','updatedAt'])
+                            && request.resource.data.display is string
+                            && request.resource.data.display.size() <= 40
+                            && request.resource.data.updatedAt is int
+                            && request.resource.data.updatedAt > resource.data.updatedAt
+                            && scoreShape(request.resource.data)
+                            && scoreBounded(resource.data, request.resource.data);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
     // ===== مزامنة الحساب (كل مستند مفتاحه uid، ومقفول على صاحبه) =====
