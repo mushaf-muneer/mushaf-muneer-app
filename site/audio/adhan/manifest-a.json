@@ -3,7 +3,8 @@
  "kind": "adhan-catalog",
  "schema": 1,
  "base": "https://mushaf-muneer.web.app/audio/adhan/",
- "note": "أذانات مرخّصة فقط (CC BY 3.0، ويكيميديا). الإسناد إلزامي بشرط الرخصة.",
+ "variant": "A",
+ "note": "المرخّص فقط (CC BY 3.0). الإسناد إلزامي بشرط الرخصة.",
  "count": 3,
  "items": [
   {
