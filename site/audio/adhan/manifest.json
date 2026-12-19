@@ -1,0 +1,49 @@
+{
+ "app": "mushaf-muneer",
+ "kind": "adhan-catalog",
+ "schema": 1,
+ "base": "https://mushaf-muneer.web.app/audio/adhan/",
+ "note": "أذانات مرخّصة فقط (CC BY 3.0، ويكيميديا). الإسناد إلزامي بشرط الرخصة.",
+ "count": 3,
+ "items": [
+  {
+   "id": "ad0",
+   "title": "أذان الحرم المكي — Seyfula Islam",
+   "filename": "adhan-0.mp3",
+   "path": "adhan-0.mp3",
+   "size": 1183103,
+   "sha256": "9bd5c38259915299ecce167fe0de63e6e49045bd5edc81c23524fb9cb9dabaf0",
+   "kind": "adhan",
+   "bundled": false,
+   "licence": "CC BY 3.0",
+   "credit": "Seyfula Islam — Wikimedia Commons",
+   "source": "https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm"
+  },
+  {
+   "id": "ad2",
+   "title": "أذان المغرب — المسجد الحرام — 3omar Faruq",
+   "filename": "adhan-2.mp3",
+   "path": "adhan-2.mp3",
+   "size": 1807064,
+   "sha256": "8fd0e8b92381dd5513c8be377160f8be4323cac8183d273a9a815a4a263ed581",
+   "kind": "adhan",
+   "bundled": false,
+   "licence": "CC BY 3.0",
+   "credit": "3omar Faruq — Wikimedia Commons",
+   "source": "https://commons.wikimedia.org/wiki/File:Maghrib_Adhan_at_the_Masjid_al_Haram,_Mecca_-_2.webm"
+  },
+  {
+   "id": "ad3",
+   "title": "أذان من قونية — Frans van der Vaart",
+   "filename": "adhan-3.mp3",
+   "path": "adhan-3.mp3",
+   "size": 360966,
+   "sha256": "59643abe38405a40d3f08eb3d9fd1f9da5e929269b1f2765d51d90acbe847a99",
+   "kind": "adhan",
+   "bundled": false,
+   "licence": "CC BY 3.0",
+   "credit": "Frans van der Vaart — Wikimedia Commons",
+   "source": "https://commons.wikimedia.org/wiki/File:Hminsec150_Konya.webm"
+  }
+ ]
+}
