@@ -1,12 +1,12 @@
 {
-  "version": "1.5.2",
-  "versionCode": 62,
-  "date": "2026-12-19",
-  "apk": "mushaf-muneer-1.5.2.apk",
-  "size": 24387604,
-  "sha256": "6bebfd3c36ee5d405505dc24c29a334da149722a21f5c81c5bf2e295c4561627",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.5.2/mushaf-muneer-1.5.2.apk?v=1.5.2-62",
+  "version": "1.6.3",
+  "versionCode": 80,
+  "date": "2026-12-20",
+  "apk": "mushaf-muneer-1.6.3.apk",
+  "size": 29725513,
+  "sha256": "b9d3379bef26d851a621ad570cdcdc8cf07c0c91ed2f2f2d700d5b922e95eff8",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.6.3/mushaf-muneer-1.6.3.apk?v=1.6.3-80",
   "notes": "الإصدار 1.6.3 (كود 80): بيتثبّت فوق النسخة اللي عندك من غير مسح. الحجم حوالي 28 ميجا.",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.5.2",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.6.3",
   "mirror": ""
 }
