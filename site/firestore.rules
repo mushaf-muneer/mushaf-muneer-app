@@ -1,9 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.uid == 'oYy3BhgMlzQ7LA694qRAGu86R3V2';
+    function s(v, n) { return v is string && v.size() <= n; }
+    function i(v)    { return v is int; }
+    function b(v)    { return v is bool; }
+    function t(v)    { return v is timestamp; }
+    // ===== الأدوار =====
+    // الدور بيتقرا من مستند roles/{uid}: owner أو editor أو viewer.
+    // حساب sadkagara@gmail.com هو owner دايمًا (حتى لو المستند اتشال بالغلط) — ده قفل الأمان الأخير.
+    // owner: كل حاجة · editor: إعلانات ومحتوى وسجل، من غير مستخدمين ولا طلبات حذف ولا إعدادات
+    // viewer: قراءة كل حاجة وتغيير ولا حاجة.
+    function roleOf() {
+      return request.auth == null ? '' :
+        (request.auth.uid == 'oYy3BhgMlzQ7LA694qRAGu86R3V2'
+          ? 'owner'
+          : (exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+              ? get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role
+              : ''));
     }
+    function isOwner() { return roleOf() == 'owner'; }
+    function canEdit() { return roleOf() == 'owner' || roleOf() == 'editor'; }
+    function canRead() { return roleOf() != ''; }
+    function signedIn() { return request.auth != null; }
 
     // ===== سقف النقط =====
     // النقط بتتكتب من العميل، فمفيش طريقة نتأكد إنها حقيقية. اللي بنعمله هنا:
@@ -35,7 +53,7 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == uid
         && scoreShape(request.resource.data)
         && scoreBounded(resource.data, request.resource.data);
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
     // 2) المستند العام: وجود المستند نفسه هو معنى «ظاهر». القراءة لأي مستخدم مسجّل، والكتابة/الحذف لصاحبه.
     match /leaderboard_public/{uid} {
@@ -58,12 +76,13 @@ service cloud.firestore {
                             && request.resource.data.updatedAt > resource.data.updatedAt
                             && scoreShape(request.resource.data)
                             && scoreBounded(resource.data, request.resource.data);
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      // الحذف: صاحبه، أو الأدمن (إزالة إدخال مخالف من اللوحة) — والسبب بيتسجل في audit_log.
+      allow delete: if request.auth != null && (request.auth.uid == uid || isOwner());
     }
     // ===== مزامنة الحساب (كل مستند مفتاحه uid، ومقفول على صاحبه) =====
     // الختمة: موقع القراءة + الخطة + أيام النشاط. بيتكتب كتير، فمستند لوحده.
     match /khatma/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow read: if canRead() || (request.auth != null && request.auth.uid == uid);
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(
              ['schema','surah','ayah','juz','page','target','started_at','finished_at','streak','days','updated_at','device','rev'])
@@ -75,11 +94,11 @@ service cloud.firestore {
         && (!('streak' in request.resource.data) || (request.resource.data.streak is int && request.resource.data.streak >= 0))
         && (!('days' in request.resource.data) || (request.resource.data.days is list && request.resource.data.days.size() <= 400))
         && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 64));
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
     // التتبّع اليومي: صلوات وأذكار ومجاميع. بيتكتب مرة كل يوم (rollup).
     match /progress/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow read: if canRead() || (request.auth != null && request.auth.uid == uid);
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['schema','prayers','adhkar','totals','updated_at','device','rev'])
         && request.resource.data.updated_at is number
@@ -88,113 +107,161 @@ service cloud.firestore {
         && (!('adhkar' in request.resource.data) || request.resource.data.adhkar is map)
         && (!('totals' in request.resource.data) || request.resource.data.totals is map)
         && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 64));
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
     // المفضلة: خريطة عناصر بمفتاح ثابت لكل عنصر، عشان الدمج بين الأجهزة يكون بالعنصر مش بالمستند.
     match /favourites/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow read: if canRead() || (request.auth != null && request.auth.uid == uid);
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['schema','items','updated_at','device','rev'])
         && request.resource.data.items is map
         && request.resource.data.updated_at is number
         && request.resource.data.rev is int
         && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 64));
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
     // user records: the user reads/creates/updates their own profile, but never the premium fields
     match /users/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow write: if isAdmin();
+      allow read: if canRead() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isOwner();
       // «حذف الحساب» من التطبيق: صاحب المستند يمسح مستنده بالتوكن بتاعه قبل ما يحذف حساب الدخول
-      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
       allow create: if request.auth != null && request.auth.uid == uid
-        && !request.resource.data.keys().hasAny(['premium', 'premium_until']);
+        && !request.resource.data.keys().hasAny(['premium', 'premium_until'])
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string
+              && request.resource.data.photo.size() <= 80000))
+        && (!('created_at' in request.resource.data) || request.resource.data.created_at is timestamp);
       allow update: if request.auth != null && request.auth.uid == uid
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['premium', 'premium_until']);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['premium', 'premium_until'])
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string
+              && request.resource.data.photo.size() <= 80000))
+        && (!('created_at' in request.resource.data) || request.resource.data.created_at is timestamp);
     }
     // hosting transfer snapshot written by the site agent, read by the admin only
     match /metrics/{id} {
-      allow read, write: if isAdmin();
+      allow read: if canRead();
+      allow write: if isOwner();
     }
     // daily usage written by the app, read by the admin only
-    match /usage/{date} {
-      allow read, delete: if isAdmin();
-      // التطبيق بيكتب من غير تسجيل دخول. الحقول الإجبارية: sessions و minutes أرقام.
-      // الباقي اختياري بس لو موجود لازم يكون بنوعه الصح: updated_at · users · pages · أزمنة الفتح.
-      allow create, update: if request.resource.data.keys().hasAll(['sessions', 'minutes'])
-        && request.resource.data.sessions is number
-        && request.resource.data.minutes is number
-        && (!('updated_at' in request.resource.data) || request.resource.data.updated_at is number)
-        && (!('users' in request.resource.data) || request.resource.data.users is number)
-        && (!('pages' in request.resource.data) || request.resource.data.pages is map || request.resource.data.pages is list)
-        && (!('cold_start_ms' in request.resource.data) || request.resource.data.cold_start_ms is number)
-        && (!('cold_start_n' in request.resource.data) || request.resource.data.cold_start_n is number)
-        && (!('first_screen_ms' in request.resource.data) || request.resource.data.first_screen_ms is number)
-        && (!('first_screen_n' in request.resource.data) || request.resource.data.first_screen_n is number);
+    match /usage/{day} {
+      allow read: if canRead();
+      allow create, update: if true
+        && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['date','updated_at','sessions','minutes','users',
+              'pages','cold_start_ms','cold_start_n','first_screen_ms','first_screen_n',
+              'app_share_target_selected','app_share_install_first'])
+        && s(request.resource.data.date, 10)
+        && i(request.resource.data.updated_at)
+        && (!('sessions' in request.resource.data) || i(request.resource.data.sessions))
+        && (!('minutes' in request.resource.data) || i(request.resource.data.minutes))
+        && (!('users' in request.resource.data) || i(request.resource.data.users))
+        && (!('cold_start_ms' in request.resource.data) || i(request.resource.data.cold_start_ms))
+        && (!('cold_start_n' in request.resource.data) || i(request.resource.data.cold_start_n))
+        && (!('first_screen_ms' in request.resource.data) || i(request.resource.data.first_screen_ms))
+        && (!('first_screen_n' in request.resource.data) || i(request.resource.data.first_screen_n))
+        && (!('app_share_target_selected' in request.resource.data) || i(request.resource.data.app_share_target_selected))
+        && (!('app_share_install_first' in request.resource.data) || i(request.resource.data.app_share_install_first))
+        // أسماء الشاشات مش قايمة ثابتة، فالحماية: خريطة بعدد مفاتيح محدود
+        && (!('pages' in request.resource.data) || (request.resource.data.pages is map
+              && request.resource.data.pages.keys().size() <= 200));
+      allow delete: if isOwner();
     }
     // error reports: the app writes them, only the owner account reads them
     match /errors/{key} {
-      allow read, delete: if isAdmin();
-      // الشكل القديم (عدّاد): إنشاء بس من التطبيق، والتعديل محصور تحت.
-      allow create: if request.resource.data.keys().hasAll(['message', 'screen', 'count', 'lastSeen', 'version'])
-        && request.resource.data.message is string
-        && request.resource.data.message.size() <= 300
-        && request.resource.data.screen is string
-        && request.resource.data.screen.size() <= 40
-        && request.resource.data.count is int
-        && request.resource.data.count >= 0
-        && request.resource.data.count <= 1000000;
-      // detailed crash shape from the app: message + timestamp (+ optional stack/device/versionCode/uid/install_id)
-      allow create: if request.resource.data.keys().hasAll(['message', 'timestamp'])
-        && request.resource.data.message is string
-        && request.resource.data.message.size() <= 400
-        && request.resource.data.timestamp is number
-        && (!('stack' in request.resource.data) || (request.resource.data.stack is string && request.resource.data.stack.size() <= 12000))
-        && (!('device' in request.resource.data) || (request.resource.data.device is string && request.resource.data.device.size() <= 80))
-        && (!('versionCode' in request.resource.data) || request.resource.data.versionCode is number)
-        && (!('count' in request.resource.data) || request.resource.data.count is number);
-      // التعديل الوحيد المسموح للتطبيق: زيادة العدّاد/آخر ظهور على نفس الرسالة والشاشة.
-      // أي محاولة تغيّر الرسالة أو الشاشة أو الـstack بترجع 403.
-      allow update: if isAdmin()
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'lastSeen'])
-            && request.resource.data.get('message', '') == resource.data.get('message', '')
-            && request.resource.data.get('screen', '') == resource.data.get('screen', '')
-            && (!('count' in request.resource.data)
-                || (request.resource.data.count is int
-                    && request.resource.data.count >= resource.data.get('count', 0))));
+      allow read: if canRead();
+      allow update, delete: if isOwner();
+      allow create, update: if true
+        && key.matches('^[0-9a-f]{16}$')
+        && request.resource.data.keys().hasOnly(['message','stack','screen','kind','version',
+              'versionCode','asset','android','device','installId','install_id','timestamp',
+              'count','lastSeen','firstSeen','status'])
+        && s(request.resource.data.message, 400)
+        && (!('stack' in request.resource.data) || s(request.resource.data.stack, 12000))
+        && (!('screen' in request.resource.data) || s(request.resource.data.screen, 40))
+        && (!('device' in request.resource.data) || s(request.resource.data.device, 80))
+        && i(request.resource.data.count)
+        // ErrorLog بيكتب timestamp وTelemetry بيكتب رقم — لازم الاتنين يعدّوا
+        && (request.resource.data.lastSeen is timestamp || i(request.resource.data.lastSeen))
+        && (!('kind' in request.resource.data) || s(request.resource.data.kind, 8))
+        && (!('version' in request.resource.data) || s(request.resource.data.version, 40))
+        && (!('asset' in request.resource.data) || s(request.resource.data.asset, 64))
+        && (!('android' in request.resource.data) || s(request.resource.data.android, 20))
+        && (!('installId' in request.resource.data) || s(request.resource.data.installId, 40))
+        && (!('install_id' in request.resource.data) || s(request.resource.data.install_id, 40))
+        && (!('status' in request.resource.data) || s(request.resource.data.status, 16))
+        && (!('timestamp' in request.resource.data) || i(request.resource.data.timestamp))
+        && (!('firstSeen' in request.resource.data) || t(request.resource.data.firstSeen))
+        && (!('versionCode' in request.resource.data) || i(request.resource.data.versionCode));
+      allow delete: if false;
     }
     // suggestions: anyone may send one, only the owner account reads or answers
     match /suggestions/{id} {
-      allow create: if request.resource.data.keys().hasAll(['text', 'screen', 'createdAt', 'status', 'installId', 'version'])
-        && request.resource.data.text is string
+      allow update, delete: if isOwner();
+      allow read: if canRead();
+      allow create: if true
+        && request.resource.data.keys().hasOnly(['text','screen','device','android','version',
+              'installId','uid','status','reply','createdAt'])
+        && s(request.resource.data.text, 2000)
         && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 2000
-        && request.resource.data.screen is string
-        && request.resource.data.status == 'new';
-      allow read, update, delete: if isAdmin();
+        && (!('screen' in request.resource.data) || s(request.resource.data.screen, 40))
+        && s(request.resource.data.device, 60)
+        && (!('android' in request.resource.data) || s(request.resource.data.android, 20))
+        && (!('version' in request.resource.data) || s(request.resource.data.version, 40))
+        && (!('installId' in request.resource.data) || s(request.resource.data.installId, 40))
+        && (!('uid' in request.resource.data) || s(request.resource.data.uid, 64))
+        && request.resource.data.status == 'new'
+        && request.resource.data.reply == ''
+        && t(request.resource.data.createdAt);
     }
     // installs that registered a notification token
-    match /devices/{installId} {
-      allow create, update: if request.resource.data.token is string
-        && request.resource.data.token.size() > 20
-        && request.resource.data.token.size() <= 4096
-        && request.resource.data.installId is string
-        && request.resource.data.installId.size() <= 64;
-      allow read, delete: if isAdmin();
+    match /devices/{id} {
+      allow read: if canRead();
+      allow create, update: if true
+        && request.resource.data.keys().hasOnly(['token','installId','device','android','version',
+              'uid','notifications','updatedAt','lastActiveAt','pushStatus','pushError','pushAt',
+              'notifPerm','exactAlarms','batteryOpt','permsAt'])
+        // التوكن مش إلزامي: كتابات التفعيل/الأذونات بتحصل من غير ما تبعته.
+        && (!('token' in request.resource.data) || s(request.resource.data.token, 4096))
+        && (!('installId' in request.resource.data) || s(request.resource.data.installId, 40))
+        && (!('notifications' in request.resource.data) || b(request.resource.data.notifications))
+        && (!('device' in request.resource.data) || s(request.resource.data.device, 60))
+        && (!('android' in request.resource.data) || s(request.resource.data.android, 20))
+        && (!('version' in request.resource.data) || s(request.resource.data.version, 40))
+        && (!('uid' in request.resource.data) || s(request.resource.data.uid, 64))
+        && (!('updatedAt' in request.resource.data)
+            || t(request.resource.data.updatedAt)
+            || (request.resource.data.updatedAt is int && request.resource.data.updatedAt > 1500000000000))
+        && (!('lastActiveAt' in request.resource.data)
+            || t(request.resource.data.lastActiveAt)
+            || (request.resource.data.lastActiveAt is int && request.resource.data.lastActiveAt > 1500000000000))
+        && (!('pushStatus' in request.resource.data) || s(request.resource.data.pushStatus, 16))
+        && (!('pushError' in request.resource.data) || s(request.resource.data.pushError, 300))
+        && (!('pushAt' in request.resource.data) || i(request.resource.data.pushAt))
+        && (!('notifPerm' in request.resource.data) || s(request.resource.data.notifPerm, 12))
+        && (!('exactAlarms' in request.resource.data) || b(request.resource.data.exactAlarms))
+        && (!('batteryOpt' in request.resource.data) || b(request.resource.data.batteryOpt))
+        && (!('permsAt' in request.resource.data)
+            || t(request.resource.data.permsAt)
+            || (request.resource.data.permsAt is int && request.resource.data.permsAt > 1500000000000));
+      allow delete: if isOwner();
     }
     // in-app message written by the dashboard, read by every install
     match /messages/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isOwner();
     }
     match /notifications_log/{id} {
-      allow read, create, delete: if isAdmin();
+      allow read: if canRead();
+      allow create, delete: if isOwner();
     }
     // install + usage stats written by the app itself (no auth), read by the admin only
     match /installs/{id} {
       // التطبيق بيسجّل التثبيت من غير تسجيل دخول، فمفيش «مالك» نقدر نتأكد منه.
       // الإنشاء: هوية التثبيت لازم تطابق اسم المستند وبشكل محدود.
       allow create: if request.resource.data.keys().hasAll(['install_id', 'first_seen'])
+        && request.resource.data.keys().hasOnly(['install_id','versionName','versionCode',
+              'model','android','lang','first_seen','last_seen','opens','pushStatus',
+              'pushError','pushAt'])
         && request.resource.data.install_id is string
         && request.resource.data.install_id.size() <= 64
         && request.resource.data.install_id == id
@@ -241,34 +308,45 @@ service cloud.firestore {
             || (request.resource.data.lang is string && request.resource.data.lang.size() <= 8))
         && (!('model' in request.resource.data)
             || (request.resource.data.model is string && request.resource.data.model.size() <= 64));
-      allow read: if isAdmin();
-      allow delete: if isAdmin();
+      allow read: if canRead();
+      allow delete: if isOwner();
+    }
+    // طلبات حذف الحساب: اللوحة بتقرا وتغيّر الحالة، ومفيش حذف للسجل.
+    // الإنشاء من الأدمن (تسجيل طلب وصل بالإيميل أو إدخال يدوي). مفيش حذف تلقائي لأي حساب من هنا.
+    match /deletion_requests/{id} {
+      allow read: if canRead();
+      allow create, update: if isOwner();
+      allow delete: if false;
     }
     // announcements written by the dashboard, read by every install
     match /announcements/{id} {
       allow read: if true;
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if canEdit();
     }
     // سجل العمليات: الأدمن بس يقرا ويكتب، ومفيش تعديل أو حذف بعد الكتابة
     match /audit_log/{id} {
-      allow read, create: if isAdmin();
+      allow read: if canRead();
+      allow create: if canEdit();
       allow update, delete: if false;
     }
     // طلبات التحكم: اللوحة بتكتب الطلب، والعامل الآمن (service account) بينفّذه
     match /admin_actions/{id} {
-      allow read, create, update: if isAdmin();
+      allow read: if canRead();
+      allow create, update: if isOwner();
     }
     // الإعدادات عن بعد: التطبيق بيقرا من غير تسجيل دخول، والكتابة للأدمن بس
     match /config/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isOwner();
     }
     match /config_history/{id} {
-      allow read, write: if isAdmin();
+      allow read: if canRead();
+      allow write: if isOwner();
     }
     // عدّاد زيارات الموقع: زيادة واحدة بس في كل طلب، والأدمن هو اللي بيقرا
     match /site_events/{id} {
-      allow read, delete: if isAdmin();
+      allow read: if canRead();
+      allow delete: if isOwner();
       allow create: if request.resource.data.keys().hasAll(['n'])
         && request.resource.data.n is int
         && request.resource.data.n == 1;
@@ -277,9 +355,88 @@ service cloud.firestore {
         && request.resource.data.n == resource.data.n + 1
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n']);
     }
+    // الأدوار: كل مستخدم بيقرا دوره هو، والـowner بس هو اللي بيضيف ويغيّر ويشيل.
+    match /roles/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow write: if isOwner();
+    }
+    // تعليم محتوى للسحب في البناء الجاي: المحرّر بيعلّم، والمالك بيشوف.
+    // (التطبيق 1.3.5 بيقرا المحتوى من جوه الـAPK — فالتعليم مش بينفّذ سحب فوري.)
+    // القراءة عامة: التطبيق بيقراها عشان يخفي عنصر معلّم من غير بناء جديد.
+    // اللي جواها: القسم + معرّف العنصر + سبب + uid اللي علّم + الوقت. مفيش محتوى ولا بيانات مستخدم.
+    match /content_flags/{id} {
+      allow read: if true;
+      allow create, update: if canEdit();
+      allow delete: if isOwner();
+    }
+
+    // ===== الختمة الجماعية =====
+    // الكود هو الإذن: أي مستخدم مسجّل يعرف الكود (وبالتالي اسم المستند) يقرا المجموعة.
+    // كل جزء من الثلاثين مستند لوحده في claims/ عشان اتنين ياخدوا جزئين مختلفين في نفس اللحظة
+    // من غير ما واحد يمسح التاني. القاعدة بتمنع الكتابة فوق جزء حد تاني.
+    match /groups/{code} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && code.matches('[A-Z0-9]{6}')
+        && request.resource.data.keys().hasOnly(['schema','name','owner','created_at','members','updated_at'])
+        && request.resource.data.schema == 1
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.created_at is number
+        && request.resource.data.updated_at is number
+        && request.resource.data.members is map
+        && request.resource.data.members.size() <= 60
+        && request.resource.data.members.keys().hasOnly([request.auth.uid]);
+
+      // العضو يغيّر مفتاحه هو بس في members — مش اسم المجموعة ولا مالكها ولا عضو تاني.
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['schema','name','owner','created_at','members','updated_at'])
+        && request.resource.data.schema == 1
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.created_at == resource.data.created_at
+        && request.resource.data.updated_at is number
+        && request.resource.data.members is map
+        && request.resource.data.members.size() <= 60
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','updated_at'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+
+      match /claims/{juz} {
+        allow read: if signedIn();
+
+        allow create: if signedIn()
+          && juz.matches('[1-9]|1[0-9]|2[0-9]|30')
+          && request.resource.data.keys().hasOnly(['by','name','at','done'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 24
+          && request.resource.data.at is number
+          && request.resource.data.done is bool;
+
+        // صاحب الجزء بس، وبحقول محددة.
+        allow update: if signedIn()
+          && resource.data.by == request.auth.uid
+          && request.resource.data.keys().hasOnly(['by','name','at','done'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 24
+          && request.resource.data.at is number
+          && request.resource.data.done is bool;
+
+        allow delete: if signedIn() && resource.data.by == request.auth.uid;
+      }
+    }
     // download click counter: the site increments by one, the admin reads it
     match /downloads/{id} {
-      allow read, delete: if isAdmin();
+      allow read: if canRead();
+      allow delete: if isOwner();
       allow create: if request.resource.data.count is int && request.resource.data.count == 1;
       allow update: if request.resource.data.count is int
         && request.resource.data.count == resource.data.count + 1
