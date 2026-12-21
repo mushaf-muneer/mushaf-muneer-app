@@ -4,101 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سياسة الخصوصية — قرآن كريم</title>
-<meta name="description" content="سياسة خصوصية تطبيق قرآن كريم وموقعه: إيه اللي بيتبعت على Google Firebase، وإيه اللي مش بيحصل خالص، وإزاي تحذف بياناتك.">
+<meta name="description" content="سياسة خصوصية تطبيق قرآن كريم: إيه اللي بيتبعت على Google Firebase بالظبط، وإيه اللي مش بيتبعت خالص، وإزاي تحذف حسابك وبياناتك.">
 <meta name="theme-color" content="#16233f">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://mushaf-muneer.web.app/privacy">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/kufi-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/naskh-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=11">
 <style>
-  .src-hero { padding: 40px 0 8px; }
-  .src-hero .h1 { font-size: clamp(28px, 5.4vw, 44px); line-height: 1.25; margin: 10px 0 12px; }
-  .src-hero .lead { max-width: 60ch; }
-  .src-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; padding: 0; list-style: none; }
-  .src-toc a {
-    display: inline-block; padding: 7px 14px; border-radius: 999px;
-    background: var(--card); border: 1px solid rgba(22,35,63,.14);
-    color: var(--navy); font-family: "Kufi", system-ui, sans-serif; font-size: 14px;
-    text-decoration: none;
-  }
-  .src-toc a:hover, .src-toc a:focus-visible { background: var(--green-soft); border-color: rgba(47,107,79,.35); }
-  .src-section { padding: 34px 0 6px; }
-  .src-section > .wrap > .section-head { margin-bottom: 18px; }
-  .src-grid { display: grid; gap: 14px; }
-  .src-item {
-    background: var(--card); border: 1px solid rgba(22,35,63,.10);
-    border-radius: 16px; padding: 18px 18px 16px;
-    box-shadow: 0 1px 0 rgba(22,35,63,.04);
-  }
-  .src-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; justify-content: space-between; }
-  .src-item h3 { margin: 0; font-family: "Kufi", system-ui, sans-serif; font-size: 18px; color: var(--navy); }
-  .src-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tag {
-    display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px;
-    font-family: "Kufi", system-ui, sans-serif; white-space: nowrap;
-  }
-  .tag--lic { background: var(--green-soft); color: #24513c; }
-  .tag--where { background: rgba(22,35,63,.07); color: var(--navy); }
-  .tag--own { background: #f7ecd2; color: #7a5c12; }
-  .tag--pending { background: #fbe9e4; color: #8a3524; }
-  .src-meta { display: grid; gap: 8px; margin: 12px 0 0; }
-  .src-meta > div { display: grid; grid-template-columns: 88px 1fr; gap: 10px; align-items: start; }
-  .src-meta dt { font-family: "Kufi", system-ui, sans-serif; font-size: 13px; color: var(--ink-2); }
-  .src-meta dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
-  .src-meta a { color: #1f4f7a; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
-  .src-note { margin: 12px 0 0; font-size: 15px; line-height: 1.85; color: var(--ink-2); }
-  .src-attr { margin-top: 14px; border-top: 1px dashed rgba(22,35,63,.16); padding-top: 12px; }
-  .src-attr__label {
-    display: block; font-family: "Kufi", system-ui, sans-serif; font-size: 13px;
-    color: var(--ink-2); margin-bottom: 8px;
-  }
-  .src-attr__text {
-    margin: 0; padding: 14px 16px; border-radius: 12px; background: #f4efe2;
-    border: 1px solid rgba(22,35,63,.10);
-    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    font-size: 12.5px; line-height: 1.7; color: #24303f;
-    white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
-  }
-  .src-pending {
-    background: #fff6f2; border: 1px solid #e8c3b8; border-radius: 16px;
-    padding: 20px 20px 8px;
-  }
-  .src-pending h3 { color: #8a3524; }
-  .src-pending ol { margin: 12px 0 8px; padding-inline-start: 20px; }
-  .src-pending li { margin-bottom: 10px; line-height: 1.8; font-size: 15px; color: #4a2f27; }
-  .src-pending strong { color: #6f2a1c; }
-  .src-foot-note { margin: 28px 0 0; font-size: 14px; color: var(--ink-2); }
-  @media (min-width: 760px) {
-    .src-grid { grid-template-columns: 1fr 1fr; }
-    .src-item--wide { grid-column: 1 / -1; }
-  }
-  @media (min-width: 1100px) {
-    .src-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  }
-
   .pp{padding:34px 0 10px}
-  .pp .h1{font-size:clamp(26px,5vw,40px);line-height:1.3;margin:10px 0 12px}
-  .pp-en{
-    display:block;background:var(--card);border:1px solid rgba(22,35,63,.12);border-radius:14px;
-    padding:14px 16px;margin:16px 0 4px;font-size:14px;line-height:1.7;color:var(--ink-2);
-    direction:ltr;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  .pp .h1{font-size:clamp(26px,4.6vw,40px);line-height:1.25;margin:8px 0 10px}
+  .pp h2{font-family:"Kufi",system-ui,sans-serif;font-size:20px;color:var(--navy);margin:0 0 10px}
+  .pp h3{font-family:"Kufi",system-ui,sans-serif;font-size:16px;color:var(--navy);margin:16px 0 6px}
+  .pp p,.pp li{font-size:15.5px;line-height:1.95}
+  .pp-block{background:var(--card);border:1px solid rgba(22,35,63,.10);border-radius:16px;padding:18px 18px 14px;margin:14px 0}
+  .pp-block ul{margin:8px 0 0;padding-inline-start:22px}
+  .pp-block li{margin:4px 0}
+  .pp-yes{border-color:rgba(47,107,79,.28)}
+  .pp-no{border-color:rgba(140,40,30,.22);background:#fdf6f4}
+  .pp-tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(22,35,63,.07);color:var(--navy);font-family:"Kufi",system-ui,sans-serif;margin-inline-start:8px}
+  .pp-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+  .pp-table th,.pp-table td{text-align:start;padding:9px 10px;border-bottom:1px solid rgba(22,35,63,.10);vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+  .pp-table th{font-family:"Kufi",system-ui,sans-serif;font-size:13px;color:var(--ink-2)}
+  .pp-table code{font-size:12.5px;background:#f4efe2;padding:1px 5px;border-radius:5px;direction:ltr;display:inline-block;white-space:normal;word-break:break-all;max-width:100%}
+  @media (max-width:430px){
+    .pp-table{font-size:13.5px}
+    .pp-table thead{display:none}
+    .pp-table tr{display:block;border-bottom:1px solid rgba(22,35,63,.12);padding:10px 0}
+    .pp-table tr:last-child{border-bottom:0}
+    .pp-table td{display:block;padding:2px 0;border:0}
+    .pp-table td[data-label]::before{content:attr(data-label) " · ";font-family:"Kufi",system-ui,sans-serif;font-size:11.5px;color:var(--ink-2)}
   }
-  .pp-block{background:var(--card);border:1px solid rgba(22,35,63,.10);border-radius:16px;padding:18px;margin-top:14px}
-  .pp-block h2{font-family:"Kufi",system-ui,sans-serif;font-size:18px;color:var(--navy);margin:0 0 10px}
-  .pp-block p{margin:0 0 10px;line-height:1.85;color:var(--ink)}
-  .pp-block ul{margin:8px 0 0;padding-inline-start:20px}
-  .pp-block li{margin-bottom:9px;line-height:1.8;color:var(--ink)}
-  .pp-block li strong{color:var(--navy)}
-  .pp-no{background:#f3f7f1;border-color:rgba(47,107,79,.25)}
-  .pp-yes{background:#fdf7ea;border-color:rgba(201,162,39,.35)}
-  .pp-contact{background:var(--navy);color:#eef2f8;border-color:transparent}
-  .pp-contact h2{color:#fff}
-  .pp-contact p,.pp-contact li{color:#dfe6f2}
-  .pp-contact a{color:#f0d489;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;word-break:normal;unicode-bidi:isolate;direction:ltr;display:inline-block}
+  .pp-en{direction:ltr;text-align:left}
+  .pp-contact a{color:#1f4f7a;text-decoration:underline;text-underline-offset:3px;word-break:break-word}
   .pp-updated{margin-top:18px;font-size:14px;color:var(--ink-2);line-height:1.8}
+  .pp-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .pp-nav a{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid rgba(22,35,63,.14);color:var(--navy);font-family:"Kufi",system-ui,sans-serif;font-size:14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -119,111 +62,197 @@
       </span>
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
-      <a href="/#features">المميزات</a>
-      <a href="/#prayer">المواقيت</a>
+      <a href="/">الرئيسية</a>
       <a href="/privacy" aria-current="page">الخصوصية</a>
+      <a href="/delete-account">حذف الحساب</a>
+      <a href="/delete-data">حذف البيانات</a>
       <a href="/sources">المصادر</a>
     </nav>
-    <a class="btn btn--primary" href="/#download">نزّل التطبيق</a>
   </div>
 </header>
 
-
 <main id="main">
-  <section class="pp">
-    <div class="wrap">
-      <span class="eyebrow">الخصوصية</span>
-      <h1 class="h1">سياسة الخصوصية</h1>
-      <span class="pp-en" dir="ltr">Privacy Policy — Mushaf Muneer app and website. We collect anonymous install and usage statistics, crash reports, and, only if you sign in, your account email. No ads, no third-party trackers, no selling or sharing of data. Your location is used on the device only. You can ask us to delete your data at any time by email.</span>
-      <p class="lead">
-        الصفحة دي بتوصف بالظبط إيه اللي التطبيق والموقع بيجمعوه، وإيه اللي مش بيحصل خالص.
-        مفيش حاجة مكتوبة هنا مش موجودة في الكود.
-      </p>
+<section class="pp">
+  <div class="wrap">
+
+    <h1 class="h1">سياسة الخصوصية</h1>
+    <p class="lead">الصفحة دي بتقول بالظبط إيه اللي التطبيق بيبعته، وإيه اللي بيفضل على جهازك، وإيه اللي مش بنجمعه خالص. كل سطر هنا متأكدين منه من كود التطبيق نفسه — مفيش حاجة مكتوبة على سبيل الاستحسان.</p>
+
+    <div class="pp-nav">
+      <a href="#ar-collect">اللي بيتبعت</a>
+      <a href="#ar-never">اللي مش بنجمعه</a>
+      <a href="#ar-delete">حذف بياناتك</a>
+      <a href="#en">English</a>
+    </div>
+
+    <div class="pp-block">
+      <h2>مين إحنا</h2>
+      <p>«قرآن كريم» تطبيق مجاني لقراءة القرآن والمواقيت والأذكار، وصدقة جارية على روح منير عيد. التطبيق مش فيه إعلانات، ومش بيبيع بيانات، ومش فيه أي SDK تتبّع تابع لشركة تانية. البيانات كلها متخزنة على Google Firebase في مشروع اسمه <code>mushaf-muneer</code>.</p>
+    </div>
+
+    <div class="pp-block pp-yes" id="ar-collect">
+      <h2>اللي بيتبعت على السيرفر — من غير تسجيل دخول <span class="pp-tag">تلقائي</span></h2>
+      <table class="pp-table">
+        <thead><tr><th>إيه</th><th>فين</th><th>ليه</th></tr></thead>
+        <tbody>
+          <tr><td data-label="إيه">معرّف تثبيت <strong>عشوائي</strong>، إصدار التطبيق، موديل الموبايل، إصدار أندرويد، لغة الجهاز، أول وآخر فتح، وعدد مرات الفتح</td><td data-label="فين"><code>installs/{installId}</code></td><td data-label="ليه">نعرف التطبيق شغال على أنهي أجهزة وأنهي نسخ، ونلاقي المشاكل بسرعة</td></tr>
+          <tr><td data-label="إيه">توكن إشعارات Firebase (FCM)، الموديل، إصدار أندرويد، إصدار التطبيق، تفضيل الإشعارات جوه التطبيق، <strong>وحالة أذونات النظام</strong> اللي بتأثر على التنبيهات: إذن الإشعارات (ممنوح/مرفوض)، إذن المنبهات الدقيقة، واستثناء تحسين البطارية — وحقل <code>uid</code> <strong>فاضي</strong> طالما مش مسجّل</td><td data-label="فين"><code>devices/{installId}</code></td><td data-label="ليه">عشان نقدر نبعت إشعارات (تذكير الصلاة والرسائل) — التوكن ده بيتبدّل كل فترة. أذونات النظام بتورينا ليه التنبيه مش واصل عند بعض الأجهزة (حماية البطارية مثلًا)</td></tr>
+          <tr><td data-label="إيه">نص الخطأ، الستاك، الشاشة، إصدار التطبيق، إصدار أندرويد، والموديل — <strong>لما يحصل كراش بس</strong></td><td data-label="فين"><code>errors/{hash}</code></td><td data-label="ليه">نصلّح الخطأ في النسخة اللي بعدها</td></tr>
+          <tr><td data-label="إيه">قراءة ملف <code>version.json</code> من الموقع (طلب عادي، من غير أي بيانات عنك)</td><td data-label="فين">موقعنا</td><td data-label="ليه">نعرف فيه نسخة أحدث</td></tr>
+          <tr><td data-label="إيه">عنوان IP بتاعك بيظهر لمزوّد التلاوات والإذاعة <strong>لما تشغّل صوت</strong> — زي أي موقع بتسمع منه</td><td data-label="فين">سيرفرات التلاوات/الإذاعة</td><td data-label="ليه">ده طبيعي في أي تشغيل صوت من الإنترنت</td></tr>
+        </tbody>
+      </table>
+      <p class="meta" style="margin-top:10px">مفيش أي بيانات شخصية في دول. معرّف التثبيت عشوائي وبيتولّد على الجهاز، ومش مربوط بحسابك إلا لو سجّلت دخول. <strong>حالة أذونات النظام</strong> دي إعدادات الجهاز نفسه — مش بيانات شخصية، ومفيش فيها أي حاجة من محتوى استخدامك ولا موقعك.</p>
+    </div>
+
+    <div class="pp-block pp-yes">
+      <h2>لوحة المتقدمين والختمة الجماعية <span class="pp-tag">اختياري</span></h2>
+      <ul>
+        <li>لو فعّلت الظهور في لوحة المتقدمين، بنخزّن ونعرض لمستخدمين تانيين: <strong>أول حرف من اسم حسابك</strong> (أو صورة حسابك لو موجودة)، ونقاطك الأسبوعية والشهرية. مفيش إيميل، ولا اسم كامل، ولا أي بيانات تانية بتظهر.</li>
+        <li>الظهور <strong>اختياري</strong>، وبمفتاح تقدر تقفله في أي وقت من شاشة «ختم القرآن»، وساعتها بتتشال من القائمة.</li>
+        <li>لو انضميت لختمة جماعية بكود، بنخزّن كود المجموعة وعضويتك فيها وتقدمك في الأجزاء، عشان باقي أعضاء المجموعة يشوفوا التقدم. الكود بيوصل لمين معاه الكود بس.</li>
+      </ul>
+    </div>
+
+    <div class="pp-block pp-yes">
+      <h2>اللي بيتبعت — لو سجّلت دخول <span class="pp-tag">اختياري</span></h2>
+      <ul>
+        <li><strong>الحساب:</strong> الإيميل أو رقم الموبايل، وكلمة السر. كلمة السر بتتبعت لـ Firebase Authentication (Google) و<strong>إحنا مش بنشوفها ولا بنخزنها</strong>. Google بترجّع للتطبيق توكن دخول وتوكن تجديد، والتوكن بيتخزن على الجهاز مش عندنا.</li>
+        <li><strong>علامات القراءة والإعدادات:</strong> تحت <code>users/{uid}</code> — إعداداتك وعلامات القراءة اللي بتختار تحفظها.</li>
+        <li><strong>البروفايل (اختياري بالكامل):</strong> لو اخترت تكتب اسمك أو نبذة عنك أو تحط صورة، بيتخزنوا تحت <code>users/{uid}</code> مربوطين بحسابك. الصورة بتتخزن مضغوطة (JPEG) وبيتحدد لها حد أقصى للحجم. مش إجباري، وتقدر تمسحها في أي وقت، وبتروح مع حسابك لو مسحته.</li>
+        <li><strong>المزامنة:</strong> الختمة (<code>khatma</code>)، تقدّم الصلوات والأذكار (<code>progress</code>)، والمفضلة (<code>favourites</code>) — كلها مربوطة بـ uid بتاعك، ومقفولة عليك في قواعد الأمان: مفيش مستخدم تاني يقدر يقراها، والأدمن بس هو اللي يقدر يشوفها للدعم.</li>
+      </ul>
+      <p class="meta" style="margin-top:10px">الحساب اختياري بالكامل. التطبيق شغال من غيره، ولو مسحت حسابك البيانات المزامنة بتروح معاه.</p>
+    </div>
+
+    <div class="pp-block pp-no" id="ar-never">
+      <h2>اللي مش بنجمعه خالص</h2>
+      <ul>
+        <li><strong>الموقع الدقيق:</strong> المواقيت والقبلة بيتحسبوا <strong>على الجهاز</strong>. لو التطبيق أخد قراءة موقع، القراءة دي بتفضل على الجهاز ومش بتتبعت لأي سيرفر.</li>
+        <li><strong>جهات الاتصال، الملفات، الصور، الرسائل، الكاميرا، الميكروفون:</strong> مفيش وصول ليهم أصلًا.</li>
+        <li><strong>معرّف جهاز دائم</strong> (زي IMEI أو Android ID): مش بنقراه ومش بنخزنه. اللي عندنا معرّف تثبيت عشوائي بيتغيّر لو مسحت التطبيق.</li>
+        <li><strong>أي إعلانات أو SDK تتبّع</strong> من أي شركة. مفيش.</li>
+        <li><strong>بيع أو مشاركة بيانات:</strong> مفيش بيع بيانات، ومفيش مشاركة مع أي شركة أو طرف تالت. الحاجة الوحيدة اللي بتظهر لمستخدمين تانيين هي اللي بتفعّلها بنفسك في لوحة المتقدمين: أول حرف من اسمك ونقاطك.</li>
+      </ul>
+    </div>
+
+    <div class="pp-block">
+      <h2>الموقع بيعدّ الزيارات إزاي</h2>
+      <p>الموقع بيعدّ زيارات بأرقام مجمّعة: عدد الزيارات، الصفحة، نوع الجهاز (موبايل/ديسكتوب/تابلت)، ومصدر الزيارة، وعدد ضغطات التحميل. من غير كوكيز، ومن غير تخزين IP، ومن غير ربط بأي شخص.</p>
+    </div>
+
+    <div class="pp-block">
+      <h2>مدة الاحتفاظ والأمان</h2>
+      <p>بنحتفظ بإحصائيات التثبيت وتقارير الأخطاء طول ما التطبيق شغال عشان نتابع الصحة العامة. بيانات حسابك بتفضل لحد ما تطلب حذفها. الوصول للسيرفر مقفول بقواعد أمان: كل مستخدم بيشوف بياناته بس، والأدمن بيشوف الإحصائيات للدعم والتطوير. النقل كله مشفّر (HTTPS).</p>
+    </div>
+
+    <div class="pp-block pp-contact" id="ar-delete">
+      <h2>حذف حسابك وبياناتك</h2>
+      <p>فيه طريقتين، والاتنين بيوصلوا لنفس النتيجة:</p>
+      <ul>
+        <li><strong>من جوه التطبيق:</strong> الإعدادات ← الحساب ← <strong>طلب حذف الحساب</strong>. الطلب بيوصل لمطوّر التطبيق مع وقت الطلب وإصدار التطبيق، <strong>وبيفضل حسابك شغال لحد ما يوافق</strong>. بعد الموافقة بيتمسح حساب الدخول وكل المستندات المزامنة بتاعتك، وفي مدة أقصاها ٣٠ يوم من الطلب. وتقدر تتابع حالة الطلب من نفس الشاشة.</li>
+        <li><strong>من غير التطبيق:</strong> صفحة <a href="/delete-account">/delete-account</a> — اكتب إيميل حسابك وهنبعتلك تأكيد، والطلب بيتنفّذ في مدة أقصاها ٣٠ يوم.</li>
+      </ul>
+      <p><strong>اللي بيتمسح:</strong> حساب الدخول · الإعدادات · الختمة · تقدّم الصلوات · المفضلة · البروفايل (الاسم/النبذة/الصورة).</p>
+      <p>وتفاصيل حذف البيانات كاملة (اللي بيتحذف، واللي مش محتاج إيميل، والمدة) على صفحة <a href="/delete-data"><strong>/delete-data</strong></a>.</p>
+      <p>لو لسه بتقدر تسجّل دخول بعد ما نبلغك بالحذف، كلّمنا على <a href="mailto:sadkagara@gmail.com" dir="ltr">sadkagara@gmail.com</a> وهنمسحه على طول.</p>
+      <p><strong>اللي بيفضل:</strong> أي حاجة محفوظة على جهازك (علامات القراءة المحلية والإعدادات) — دي بتتمسح من إعدادات التطبيق أو بمسح بيانات التطبيق من إعدادات أندرويد. وإحصائيات التثبيت المجهولة (من غير أي ربط بحسابك) بتفضل لأنها مش مربوطة بيك أصلًا.</p>
+      <p>لأي سؤال أو اعتراض: <a href="mailto:sadkagara@gmail.com?subject=%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AE%D8%B5%D9%88%D8%B5%D9%8A%D8%A9" dir="ltr">sadkagara@gmail.com</a></p>
+    </div>
+
+    <p class="pp-updated">آخر تحديث للصفحة: {{BUILD_DATE}}. الصفحة دي بتغطي التطبيق المنشور على الموقع: نسخة {{VERSION}} (versionCode {{VERSION_CODE}})، وبتتحدّث مع أي نسخة بتغيّر طريقة جمع البيانات.</p>
+
+    <hr style="margin:30px 0;border:0;border-top:1px solid rgba(22,35,63,.14)">
+
+    <div class="pp-en" id="en" lang="en">
+      <h1 class="h1">Privacy Policy</h1>
+      <p class="lead">This page states exactly what the app sends off your device, what stays on it, and what we never collect. Every line is checked against the app's code.</p>
+
+      <div class="pp-block">
+        <h2>Who we are</h2>
+        <p>“Quran Kareem” (Mushaf Muneer) is a free Quran, prayer-times and adhkar app, published as an ongoing charity in memory of Muneer Eid. No ads, no data selling, no third-party tracking SDK. Data is stored on Google Firebase, project <code>mushaf-muneer</code>.</p>
+      </div>
 
       <div class="pp-block pp-yes">
-        <h2>اللي بيتبعت على Google Firebase (مشروع mushaf-muneer)</h2>
-        <p>التطبيق بيستخدم Google Firebase (Firestore) لتخزين الحاجات دي:</p>
+        <h2>Sent to the server — signed out (automatic)</h2>
         <ul>
-          <li><strong>بيانات التثبيت:</strong> معرّف تثبيت عشوائي، موديل الجهاز، إصدار أندرويد، لغة الجهاز، إصدار التطبيق، أول وآخر فتح، وعدد مرات الفتح.</li>
-          <li><strong>إحصائيات الاستخدام:</strong> عدد الجلسات، دقايق الاستخدام، وأسماء الشاشات اللي بتتفتح — إجماليات يومية، مش سجل لكل مستخدم.</li>
-          <li><strong>تقارير الأخطاء:</strong> نص الخطأ، الستاك، الشاشة، الجهاز، وإصدار التطبيق.</li>
-          <li><strong>زمن فتح التطبيق:</strong> المدة بالملي ثانية من لحظة التشغيل لحد ما التطبيق يبقى جاهز — بتتسجّل مع إحصائيات الاستخدام (من نسخة 1.0.8).</li>
-          <li><strong>لو سجّلت دخول:</strong> إيميل الحساب ووقت آخر ظهور، وإعداداتك محفوظة في حسابك.</li>
+          <li><code>installs/{installId}</code> — a random install id, app version, phone model, Android version, device language, first and last open, and open count.</li>
+          <li><code>devices/{installId}</code> — Firebase Cloud Messaging token, model, Android version, app version, in-app notification preference, <strong>and OS permission state</strong> that affects alerts: notification permission (granted/denied), exact-alarm permission, and battery-optimisation exemption; plus an empty <code>uid</code> while signed out.</li>
+          <li><code>errors/{hash}</code> — only when something crashes: error text, stack trace, screen, app version, Android version, model.</li>
+          <li>A plain read of <code>version.json</code> from our site for update checks.</li>
+          <li>Your IP address is visible to the recitation CDN and the radio stream while you play audio, as with any audio site.</li>
+        </ul>
+      </div>
+
+      <div class="pp-block pp-yes">
+        <h2>Leaderboard and group khatma <span class="pp-tag">optional</span></h2>
+        <ul>
+          <li>If you turn on leaderboard visibility, we store and show other users: <strong>the first letter of your account name</strong> (or your account photo, if you have one), and your weekly and monthly points. No email, no full name, and nothing else is shown.</li>
+          <li>Showing up is <strong>optional</strong>, and you can switch it off at any time from the “Khatma” screen, which removes you from the list.</li>
+          <li>If you join a group khatma with a code, we store the group code, your membership and your juz progress so the other members can see the progress. The code only reaches whoever holds the code.</li>
+        </ul>
+      </div>
+
+      <div class="pp-block pp-yes">
+        <h2>Sent — only if you sign in (optional)</h2>
+        <ul>
+          <li><strong>Account:</strong> email or phone number and password, handled by Firebase Authentication (Google). We never see or store your password. Google returns a sign-in token and a refresh token; they are kept on the device, not by us.</li>
+          <li><strong>Read marks and settings</strong> under <code>users/{uid}</code>.</li>
+          <li><strong>Profile (entirely optional):</strong> if you choose to add a name, a short bio or a photo, they are stored under <code>users/{uid}</code> with your account. The photo is stored compressed (JPEG) with a size cap. Nothing is required, you can clear it any time, and it is deleted with your account.</li>
+          <li><strong>Sync:</strong> khatma progress, prayer/adhkar progress and favourites, keyed to your uid and locked to you by security rules. Only the admin can read them for support.</li>
         </ul>
       </div>
 
       <div class="pp-block pp-no">
-        <h2>اللي مش بيحصل</h2>
+        <h2>Never collected</h2>
         <ul>
-          <li><strong>الموقع بيعدّ الزيارات بأرقام مجمّعة</strong>: عدد الزيارات، الصفحة، نوع الجهاز (موبايل/ديسكتوب)، ومصدر الزيارة، وعدد ضغطات التحميل. من غير كوكيز، ومن غير بيانات شخصية، ومن غير تخزين IP، ومن غير أي سكربت تتبّع من طرف تالت. الأرقام دي مجمّعة ومش مربوطة بشخص.</li>
-          <li><strong>مفيش إعلانات</strong>، ومفيش أي SDK تتبّع تابع لشركة تانية.</li>
-          <li><strong>مفيش بيع ولا مشاركة بيانات</strong> مع أي طرف تالت.</li>
-          <li><strong>الموقع (GPS) بيتستخدم على الجهاز نفسه</strong> لحساب المواقيت والقبلة، ومش بيتبعت لأي سيرفر — التطبيق بيحسب محليًا.</li>
-          <li><strong>مفيش وصول</strong> للكاميرا أو الميكروفون أو جهات الاتصال أو الرسائل.</li>
-          <li><strong>الحساب اختياري</strong>: التطبيق شغّال كامل من غير تسجيل دخول.</li>
+          <li><strong>Precise location</strong> — prayer times and qibla are computed on the device; any location fix stays on the device.</li>
+          <li><strong>Contacts, files, photos, messages, camera, microphone</strong> — no access at all.</li>
+          <li><strong>Any persistent device identifier</strong> (IMEI, Android ID) — not read, not stored. Our install id is random and changes if you uninstall.</li>
+          <li><strong>Advertising or third-party tracking SDKs</strong> — none.</li>
+          <li><strong>Selling or sharing data:</strong> we do not sell data and we do not share it with any company or third party. The only thing other users ever see is what you turn on yourself in the leaderboard: the first letter of your name and your points.</li>
         </ul>
       </div>
 
       <div class="pp-block">
-        <h2>ليه بنجمع الحاجات دي</h2>
-        <p>
-          إحصائيات التثبيت والاستخدام بتورينا التطبيق بيتستخدم إزاي وبأي أجهزة، عشان نصلّح اللي بيكسر واللي بيتعب فيه.
-          تقارير الأخطاء بتورينا مكان الخطأ بالظبط عشان يتصلّح في النسخة اللي بعدها.
-          والحساب (لو اخترت تعمله) بيخلّي إعداداتك تفضل معاك.
-        </p>
+        <h2>Website analytics</h2>
+        <p>Aggregate counts only: visits, page, device type, referrer and download clicks. No cookies, no stored IPs, nothing tied to a person.</p>
+      </div>
+
+      <div class="pp-block">
+        <h2>Retention and security</h2>
+        <p>Install statistics and crash reports are kept while the app is running so we can watch overall health. Account data stays until you ask us to delete it. Access is restricted by security rules: each user sees only their own records; the admin sees statistics for support. All traffic is encrypted (HTTPS).</p>
       </div>
 
       <div class="pp-block pp-contact">
-        <h2>حذف بياناتك</h2>
-        <p>
-          تقدر تطلب حذف حسابك وبياناتك في أي وقت. ابعت إيميل فيه الإيميل اللي سجّلت بيه (أو معرّف التثبيت لو مش مسجّل)
-          على <a href="mailto:sadkagara@gmail.com?subject=%D8%AD%D8%B0%D9%81%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%D9%8A" dir="ltr">sadkagara@gmail.com</a>
-          وطلبك بيتم حذفه من قواعد البيانات.
-        </p>
-        <p>
-          تقدر كمان تمسح كل حاجة محفوظة على جهازك من إعدادات التطبيق، أو بمسح بيانات التطبيق من إعدادات أندرويد.
-        </p>
+        <h2>Deleting your account and data</h2>
+        <ul>
+          <li><strong>In the app:</strong> Settings → Account → <strong>Request account deletion</strong>. The request reaches the app's developer together with the request time and app version, and <strong>your account stays active until they approve it</strong>. Once approved, the sign-in account and every synced document are removed, within 30 days of the request. You can follow the request status on the same screen.</li>
+          <li><strong>On the web:</strong> <a href="/delete-account">/delete-account</a> — enter your account email, we confirm, and the request is completed within 30 days.</li>
+        </ul>
+        <p><strong>Deleted:</strong> sign-in account · settings · khatma · prayer progress · favourites · profile (name, bio, photo).</p>
+        <p>Full details on deleting your data (what is deleted, what you can turn off without an email, and the timeline) are on <a href="/delete-data">/delete-data</a>.</p>
+        <p>If you can still sign in after we tell you the deletion is done, email <a href="mailto:sadkagara@gmail.com" dir="ltr">sadkagara@gmail.com</a> and we will delete it right away.</p>
+        <p><strong>Kept:</strong> anything stored on your device (local read marks and settings) — clear it from the app or by clearing app data in Android settings. Anonymous install statistics stay, because they are not linked to your account in the first place.</p>
+        <p>Questions: <a href="mailto:sadkagara@gmail.com" dir="ltr">sadkagara@gmail.com</a></p>
       </div>
 
-      <p class="pp-updated">
-        آخر تحديث للصفحة: 16 ديسمبر 2026 — النسخة اللي بتتكلم عنها الصفحة دي هي 1.2.1 (versionCode 34).
-        الصفحة بتتحدّث مع أي نسخة جديدة لو طريقة جمع البيانات اتغيرت.
-      </p>
+      <p class="pp-updated">Last updated: {{BUILD_DATE_EN}}. This page covers the app published on this site: version {{VERSION}} (versionCode {{VERSION_CODE}}), and is updated whenever data collection changes.</p>
     </div>
-  </section>
+
+  </div>
+</section>
 </main>
 
 <footer class="footer">
   <div class="wrap">
-    <div class="footer__top">
-      <div class="footer__brand">
-        <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/>
-            <path d="M12 6.4v10.2"/>
-          </svg>
-        </span>
-        <span class="brand__text">
-          <span class="brand__name">قرآن كريم</span>
-          <span class="brand__sub">صدقة جارية على روح منير عيد</span>
-        </span>
-      </div>
-      <nav class="footer__links" aria-label="روابط الفوتر">
-        <a href="/#features">المميزات</a>
-        <a href="/#prayer">المواقيت</a>
-        <a href="/privacy" aria-current="page">الخصوصية</a>
-        <a href="/sources" aria-current="page">المصادر والتراخيص</a>
-      </nav>
-    </div>
-    <p class="footer__note" style="margin-top:22px">
-      المواقيت محسوبة على الجهاز بالطريقة المصرية، مش جدول مسجد. راجع ميعاد مسجدك لو بتصلي جماعة.
-    </p>
     <div class="footer__bottom">
       <span>تطبيق مجاني، مفيش إعلانات، ومفيش بيع بيانات.</span>
-      <span>آخر تحديث للموقع: 16 ديسمبر 2026</span>
+      <span><a href="/delete-account" style="color:inherit">حذف الحساب</a></span>
+      <span><a href="/delete-data" style="color:inherit">حذف البيانات</a></span>
     </div>
   </div>
 </footer>
-
+  <script src="assets/site.js?v=18" defer></script>
 </body>
 </html>

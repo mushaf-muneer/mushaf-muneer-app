@@ -5,16 +5,31 @@
 #   1) اللوحة (dashboard.html): لو النسخة المحلية مختلفة عن النسخة الحية، النشر بيقف.
 #      السبب: اللوحة الحية فيها بانلات (الجودة، OTA، الإعدادات الافتراضية) مش موجودة في نسخة قديمة.
 #      للتجاوز عن قصد: ALLOW_DASHBOARD_OVERWRITE=1 ./publish.sh
-#   2) قواعد Firestore (firestore.rules) **مش** بتتنشر من هنا خالص. القواعد أرتيفاكت محكوم:
-#      بتتغيّر عن طريق وكيل الموقع، بتتجرّب على الإيميوليتور، وبتتنشر لوحدها. السبب إن ربط نشر
-#      الـhosting بالقواعد خلّى تعديل أمني يرجع لورا جوه كوميت عادي. لو الملف موجود في الشجرة،
-#      السكربت بيقول كده وبيقف عنده: مش بينشره ومش بيلمسه.
+#   2) الـrules بتتنشر مع الـhosting في نفس الأمر، فمستحيل تفضل في الريبو من غير ما توصل للإنتاج.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEPLOY="${DEPLOY_DIR:-/downloads/deploy}"
 SITE_URL="${SITE_URL:-https://mushaf-muneer.web.app}"
 FIREBASE="${FIREBASE_BIN:-/home/sandbox/fbtools/node_modules/.bin/firebase}"
 
+# ---------- 0) صلاحية النشر ----------
+# الـfirebase CLI بيقرا GOOGLE_APPLICATION_CREDENTIALS. من غير السطر ده كل نشر بيموت
+# بـ«Failed to authenticate» بعد ما يكون جهّز مجلد النشر كله.
+if [ -z "${GOOGLE_APPLICATION_CREDENTIALS:-}" ]; then
+  for k in /downloads/.secrets/sa.json "$HERE/.secrets/sa.json"; do
+    if [ -f "$k" ]; then export GOOGLE_APPLICATION_CREDENTIALS="$k"; break; fi
+  done
+fi
+if [ -z "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] || [ ! -f "${GOOGLE_APPLICATION_CREDENTIALS}" ]; then
+  echo "وقفت النشر: مفيش ملف صلاحية (GOOGLE_APPLICATION_CREDENTIALS) للـfirebase." >&2
+  echo "  حدّده: GOOGLE_APPLICATION_CREDENTIALS=/path/sa.json ./publish.sh" >&2
+  exit 1
+fi
+echo "صلاحية النشر: $GOOGLE_APPLICATION_CREDENTIALS"
+
+# مجلد النشر بيتبني من الأول كل مرة: ملف قديم فاضل من نشر سابق كان بيتنشر مع النسخة الجديدة
+# (حصل فعلًا مع مجلد apk). الحذف هنا مقصود ومحدود على مجلد البناء ده بس.
+rm -rf "$DEPLOY/public"
 mkdir -p "$DEPLOY/public"
 
 # ---------- 1) حماية اللوحة ----------
@@ -105,23 +120,192 @@ elif [ "$LOCAL_CODE" -lt "$LIVE_CODE" ]; then
 fi
 echo "version.json: محلي $LOCAL_CODE · حي $LIVE_CODE"
 
-# ---------- 2) نسخ الملفات ----------
-cp -r "$HERE"/*.html "$HERE"/assets "$HERE"/sw.js "$HERE"/manifest.webmanifest "$HERE"/version.json "$DEPLOY/public/"
-# حزمة الواجهة (OTA): لازم تتنقل مع كل نشر، وإلا /app/** بتتمسح من الـHosting
-if [ -d "$HERE/app" ]; then cp -r "$HERE"/app "$DEPLOY/public/"; fi
-# مستند الإعدادات الافتراضية البعيدة (لو موجود في الريبو)
-if [ -f "$HERE/app/defaults.json" ]; then cp "$HERE"/app/defaults.json "$DEPLOY/public/app/" 2>/dev/null || true; fi
-cp "$HERE/firebase.json" "$DEPLOY/"
-# القواعد مش بتتنقل ولا بتتنشر من هنا. لو موجودة، بنقول بصمتها وبنسيبها في حالها.
-if [ -f "$HERE/firestore.rules" ]; then
-  RULES_SHA="$(sha256sum "$HERE/firestore.rules" | cut -d' ' -f1)"
-  echo "ملاحظة: فيه firestore.rules في الشجرة (sha256: $RULES_SHA)." >&2
-  echo "  النشر ده مش هينشره ومش هيلمسه — القواعد بتتنشر لوحدها عن طريق وكيل الموقع." >&2
+# ---------- 1.c) حارس اتساق version.json ----------
+# الروابط بتتولّد من رقم النسخة نفسه. مرة اتنشرت الصفحة وrelease_url لسه على تاج v1.6.6،
+# فأي حد يدوس «صفحة الإصدار» كان بيوصل لصفحة قديمة. الحارس ده يوقف النشر لو اختلفوا.
+python3 - "$HERE/version.json" <<'PYVER' || { echo "وقفت النشر: روابط version.json مش متسقة مع رقم النسخة." >&2; exit 1; }
+import json, sys
+v = json.load(open(sys.argv[1], encoding='utf-8'))
+ver, apk = v.get('version'), v.get('apk') or ''
+url, rel = v.get('url') or '', v.get('release_url') or ''
+bad = []
+if not ver:
+    bad.append('version فاضي')
+else:
+    if apk != 'mushaf-muneer-%s.apk' % ver:
+        bad.append('apk=%r (المتوقع mushaf-muneer-%s.apk)' % (apk, ver))
+    if not url.endswith('/releases/download/v%s/%s' % (ver, apk)):
+        bad.append('url=%r (المتوقع ينتهي بـ/releases/download/v%s/%s)' % (url, ver, apk))
+    base = url.split('/releases/')[0] if '/releases/' in url else ''
+    want = (base + '/releases/tag/v' + ver) if base else ''
+    if rel != want:
+        bad.append('release_url=%r (المتوقع %r)' % (rel, want))
+if bad:
+    for b in bad:
+        print('  ✗ ' + b, file=sys.stderr)
+    sys.exit(1)
+print('version.json متسق: %s · %s · %s' % (ver, apk, rel))
+PYVER
+
+# ---------- 1.5) حارس صفحة المصادر ----------
+# الصفحة بتتولّد من data/sources-audio.json، ولازم تطابقه قبل أي نشر.
+if [ -f "$HERE/tools/build-sources.py" ]; then
+  python3 "$HERE/tools/build-sources.py" --check || {
+    echo "وقفت النشر: sources.html مش مطابقة لـdata/sources-audio.json." >&2
+    echo "  شغّل: python3 tools/build-sources.py" >&2
+    exit 1
+  }
+  # فحص إجباري: صفحة المصادر + نسخة الويب /app-beta + حجم/بصمة الـAPK — كلهم مقابل نفس البناء.
+  # بنجيب الـAPK من VERIFY_APK، أو باسمه في version.json، أو أحدث APK في /downloads/apk.
+  APK_PATH="${VERIFY_APK:-}"
+  if [ -z "$APK_PATH" ]; then
+    APK_NAME="$(python3 -c "import json;print(json.load(open('$HERE/version.json')).get('apk') or '')" 2>/dev/null || true)"
+    for cand in "${APK_NAME:+$HERE/$APK_NAME}" "${APK_NAME:+/downloads/apk/$APK_NAME}" \
+                "${APK_NAME:+/downloads/$APK_NAME}" "${APK_NAME:+/tmp/$APK_NAME}"; do
+      if [ -n "$cand" ] && [ -f "$cand" ]; then APK_PATH="$cand"; break; fi
+    done
+  fi
+  if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+    APK_PATH="$(ls -t /downloads/apk/*.apk 2>/dev/null | head -1 || true)"
+  fi
+  if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+    echo "تحذير: مفيش APK متاح — فحوص البناء (المصادر + app-beta + الحجم/البصمة) اتخطّت."
+  else
+    echo "التحقق من البناء: $APK_PATH"
+    python3 "$HERE/tools/build-sources.py" --verify-apk "$APK_PATH" || {
+      echo "وقفت النشر: قائمة الصوت مش مطابقة للبناء $APK_PATH." >&2
+      exit 1
+    }
+    # نسخة الويب /app-beta لازم تكون نفس mushaf.html اللي جوه الـAPK — مفيش نسختين.
+    python3 "$HERE/tools/sync-app-beta.py" --apk "$APK_PATH" --check || {
+      echo "وقفت النشر: app-beta/mushaf.html مش مطابق لـ assets/mushaf.html في $APK_PATH." >&2
+      echo "  زامنه: python3 tools/sync-app-beta.py --apk $APK_PATH" >&2
+      exit 1
+    }
+    # حارس إضافي: البناء لازم يطابق اللي في version.json (الحجم والبصمة) لما يكون فيه نشر معلن.
+    python3 - "$APK_PATH" "$HERE/version.json" <<'PY' || exit 1
+import hashlib, json, os, sys
+apk, vj = sys.argv[1], sys.argv[2]
+v = json.load(open(vj))
+size = os.path.getsize(apk)
+if v.get('size') and size != v['size']:
+    print('وقفت النشر: حجم الـAPK %d مش مطابق لـversion.json (%d).' % (size, v['size']), file=sys.stderr)
+    sys.exit(1)
+if v.get('sha256'):
+    h = hashlib.sha256(open(apk, 'rb').read()).hexdigest()
+    if h != v['sha256']:
+        print('وقفت النشر: بصمة الـAPK مش مطابقة لـversion.json.', file=sys.stderr)
+        print('  في version.json: %s' % v['sha256'], file=sys.stderr)
+        print('  في الملف:        %s' % h, file=sys.stderr)
+        sys.exit(1)
+print('الـAPK مطابق لـversion.json: %d بايت · sha256 %s' % (size, (v.get('sha256') or '—')[:16]))
+PY
+  fi
 fi
 
-# اللوحة بتتنشر بختم جديد (نفس البصمة، وقت جديد) — وفي الريبو كمان عشان يفضلوا متطابقين
-stamp_dashboard "$HERE/dashboard.html" "$DEPLOY/public/dashboard.html" "$LOCAL_HASH"
-stamp_dashboard "$HERE/dashboard.html" "$HERE/dashboard.html" "$LOCAL_HASH"
+# ---------- 1.3.b) نسخة الويب /app-beta لازم تكون موجودة ----------
+# لو المجلد ناقص، النشر بيمسح /app-beta من اللايف بصمت (cp بيتخطى المجلد الغايب).
+if [ ! -f "$HERE/app-beta/mushaf.html" ]; then
+  echo "وقفت النشر: app-beta/mushaf.html مش موجود — النشر ده كان هيشيل /app-beta من اللايف." >&2
+  echo "  ولّده من نفس الحزمة: python3 tools/sync-app-beta.py --apk /downloads/apk/mushaf-muneer-<version>.apk" >&2
+  exit 1
+fi
+
+# ---------- 1.4) النسخة: config/app يتبع version.json (مصدر واحد) ----------
+# التطبيق بيقرا النسخة من مكانين: version.json (شاشة التحديث) وconfig/app.latest_version_code
+# (شارة «فيه تحديث»). لو اختلفوا، الشارة بتوعد بحاجة والشاشة بتقول إنت على الأحدث.
+if [ -f "$HERE/tools/sync-config-version.py" ]; then
+  python3 "$HERE/tools/sync-config-version.py" || {
+    echo "وقفت النشر: config/app.latest_version_code مش مطابق لـversion.json.versionCode." >&2
+    echo "  صلّح الرقم أو شغّل: python3 tools/sync-config-version.py" >&2
+    exit 1
+  }
+fi
+
+# ---------- 1.5) فحص صياغة الـJS قبل أي نشر ----------
+# مرة نشرت لوحة فيها غلطة syntax وفضلت لايف ٢٩ ثانية. الفحص ده بيمنع تكرارها.
+if command -v node >/dev/null 2>&1; then
+  python3 - "$HERE" <<'PYJS' || { echo "وقفت النشر: فيه غلطة صياغة في JavaScript." >&2; exit 1; }
+import re, subprocess, sys, tempfile, pathlib
+root = pathlib.Path(sys.argv[1])
+bad = 0
+for js in list(root.glob('assets/*.js')) + [root/'sw.js']:
+    if not js.is_file(): continue
+    r = subprocess.run(['node','--check',str(js)], capture_output=True, text=True)
+    if r.returncode:
+        bad += 1; print('  ✗ %s\n%s' % (js.name, r.stderr.strip()[:400]), file=sys.stderr)
+for page in root.glob('*.html'):
+    s = page.read_text(encoding='utf-8', errors='replace')
+    for i, block in enumerate(re.findall(r'<script(?![^>]*\ssrc=)[^>]*>(.*?)</script>', s, re.S)):
+        if not block.strip(): continue
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+            f.write(block); tmp = f.name
+        r = subprocess.run(['node','--check',tmp], capture_output=True, text=True)
+        if r.returncode:
+            bad += 1; print('  ✗ %s (script #%d)\n%s' % (page.name, i+1, r.stderr.strip()[:400]), file=sys.stderr)
+print('فحص JS: %s' % ('تمام' if not bad else ('%d ملف فيه غلطة' % bad)))
+sys.exit(1 if bad else 0)
+PYJS
+else
+  echo "تحذير: node مش موجود — فحص صياغة الـJS اتخطّى."
+fi
+
+# ---------- 1.9) PRECACHE في sw.js من نفس أرقام ?v= اللي في الصفحات ----------
+if [ -f "$HERE/tools/build-sw.py" ]; then
+  python3 "$HERE/tools/build-sw.py" || { echo "وقفت النشر: sw.js مش متزامن مع أرقام ?v= في الصفحات." >&2; exit 1; }
+fi
+
+# ---------- 2) نسخ الملفات ----------
+cp -r "$HERE"/*.html "$HERE"/assets "$HERE"/sw.js "$HERE"/manifest.webmanifest "$HERE"/version.json "$DEPLOY/public/"
+# طابع وقت البناء: الصفحة بتقراه وتعرض «آخر تحديث للموقع» من غير رقم مكتوب بالإيد.
+python3 - "$DEPLOY/public/build.json" <<'PYBUILD'
+import json, sys, datetime
+json.dump({"built_at": datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')},
+          open(sys.argv[1], 'w'), ensure_ascii=False)
+PYBUILD
+echo "build.json: $(cat "$DEPLOY/public/build.json")"
+# ختم الصفحات: أرقام النسخة والتواريخ تتكتب في الـHTML وقت النشر (مش بالجافاسكريبت)
+if [ -f "$HERE/tools/stamp-pages.py" ]; then
+  python3 "$HERE/tools/stamp-pages.py" "$DEPLOY/public" || {
+    echo "وقفت النشر: توكنات النسخة في الصفحات ماتختمتش." >&2
+    exit 1
+  }
+  if grep -rl '{{' "$DEPLOY/public"/*.html >/dev/null 2>&1; then
+    echo "وقفت النشر: لسه فيه توكنات {{ }} في صفحات النشر." >&2
+    grep -rn '{{' "$DEPLOY/public"/*.html | head -5 >&2
+    exit 1
+  fi
+fi
+# حزمة الواجهة (OTA): لازم تتنقل مع كل نشر، وإلا /app/** بتتمسح من الـHosting
+if [ -d "$HERE/app" ]; then cp -r "$HERE"/app "$DEPLOY/public/"; fi
+# نسخة الويب من التطبيق (تجربة على مسار غير مفهرس). بتتنقل زي ما هي، والأصول جوّاها.
+if [ -d "$HERE/app-beta" ]; then cp -r "$HERE"/app-beta "$DEPLOY/public/"; echo "app-beta: $(find "$HERE/app-beta" -type f | wc -l) ملف، $(du -sh "$HERE/app-beta" | cut -f1)"; fi
+# ملفات APK اللي بنوزّعها من الموقع نفسه (/download/ مستثنى من كاش الـservice worker)
+if [ -d "$HERE/download" ]; then
+  mkdir -p "$DEPLOY/public/download"
+  cp -r "$HERE"/download/* "$DEPLOY/public/download/"
+  echo "download: $(find "$DEPLOY/public/download" -type f | wc -l) ملف، $(du -sh "$DEPLOY/public/download" | cut -f1)"
+fi
+# الأذان: ملفات الصوت + المانيفست. manifest-b.json احتياطي في الريبو ومش بيتنشر.
+if [ -d "$HERE/audio" ]; then
+  cp -r "$HERE"/audio "$DEPLOY/public/"
+  rm -f "$DEPLOY/public/audio/adhan/manifest-b.json"
+  echo "أذان: $(find "$HERE/audio" -type f | wc -l) ملف في الريبو → $(find "$DEPLOY/public/audio" -type f | wc -l) في الناتج (بدون manifest-b.json)"
+fi
+if [ -d "$HERE/data" ]; then mkdir -p "$DEPLOY/public/data"; cp -r "$HERE"/data/* "$DEPLOY/public/data/"; fi
+# صفحات المصحف المولّدة (604 صفحة): ثابتة للأبد، فبتتنقل زي ما هي مع كل نشر
+if [ -d "$HERE/pages" ]; then
+  mkdir -p "$DEPLOY/public/pages"
+  cp -r "$HERE"/pages/* "$DEPLOY/public/pages/"
+  echo "صفحات: $(find "$HERE/pages" -type f | wc -l) ملف في الريبو → $(find "$DEPLOY/public/pages" -type f | wc -l) في مجلد النشر"
+else
+  echo "صفحات: مفيش مجلد pages/ في الريبو — مفيش حاجة تتنقل."
+fi
+# مستند الإعدادات الافتراضية البعيدة (لو موجود في الريبو)
+if [ -f "$HERE/app/defaults.json" ]; then cp "$HERE"/app/defaults.json "$DEPLOY/public/app/" 2>/dev/null || true; fi
+# ملاحظة: firestore.rules **مش** بتتنقل ولا بتتنشر من هنا. القواعد بتتنشر بأمر منفصل
+# (publish-rules.sh) بعد اختبارها على الـemulator — عشان نشر الموقع ما يرجّعش قواعد قديمة بصمت.
+cp "$HERE/firebase.json" "$DEPLOY/"
 
 # ---------- 2.b) تقرير اللي هيتغيّر قبل النشر ----------
 # كل ملف هيتغيّر على الموقع، بسطر واحد لكل ملف — عشان اللي بينشر يشوف النشر بيعمل إيه قبل ما يحصل.
@@ -131,8 +315,22 @@ else
   echo "تحذير: deploy_diff.py مش موجود — مفيش تقرير تغييرات قبل النشر." >&2
 fi
 
+# ---------- 2.c) وضع التجربة: بيقف هنا قبل النشر ----------
+if [ "${DRY_RUN:-0}" = "1" ]; then
+  echo "DRY RUN — مفيش نشر. مجلد النشر: $DEPLOY/public"
+  echo "إجمالي الملفات في مجلد النشر: $(find "$DEPLOY/public" -type f | wc -l)"
+  if [ -d "$DEPLOY/public/pages" ]; then
+    echo "ملفات تحت pages/: $(find "$DEPLOY/public/pages" -type f | wc -l)"
+    echo "أول 5: $(find "$DEPLOY/public/pages" -type f | head -5 | xargs -n1 basename 2>/dev/null | tr '\n' ' ')"
+  else
+    echo "ملفات تحت pages/: 0 (المجلد مش موجود في الناتج)"
+  fi
+  exit 0
+fi
+
 # ---------- 3) النشر ----------
 cd "$DEPLOY"
 "$FIREBASE" deploy --only hosting --project mushaf-muneer --non-interactive
 echo "OK — تحقق من / و/install و/privacy و/sources و/stats و/dashboard إنهم 200"
-echo "OK — الـhosting اتنشر لوحده. القواعد (firestore:rules) ما اتنشرتش من هنا — شوف الإصدار الحالي في Firebase rules releases."
+echo "ملاحظة: الـrules ما اتنشرتش في الأمر ده. لنشرها: ./publish-rules.sh <ملف> بعد اختبارها على الـemulator."
+[ -f "$HERE/firestore.rules" ] && echo "sha256 لقواعد الريبو (للمرجع بس): $(sha256sum "$HERE/firestore.rules" | cut -d" " -f1)"

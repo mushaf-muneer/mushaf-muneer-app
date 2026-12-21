@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- dashboard-stamp: 2026-12-17T07:27:11Z sha256:06c8848d35ce06e87d1e2cd9c64f67432a6d95c6341e006be6652c673a0ef21e -->
+<!-- dashboard-stamp: 2026-12-19T18:54:37Z sha256:95659cbbdfe5c89cba023de9def5457e0e2e7956864a48c3efd0b67e134e937f -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة تحكم قرآن كريم</title>
@@ -112,6 +112,11 @@ textarea{min-height:96px;resize:vertical}
 .stat__label{font-size:13px;color:var(--ink-2);margin-top:4px}
 .empty-state{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--ink-2);background:#fbf7ec}
 .empty-state strong{display:block;color:var(--navy);font-family:"Kufi",system-ui,sans-serif;font-size:15px;margin-bottom:4px}
+/* حالة تحميل: ممنوع أي كارت يقول «مفيش بيانات» قبل ما الطلب يخلص */
+.loading{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px;color:var(--ink-2);font-size:14px}
+.loading i{width:14px;height:14px;border-radius:50%;border:2px solid #d8d2c2;border-top-color:#2f7d4f;display:inline-block;animation:dspin .8s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}
+.stat--loading .stat__num{color:var(--ink-2);font-size:20px;letter-spacing:2px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 .bars{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:10px}
 .bars__col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
@@ -132,6 +137,10 @@ tbody tr:hover{background:#fbf7ec}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .toolbar input[type=search]{max-width:280px}
+.toolbar select{max-width:180px}
+.card__head .toolbar{flex:1 1 320px;justify-content:flex-end;margin:0}
+.item .btn,.item a.btn{white-space:nowrap;flex:0 0 auto}
+.toolbar input[type=text]{max-width:260px}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-family:"Kufi",system-ui,sans-serif;white-space:nowrap}
 .pill--new{background:var(--warn-soft);color:var(--warn)}
 .pill--seen{background:#e8eef6;color:#2a4a6b}
@@ -185,10 +194,11 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <h1>لوحة تحكم قرآن كريم</h1>
     <p class="meta">دخول بحساب الأدمن بس. نفس الحساب اللي بيستخدمه التطبيق.</p>
     <label for="email">الإيميل</label>
-    <input id="email" type="email" autocomplete="username" inputmode="email" placeholder="sadkagara@gmail.com">
+    <input id="email" type="email" autocomplete="username" inputmode="email" placeholder="الإيميل">
     <label for="pass">الباسورد</label>
     <input id="pass" type="password" autocomplete="current-password">
     <button class="btn btn--wide" id="signin">دخول</button>
+    <button class="btn btn--ghost btn--wide" id="forgot" style="margin-top:8px">نسيت كلمة السر</button>
     <p class="meta" id="gate-note" style="margin-top:12px"></p>
   </div>
 </div>
@@ -212,25 +222,35 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       <button data-pane="errors">الأخطاء <span class="pill pill--bad" id="nav-err" style="display:none"></span></button>
       <button data-pane="devices">الأجهزة والمستخدمين</button>
       <button data-pane="users">المستخدمون وبرايم</button>
+      <button data-pane="favourites">المفضلة</button>
       <button data-pane="usage">الاستخدام</button>
       <button data-pane="accounts">الحسابات النشطة</button>
       <button data-pane="notify">الإشعارات</button>
       <button data-pane="announce">الإعلانات</button>
+      <button data-pane="deletions">طلبات الحذف</button>
+      <button data-pane="board">لوحة الصدارة</button>
+      <button data-pane="pulse">حالة المنتج</button>
+      <button data-pane="roles" data-owner-only>الأدوار</button>
       <button data-pane="content">المحتوى</button>
       <button data-pane="release">النسخ والتحميل</button>
+      <button data-pane="updates">التحديثات</button>
       <button data-pane="status">حالة الموقع</button>
       <button data-pane="audit">سجل العمليات</button>
       <button data-pane="config">الإعدادات عن بعد</button>
+      <button data-pane="security">الأمان</button>
+      <button data-pane="backup">النسخ الاحتياطي</button>
       <a href="/stats" style="text-align:right;color:#c9d3e6;padding:10px 12px;border-radius:10px;font-size:14px;text-decoration:none;font-family:'Kufi',system-ui,sans-serif" onmouseover="this.style.background='rgba(255,255,255,.07)'" onmouseout="this.style.background='transparent'">إحصائيات الاستخدام ↗</a>
     </nav>
     <div class="side__foot">
       <strong id="who">—</strong>
+      <div id="role-badge" class="meta" style="color:#c9d3e6;font-size:12px;margin-top:4px">—</div>
       <button class="btn btn--ghost btn--sm" id="signout" style="margin-top:10px;color:#e9edf5;border-color:rgba(255,255,255,.25)">خروج</button>
     </div>
   </aside>
 
   <main class="main">
     <div id="session-banner" class="hidden"></div>
+    <div id="owner-alert" class="hidden"></div>
     <div class="top">
       <div>
         <h1 id="pane-title">نظرة عامة</h1>
@@ -289,7 +309,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div class="card__head">
           <div><h2>الأخطاء</h2><p class="meta">أخطاء التطبيق المسجّلة على السيرفر، مرتبة بالأحدث، وكل خطأ متكرر بيتجمّع في صف واحد بعدّاده.</p></div>
           <div class="toolbar" style="margin:0">
-            <a class="btn btn--ghost btn--sm" href="https://console.firebase.google.com/project/mushaf-muneer/crashlytics/app/android:com.instinct.mushaf/issues" target="_blank" rel="noopener">Crashlytics ↗</a>
+            <a class="btn btn--ghost btn--sm" href="https://console.firebase.google.com/project/mushaf-muneer/crashlytics/app/android:com.muneer.mushaf/issues" target="_blank" rel="noopener">Crashlytics ↗</a>
             <button class="btn btn--ghost btn--sm" id="err-reload">تحديث</button>
           </div>
         </div>
@@ -304,6 +324,18 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           <div><h2>الأجهزة والمستخدمين</h2><p class="meta">كل جهاز سجّل نفسه على السيرفر.</p></div>
           <div class="toolbar" style="margin:0">
             <input type="search" id="dev-search" placeholder="بحث بالجهاز أو الإصدار أو أندرويد">
+            <select id="dev-f-version" aria-label="فلترة بالإصدار"><option value="">كل الإصدارات</option></select>
+            <select id="dev-f-android" aria-label="فلترة بأندرويد"><option value="">كل أندرويد</option></select>
+            <select id="dev-f-account" aria-label="فلترة بالحساب">
+              <option value="">الكل</option><option value="yes">عليه حساب</option><option value="no">بدون حساب</option>
+            </select>
+            <select id="dev-f-perm" aria-label="فلترة بالصلاحيات">
+              <option value="">كل الصلاحيات</option>
+              <option value="missing">صلاحيات مش متبعتة</option>
+              <option value="notif-no">إشعارات مقفولة</option>
+              <option value="alarm-no">منبهات دقيقة ممنوعة</option>
+              <option value="battery-no">من غير استثناء بطارية</option>
+            </select>
             <button class="btn btn--ghost btn--sm" id="dev-csv">تصدير CSV</button>
             <button class="btn btn--ghost btn--sm" id="dev-reload">تحديث</button>
           </div>
@@ -323,10 +355,27 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           </div>
         </div>
         <div id="u-table"></div>
+        <div id="u-drawer"></div>
       </div>
       <div class="card" style="margin-top:14px">
         <div class="card__head"><div><h2>اللي التطبيق لازم يبعته لمجموعة users</h2><p class="meta">ده العقد اللي اللوحة بتقرا منه. أي حقل ناقص بيظهر «—» في الجدول.</p></div></div>
         <div id="u-contract"></div>
+      </div>
+    </section>
+
+    <!-- ---------- favourites ---------- -->
+    <section id="pane-favourites" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>المفضلة</h2><p class="meta">من مجموعة <code dir="ltr">favourites</code> — مستند لكل مستخدم فيه <code dir="ltr">items</code> (خريطة معرّف محتوى ← بياناته). دي اللي بتقول إيه المحتوى اللي يستاهل نبني عليه بعد كده.</p></div>
+          <button class="btn btn--ghost btn--sm" id="fav-reload">تحديث</button>
+        </div>
+        <div id="fav-stats" class="grid grid--stats"></div>
+        <div id="fav-users" style="margin-top:14px"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>أكتر محتوى بيتحفظ</h2><p class="meta">مجمّع على كل المستخدمين — بيرتب المحتوى اللي الناس بتفضّله فعلًا.</p></div></div>
+        <div id="fav-items"></div>
       </div>
     </section>
 
@@ -345,6 +394,9 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           </div>
         </div>
         <div id="site-visits"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card__head"><div><h2>استخدام التطبيق — مصدر مختلف</h2><p class="meta">دي مش زيارات الموقع. دي مجموعة <code dir="ltr">usage</code> اللي التطبيق بيكتبها، وكل رقم مكتوب جنبه فترته: الكروت عن <strong>النهارده</strong> · الرسم عن <strong>آخر 14 يوم</strong> · المتوسط عن <strong>آخر 30 يوم</strong>.</p></div></div>
       </div>
       <div id="usage-note"></div>
       <div class="grid grid--stats" id="usage-stats" style="margin-top:14px"></div>
@@ -375,7 +427,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div class="card__head">
           <div><h2>الحسابات</h2><p class="meta">من مجموعة <code dir="ltr">users</code>، و«آخر ظهور» بيتجاب من صف التثبيت المربوط بـ install_id لو موجود.</p></div>
           <div class="toolbar" style="margin:0">
-            <input type="search" id="acc-search" placeholder="بحث بالإيميل أو الموبايل أو الجهاز">
+            <input type="search" id="acc-search" placeholder="بحث بالإيميل أو الموبايل أو uid">
+            <button class="btn btn--ghost btn--sm" id="acc-csv">تصدير CSV</button>
             <button class="btn btn--ghost btn--sm" id="acc-reload">تحديث</button>
           </div>
         </div>
@@ -387,7 +440,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <section id="pane-notify" class="hidden">
       <div class="split">
         <div class="card">
-          <div class="card__head"><div><h2>رسالة مستهدفة</h2><p class="meta">بتتحفظ في مجموعة announcements مع شروط الاستهداف. التطبيق بيعرض اللي شافها لكل جهاز من إصدار 1.2.0.</p></div></div>
+          <div class="card__head"><div><h2>رسالة مستهدفة</h2><p class="meta">بتتحفظ في مجموعة <code dir="ltr">announcements</code>. <strong>التطبيق الحالي (1.5.6) مش بيقرا أي شرط استهداف</strong> — الحقول دي بتتسجل للمرجع بس، والرسالة لما تتنشر بتوصل لكل الأجهزة.</p></div></div>
           <label for="n-title">العنوان</label>
           <input id="n-title" type="text" maxlength="80" placeholder="مثال: تحديث جديد">
           <label for="n-body">النص</label>
@@ -406,7 +459,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           </div>
           <div class="row" style="margin-top:14px;flex-wrap:wrap">
             <button class="btn" id="n-save">حفظ كرسالة جاهزة</button>
-            <button class="btn btn--ghost" id="send" disabled title="محتاج تسجيل توكنات إشعارات في التطبيق — مش مفعّل">إرسال فوري</button>
+            <!-- «إرسال فوري» اتشال: المُرسل مش بيسجّل إرسالاته، والزرار كان معطّل دايمًا.
+                 يرجع لما يبقى فيه مُرسل بيكتب في notifications_log. -->
             <span class="meta" id="send-note"></span>
           </div>
           <p class="note" id="n-send-why" style="margin-top:12px">بيتحسب…</p>
@@ -417,15 +471,24 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           <div id="sent-list"></div>
         </div>
       </div>
-      <div class="card">
-        <div class="card__head"><div><h2>رسالة جوه التطبيق</h2><p class="meta">سطر بيظهر في شاشة التطبيق. الحفظ هنا بيغيّر اللي المستخدمين شايفينه.</p></div></div>
-        <label for="m-text">نص الرسالة</label>
-        <textarea id="m-text" maxlength="300"></textarea>
-        <div class="row" style="margin-top:12px">
-          <button class="btn" id="m-save">حفظ وتشغيل</button>
-          <button class="btn btn--ghost" id="m-off">إيقاف</button>
-          <span class="meta" id="m-note"></span>
+      <div class="card" id="nl-card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>إحصاءات الإشعارات</h2><p class="meta">من مجموعة <code dir="ltr">notifications_log</code> — كل صف = إرسال واحد (أو محاولة إرسال). الأرقام هنا من السيرفر، ومفيش أي تقدير.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="nl-range" aria-label="المدة">
+              <option value="24">آخر 24 ساعة</option>
+              <option value="168">آخر 7 أيام</option>
+              <option value="720">آخر 30 يوم</option>
+              <option value="0">كل المدة</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="nl-reload">تحديث</button>
+          </div>
         </div>
+        <div id="nl-body"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>الرسالة النشطة اللي التطبيق بيقراها</h2><p class="meta">التطبيق بيقرا مجموعة <code dir="ltr">announcements</code> (أحدث 10 مستندات) وبيعرض <strong>رسالة واحدة</strong>: اللي <code dir="ltr">active</code> مش false ونصها موجود وداخل نافذة <code dir="ltr">startAt</code>/<code dir="ltr">endAt</code>، والأحدث <code dir="ltr">startAt</code> بتفوز. ده من كود التطبيق 1.5.6 نفسه (<code dir="ltr">fetchAnnouncement()</code> في <code dir="ltr">assets/mushaf.html</code>). مفيش أي قراءة لمجموعة <code dir="ltr">messages</code>.</p></div></div>
+        <div id="a-active"></div>
       </div>
     </section>
 
@@ -437,11 +500,119 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       </div>
     </section>
 
+    <!-- ---------- account deletion requests ---------- -->
+    <section id="pane-deletions" class="hidden">
+      <div class="card" id="adr-card">
+        <div class="card__head">
+          <div><h2>طلبات الحذف الجاية من التطبيق</h2><p class="meta">التطبيق بيسجّل الطلب في <code dir="ltr">suggestions</code> بـ<code dir="ltr">screen = account_deletion_request</code> ومعه الإيميل في <code dir="ltr">text</code> والـ<code dir="ltr">uid</code> ووقت الطلب في <code dir="ltr">createdAt</code> وإصدار التطبيق. <strong>الموافقة بتحذف بيانات المستخدم المرتبطة بالـuid — مش قابلة للتراجع.</strong> الأرشفة بتسيب البيانات زي ما هي وتقفل الطلب. كل إجراء بيتسجّل في <code dir="ltr">audit_log</code> باسمك ووقته.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="adr-filter" aria-label="تصفية طلبات التطبيق">
+              <option value="open">المفتوحة</option>
+              <option value="new">قيد المراجعة</option>
+              <option value="done">تم</option>
+              <option value="archived">مؤرشف</option>
+              <option value="all">الكل</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="adr-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="adr-list"></div>
+        <div id="adr-note" class="meta" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="card__head">
+          <div><h2>طلبات حذف الحساب</h2><p class="meta">الطلبات اللي بتوصل على بريد المالك من صفحة <code dir="ltr">/delete-account</code>، مسجّلة هنا برقم الطلب والحساب ووقت الوصول والحالة. <strong>مفيش أي حذف تلقائي</strong> — القرار بشري، والحذف نفسه بيتم من Firebase Auth بأيدينا بعد التأكد.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="dr-filter" aria-label="تصفية بالحالة">
+              <option value="open">المفتوحة</option>
+              <option value="new">جديدة</option>
+              <option value="in_review">قيد المراجعة</option>
+              <option value="done">منتهية</option>
+              <option value="rejected">مرفوضة</option>
+              <option value="all">الكل</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="dr-reload">تحديث</button>
+            <button class="btn btn--sm" id="dr-add">تسجيل طلب يدوي</button>
+          </div>
+        </div>
+        <div id="dr-new"></div>
+        <div id="dr-list"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>الطلب بيوصل إزاي</h2><p class="meta">عشان تعرف بالظبط إيه اللي مضمون وإيه اللي لأ.</p></div></div>
+        <div id="dr-how"></div>
+      </div>
+    </section>
+
+    <!-- ---------- leaderboard moderation ---------- -->
+    <section id="pane-board" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>لوحة الصدارة</h2><p class="meta">من مجموعة <code dir="ltr">leaderboard_public</code> — اللي التطبيق بيعرضه فعلًا. إزالة إدخال بتتسجّل في <code dir="ltr">audit_log</code> بالسبب وباسم اللي شاله.</p></div>
+          <div class="toolbar" style="margin:0">
+            <input type="search" id="lb-search" placeholder="بحث بالاسم أو المعرّف">
+            <button class="btn btn--ghost btn--sm" id="lb-reload">تحديث</button>
+          </div>
+        </div>
+        <div id="lb-list"></div>
+      </div>
+    </section>
+
+    <!-- ---------- product pulse ---------- -->
+    <section id="pane-pulse" class="hidden">
+      <div class="card">
+        <div class="card__head"><div><h2>حالة المنتج الآن</h2><p class="meta">سبع أرقام من السيرفر مباشرة، كل واحدة مكتوب جنبها من فين جت. مفيش تقديرات.</p></div>
+          <div class="toolbar" style="margin:0"><button class="btn btn--ghost btn--sm" id="pulse-reload">تحديث</button></div></div>
+        <div id="pulse-body"></div>
+      </div>
+    </section>
+
+    <!-- ---------- roles ---------- -->
+    <section id="pane-roles" class="hidden">
+      <div class="card">
+        <div class="card__head"><div><h2>الأدوار والصلاحيات</h2><p class="meta">الدور محفوظ في <code dir="ltr">roles/{uid}</code> ومطبّق في قواعد Firestore نفسها، مش في الواجهة بس. حساب المالك دايمًا owner حتى لو المستند اتشال (مثبّت في القواعد).</p></div>
+          <div class="toolbar" style="margin:0"><button class="btn btn--ghost btn--sm" id="roles-reload">تحديث</button></div></div>
+        <div id="roles-body"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>إضافة أو تغيير دور</h2><p class="meta">محتاج الـuid بتاع الحساب (من Firebase Auth). الدور: owner أو editor أو viewer.</p></div></div>
+        <div class="note">
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <input type="text" id="role-uid" placeholder="uid الحساب" style="min-width:280px" dir="ltr">
+            <input type="text" id="role-email" placeholder="إيميل للتوضيح (اختياري)" style="min-width:220px" dir="ltr">
+            <select id="role-pick" style="max-width:180px">
+              <option value="editor">editor — إعلانات ومحتوى</option>
+              <option value="viewer">viewer — قراءة فقط</option>
+              <option value="owner">owner — كل حاجة</option>
+            </select>
+            <button class="btn btn--sm" id="role-save">حفظ الدور</button>
+          </div>
+          <p class="meta" style="margin-top:8px">مافيش باسورد هنا. الحساب لازم يكون موجود في Firebase Auth أصلاً؛ ده بيحدد صلاحياته بس.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ---------- content ---------- -->
     <section id="pane-content" class="hidden">
       <div class="card">
         <div class="card__head"><div><h2>المحتوى: أذكار، أدعية، أحاديث، أسماء الله</h2></div></div>
         <div id="content-body"></div>
+      </div>
+      <div class="card" id="ce-card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>تحرير المحتوى</h2><p class="meta">تعديل نصوص الأذكار والأدعية والأحاديث والأسماء مباشرة من هنا. التخزين في Firestore، والنص المعدّل بيوصل للأجهزة بعد ما التطبيق يقرا المجموعات دي.</p></div>
+          <div class="toolbar" style="margin:0">
+            <select id="ce-coll" aria-label="القسم">
+              <option value="adhkar">الأذكار</option>
+              <option value="duas">الأدعية</option>
+              <option value="hadith">الأحاديث</option>
+              <option value="names">أسماء الله الحسنى</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="ce-reload">تحديث</button>
+            <button class="btn btn--sm" id="ce-new" disabled title="التحرير مش مفعّل — التطبيق لسه بيقرا المحتوى من ملفاته">عنصر جديد</button>
+          </div>
+        </div>
+        <div id="ce-body"></div>
       </div>
     </section>
 
@@ -469,6 +640,29 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           <button class="btn btn--ghost btn--sm" id="defs-reload">تحديث</button>
         </div>
         <div id="defs-body"></div>
+      </div>
+    </section>
+
+    <!-- ---------- updates ---------- -->
+    <section id="pane-updates" class="hidden">
+      <div class="card">
+        <div class="card__head">
+          <div><h2>التحديثات</h2><p class="meta">كل حقل هنا بيتكتب في <code dir="ltr">config/app</code> بـ<code dir="ltr">updateMask</code> — مفيش أي مفتاح تاني في المستند بيتغيّر.</p></div>
+          <button class="btn btn--ghost btn--sm" id="up-reload">تحديث</button>
+        </div>
+        <div id="up-form"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head"><div><h2>الكاش والأيقونة</h2>
+          <p class="meta">الأيقونة نفسها <strong>مش</strong> بتتغيّر من هنا — بتيجي مع نسخة جديدة من التطبيق. السويتش بيخلّي التطبيق ينبّه المستخدم مرة واحدة إن أيقونة الشاشة لسه القديمة.</p></div></div>
+        <div id="up-extra"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card__head">
+          <div><h2>إصدار كل مستخدم</h2><p class="meta">من <code dir="ltr">devices</code>: آخر إصدار سجّله كل جهاز، ومقارنته بأحدث نسخة منشورة على الموقع (<code dir="ltr">/version.json</code>).</p></div>
+          <button class="btn btn--ghost btn--sm" id="up-ver-reload" type="button">تحديث</button>
+        </div>
+        <div id="up-versions"></div>
       </div>
     </section>
 
@@ -526,6 +720,18 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div id="rc-rest"></div>
       </div>
       <div class="card">
+        <div class="card__head"><div><h2>صفحات المصحف (pages)</h2><p class="meta">التطبيق بيقرا العنوان من هنا — مفيش مسار ثابت في الكود. التطبيق 1.5.6 مش بيقرا القسم ده (مفيش أي قراءة لـ pages في كود التطبيق) — بيتقرا في نسخة لاحقة.</p></div></div>
+        <div id="rc-pages"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>اللي مش بيتقرا من السيرفر خالص</h2><p class="meta">حاجات بتتغير بس ببناء جديد — مكتوبة هنا عشان محدش يدوّر لها على زرار.</p></div></div>
+        <div id="rc-notremote"></div>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>مين بيقرا إيه فعلًا</h2><p class="meta">من داخل كود التطبيق 1.5.6 (assets/mushaf.html) — مش من نية التصميم. أي مفتاح مكتوب «مش بيتقرا» معناه إن تغييره مش بيغيّر حاجة على جهاز المستخدم.</p></div></div>
+        <div id="rc-readers"></div>
+      </div>
+      <div class="card">
         <div class="card__head">
           <div><h2>معاينة الـJSON والنشر</h2><p class="meta">ده بالظبط اللي التطبيق هيقراه من <code dir="ltr">config/app</code>. راجع قبل ما تنشر.</p></div>
           <div class="row" style="margin:0">
@@ -542,6 +748,61 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       </div>
     </section>
 
+    <!-- ---------- security ---------- -->
+    <section id="pane-security" class="hidden">
+      <div class="card">
+        <div class="card__head"><div><h2>تغيير كلمة السر</h2>
+          <p class="meta">كلمة السر بتتخزن عند Firebase Auth مش عندنا — إحنا بنبعت الطلب لـGoogle وهي اللي بتحفظها مشفّرة (scrypt) مع salt. مفيش كلمة سر بتتكتب في الكود ولا في الريبو ولا في قاعدة البيانات.</p></div></div>
+        <div class="split">
+          <div>
+            <label for="pw-cur">كلمة السر الحالية</label>
+            <input id="pw-cur" type="password" autocomplete="current-password">
+            <label for="pw-new">كلمة السر الجديدة (8 حروف على الأقل)</label>
+            <input id="pw-new" type="password" autocomplete="new-password">
+            <label for="pw-conf">تأكيد الجديدة</label>
+            <input id="pw-conf" type="password" autocomplete="new-password">
+            <div class="row" style="gap:8px;margin-top:10px">
+              <button class="btn" id="pw-save">تغيير كلمة السر</button>
+              <button class="btn btn--ghost" id="pw-reset">ابعتلي لينك إعادة تعيين</button>
+            </div>
+            <p class="meta" id="pw-note" style="margin-top:10px"></p>
+          </div>
+          <div>
+            <div class="note" style="border-color:#e8d9a8;background:#fdf6e6">
+              <strong>الحساب اللي بتغيّره:</strong> <span id="pw-who" dir="ltr">—</span>
+              <p class="meta" style="margin-top:6px">بعد التغيير اللوحة بتسجّل خروج أوتوماتيك عشان تتأكد إن الجديدة شغالة. لو نسيت الحالية، زرار «إعادة تعيين» بيبعت لينك على إيميل الحساب — اللينك صالح مرة واحدة وبينتهي بعد شوية.</p>
+            </div>
+            <div class="note" style="margin-top:10px">
+              <strong>ليه محتاجين الحالية؟</strong>
+              <p class="meta" style="margin-top:6px">عشان جهاز مفتوح بالغلط ما يقدرش يغيّر الباسورد. أي محاولة بتتسجّل في سجل العمليات باسم الحساب والوقت.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- backup ---------- -->
+    <section id="pane-backup" class="hidden">
+      <div class="card">
+        <div class="card__head"><div><h2>نسخة احتياطية</h2>
+          <p class="meta">بتنزّل ملف JSON فيه <code dir="ltr">config/app</code> و<code dir="ltr">announcements</code> و<code dir="ltr">content_flags</code> و<code dir="ltr">roles</code> و<code dir="ltr">version.json</code> و<code dir="ltr">app/bundle.json</code>. الملف بيتنزّل على جهازك — مفيش سر فيه، كله بيانات إعدادات عامة.</p></div>
+          <button class="btn" id="bk-export">نزّل نسخة دلوقتي</button>
+        </div>
+        <p class="meta" id="bk-note"></p>
+      </div>
+      <div class="card">
+        <div class="card__head"><div><h2>استرجاع من نسخة</h2>
+          <p class="meta">اختار ملف النسخة، هيظهرلك فرق الحقول قبل أي كتابة. الاسترجاع بيرجّع <code dir="ltr">config/app</code> بالكامل وبيضيف أعلام المحتوى الناقصة — مابيمسحش إعلانات ولا أعلام موجودة.</p></div></div>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <input type="file" id="bk-file" accept="application/json,.json" style="max-width:320px">
+          <button class="btn btn--ghost" id="bk-preview">اعرض الفرق</button>
+          <button class="btn" id="bk-apply" disabled>طبّق الاسترجاع</button>
+        </div>
+        <p class="meta" id="bk-restore-note" style="margin-top:10px"></p>
+        <div id="bk-diff"></div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -555,7 +816,7 @@ var CONFIG = {
   senderUrl: 'https://script.google.com/macros/s/AKfycbwEdnhu3VHJGlylxm6A0OmDEX3uGqnpx4D1bshQk64xlBd0NzfDd1pDIM9rN1xbQOHq4Q/exec'
 };
 var FS = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId + '/databases/(default)/documents';
-var session = { token: '', uid: '', email: '' };
+var session = { token: '', uid: '', email: '', role: '' };
 var state = { suggestions: [], errors: [], devices: [], sent: [], minVersion: null, serverOnline: null, configAt: 0 };
 
 function $(id){ return document.getElementById(id); }
@@ -616,6 +877,8 @@ var RETRY = {
   accounts: function(){ loadAccounts(); },
   users: function(){ loadUsers(); },
   announce: function(){ loadAnnouncements(); },
+  deletions: function(){ loadDeletions(); },
+  board: function(){ loadBoard(); },
   suggestions: function(){ loadSuggestions(); },
   devices: function(){ loadDevices(); }
 };
@@ -653,6 +916,10 @@ function markLoading(el){
   if(!el) return;
   if((el.innerText||'').trim() === '') el.innerHTML = '<p class="meta">بيحمّل…</p>';
 }
+/* كل مصدر بيانات له علم «خلص» — الحالة الفاضية ما تظهرش غير بعد ما الطلب يرجع فعلاً */
+var loaded = {suggestions:false, errors:false, devices:false, users:false, usage:false, site:false, audit:false, announcements:false, sent:false, pushDevices:false, favourites:false};
+function loadingBlock(label){ return '<div class="loading"><i></i><span>' + esc(label || 'بيحمّل…') + '</span></div>'; }
+function statLoading(label){ return '<div class="stat stat--loading"><div class="stat__num">…</div><div class="stat__label">' + esc(label) + '</div></div>'; }
 function failState(key, err){
   var msg = (err && err.message) ? err.message : String(err || 'خطأ غير معروف');
   return '<div class="empty-state" style="border-color:#d9b3b3;background:#fdf1f1">'
@@ -693,11 +960,13 @@ function signIn(){
   }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
     .then(function(res){
       if(!res.ok){
-        var m = res.d.error && res.d.error.message ? res.d.error.message : 'خطأ';
-        $('gate-note').textContent = 'الدخول ماحصلش: ' + m;
+        var code = (res.d.error && res.d.error.message) ? res.d.error.message : 'UNKNOWN';
+        var loginMsg = (code === 'INVALID_LOGIN_CREDENTIALS' || code === 'INVALID_PASSWORD') ? 'كلمة السر غلط.' : (typeof pwErr === 'function' ? pwErr(code) : code);
+        $('gate-note').textContent = 'الدخول ماحصلش: ' + loginMsg;
         return;
       }
       session.token = res.d.idToken; session.refresh = res.d.refreshToken || ''; session.uid = res.d.localId; session.email = res.d.email;
+      session.role = '';
       $('pass').value = '';
       startApp();
     }).catch(function(e){ $('gate-note').textContent = 'مشكلة شبكة: ' + e.message; });
@@ -722,6 +991,24 @@ document.addEventListener('click', function(ev){
   var k = b.getAttribute('data-retry');
   if(RETRY[k]) RETRY[k]();
 });
+/* مستخدم مسجّل من غير دور: شاشة واحدة واضحة بدل 22 لوحة كلها 403 */
+function showNoRole(){
+  var app = $('app'); if(!app) return;
+  app.innerHTML = '<div style="max-width:560px;margin:12vh auto;padding:0 20px;text-align:center">'
+    + '<h1 style="margin-bottom:10px">مش من صلاحيتك</h1>'
+    + '<p class="meta" style="font-size:15px;line-height:1.8">الحساب <strong dir="ltr">' + esc(session.email || '') + '</strong> مسجّل، بس مفيش له دور في <code dir="ltr">roles</code>. '
+    + 'اللوحة مش هتفتح ولا هيظهر فيها أي بيانات — والقواعد نفسها بترفض أي قراءة.</p>'
+    + '<p class="meta">لو المفروض يكون لك دور، المالك بيضيفه من تبويب «الأدوار».</p>'
+    + '<button class="btn" id="norole-out" type="button" style="margin-top:16px">خروج</button></div>';
+  var b = $('norole-out');
+  if(b) b.addEventListener('click', signOut);
+}
+function errMsg(e){ return (e && e.message) ? e.message : String(e || 'خطأ'); }
+function warnNote(t){
+  return '<div class="note" style="border-color:#e0b4b4;background:#fdf1f1;color:#8a2b2b;margin-bottom:12px">'
+    + 'تعذّر تحميل جزء من البيانات — ' + esc(t) + '</div>';
+}
+var devWarn = '', usersLoadErr = '', pulseFails = [];
 function startApp(){
   $('gate').classList.add('hidden');
   $('app').classList.remove('hidden');
@@ -729,12 +1016,211 @@ function startApp(){
   saveSession();
   $('who').textContent = session.email;
   $('who').title = session.email || '';
-  initUsersUI(); initUsageUI(); initStatusUI(); initConfigUI(); renderStats(); renderVersions(); loadAll();
-  renderSiteStatus(); checkSiteStatus();
+  initUsersUI(); initUsageUI(); initStatusUI(); initConfigUI(); renderStats(); renderVersions();
+  loadRole().then(function(role){
+    if(!role){ showNoRole(); return; }
+    loadAll();
+    renderSiteStatus(); checkSiteStatus();
+  });
+}
+/* ====== الأمان: تغيير كلمة السر ====== */
+function pwMsg(t, bad){
+  var n = $('pw-note'); if(!n) return;
+  n.className = bad ? 'meta bad' : 'meta good';
+  n.textContent = t;
+}
+function pwErr(code){
+  var m = {
+    'INVALID_LOGIN_CREDENTIALS':'كلمة السر الحالية غلط.',
+    'INVALID_PASSWORD':'كلمة السر الحالية غلط.',
+    'EMAIL_NOT_FOUND':'مفيش حساب بالإيميل ده.',
+    'WEAK_PASSWORD':'كلمة السر الجديدة ضعيفة — 8 حروف على الأقل.',
+    'PASSWORD_DOES_NOT_MEET_REQUIREMENTS':'كلمة السر الجديدة ضعيفة — جرّب واحدة أطول وفيها أرقام أو حروف.',
+    'TOO_MANY_ATTEMPTS_TRY_LATER':'محاولات كتير في وقت قصير — استنى شوية وجرّب تاني.',
+    'MISSING_PASSWORD':'اكتب كلمة السر.',
+    'USER_DISABLED':'الحساب موقوف.',
+    'INVALID_EMAIL':'الإيميل مش صالح.'
+  };
+  return m[code] || ('حصل خطأ: ' + code);
+}
+function renderSecurity(){
+  var w = $('pw-who'); if(w) w.textContent = session.email || '—';
+  var n = $('pw-note'); if(n){ n.textContent = ''; n.className = 'meta'; }
+}
+function pwChange(){
+  var cur = ($('pw-cur').value || ''), nw = ($('pw-new').value || ''), cf = ($('pw-conf').value || '');
+  if(!session.email){ pwMsg('محتاج تكون داخل بحساب الأول.', true); return; }
+  if(!cur){ pwMsg('اكتب كلمة السر الحالية.', true); return; }
+  if(!nw){ pwMsg('اكتب كلمة السر الجديدة.', true); return; }
+  if(nw.length < 8){ pwMsg('كلمة السر الجديدة لازم تكون 8 حروف على الأقل.', true); return; }
+  if(nw !== cf){ pwMsg('التأكيد مش مطابق لكلمة السر الجديدة.', true); return; }
+  if(nw === cur){ pwMsg('الجديدة لازم تختلف عن الحالية.', true); return; }
+  var btn = $('pw-save'); btn.disabled = true;
+  pwMsg('بيتأكد من كلمة السر الحالية…');
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + CONFIG.apiKey, {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({email: session.email, password: cur, returnSecureToken:true})
+  }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+    .then(function(res){
+      if(!res.ok){ var c = (res.d.error && res.d.error.message) || 'UNKNOWN'; throw new Error(pwErr(c)); }
+      pwMsg('بيغيّر…');
+      return fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + CONFIG.apiKey, {
+        method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({idToken: res.d.idToken, password: nw, returnSecureToken:true})
+      }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+        .then(function(r2){
+          if(!r2.ok){ var c2 = (r2.d.error && r2.d.error.message) || 'UNKNOWN'; throw new Error(pwErr(c2)); }
+          $('pw-cur').value = ''; $('pw-new').value = ''; $('pw-conf').value = '';
+          try{ audit('security.password', session.email || '', 'تغيير كلمة سر الحساب'); }catch(e){}
+          pwMsg('اتغيرت. بنسجّل خروج دلوقتي — ادخل بالجديدة.');
+          setTimeout(function(){ signOut(); }, 2600);
+        });
+    })
+    .catch(function(e){ pwMsg(e.message, true); })
+    .then(function(){ btn.disabled = false; });
+}
+function pwReset(email){
+  var em = (email || session.email || ($('email') ? $('email').value : '') || '').trim();
+  if(!em){ pwMsg('محتاج إيميل الحساب الأول.', true); return; }
+  pwMsg('بيبعت…');
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + CONFIG.apiKey, {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({requestType:'PASSWORD_RESET', email: em})
+  }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+    .then(function(res){
+      if(!res.ok){ var c = (res.d.error && res.d.error.message) || 'UNKNOWN'; pwMsg(pwErr(c), true); return; }
+      pwMsg('بعتنالك لينك إعادة تعيين على ' + em + ' — افتح الإيميل واتبع اللينك. اللينك صالح مرة واحدة.');
+    })
+    .catch(function(e){ pwMsg('مشكلة شبكة: ' + e.message, true); });
+}
+/* ====== النسخ الاحتياطي والاسترجاع ====== */
+var bkDraft = null;
+function bkReset(){
+  bkDraft = null;
+  var a = $('bk-apply'); if(a) a.disabled = true;
+  var d = $('bk-diff'); if(d) d.innerHTML = '';
+  var n = $('bk-restore-note'); if(n){ n.textContent=''; n.className='meta'; }
+}
+function bkFetchJson(url){
+  return fetch(url, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+}
+function bkPack(){
+  return Promise.all([
+    fsFetch(FS + '/config/app', {headers: authHeaders()}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fsQuery('announcements', 'created_at', 200).catch(function(){ return []; }),
+    fsQuery('content_flags', null, 300).catch(function(){ return []; }),
+    fsQuery('roles', null, 200).catch(function(){ return []; }),
+    bkFetchJson('/version.json'), bkFetchJson('/app/bundle.json')
+  ]).then(function(res){
+    return {
+      kind: 'mushaf-admin-backup', schema: 1,
+      at: new Date().toISOString(), by: session.email || '',
+      config: res[0] || null,
+      configRaw: (res[0] && res[0].fields) ? res[0].fields : null,
+      announcements: res[1] || [],
+      content_flags: res[2] || [],
+      roles: (res[3] || []).map(function(r){ return {id:r._id, role:r.role, email:r.email}; }),
+      version: res[4] || null,
+      bundle: res[5] || null
+    };
+  });
+}
+function bkExport(){
+  var note = $('bk-note'); if(note){ note.className='meta'; note.textContent='بنجهّز النسخة…'; }
+  bkPack().then(function(pack){
+    var blob = new Blob([JSON.stringify(pack, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mushaf-backup-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    try{ audit('backup.export', 'config+announcements+flags+roles', ''); }catch(e){}
+    if(note){ note.className='meta good'; note.textContent='نزلت النسخة: ' + a.download + ' · ' + Math.round(blob.size/1024) + ' كيلو · ' + pack.announcements.length + ' إعلان · ' + pack.content_flags.length + ' علم محتوى · ' + pack.roles.length + ' دور'; }
+    window.__bkPack = pack;
+  }).catch(function(e){ if(note){ note.className='meta bad'; note.textContent='النسخة ماحصلتش: ' + e.message; } });
+}
+function bkReadFile(){
+  return new Promise(function(resolve, reject){
+    var f = $('bk-file') && $('bk-file').files && $('bk-file').files[0];
+    if(!f){ reject(new Error('اختار ملف الأول.')); return; }
+    var fr = new FileReader();
+    fr.onload = function(){ try{ resolve(JSON.parse(fr.result)); }catch(e){ reject(new Error('الملف مش JSON صالح.')); } };
+    fr.onerror = function(){ reject(new Error('مقدرتش أقرا الملف.')); };
+    fr.readAsText(f);
+  });
+}
+function bkPreview(){
+  var note = $('bk-restore-note');
+  bkReadFile().then(function(pack){
+    if(!pack || pack.kind !== 'mushaf-admin-backup'){ throw new Error('ده مش ملف نسخة من اللوحة دي.'); }
+    bkDraft = pack;
+    var cur = rcDraft || {};
+    var inc = pack.config || {};
+    var rows = [];
+    function flat(o, pre){
+      var out = {};
+      Object.keys(o || {}).forEach(function(k){
+        var v = o[k];
+        if(v && typeof v === 'object' && !Array.isArray(v)){ var sub = flat(v, pre + k + '.'); Object.keys(sub).forEach(function(x){ out[x] = sub[x]; }); }
+        else out[pre + k] = v;
+      });
+      return out;
+    }
+    var a = flat(inc), b = flat(cur);
+    Object.keys(a).forEach(function(k){
+      var same = JSON.stringify(a[k]) === JSON.stringify(b[k]);
+      if(!same) rows.push({k:k, from:b[k], to:a[k]});
+    });
+    var d = $('bk-diff');
+    d.innerHTML = rows.length
+      ? ('<div class="tw tw--text" style="margin-top:10px"><table><thead><tr><th>الحقل</th><th>الحالي</th><th>هيبقى</th></tr></thead><tbody>'
+        + rows.map(function(r){ return '<tr><td dir="ltr" style="font-size:12px">' + esc(r.k) + '</td><td dir="auto" style="max-width:280px;word-break:break-all">' + esc(String(r.from===undefined?'—':r.from)) + '</td><td dir="auto" style="max-width:280px;word-break:break-all">' + esc(String(r.to===undefined?'—':r.to)) + '</td></tr>'; }).join('')
+        + '</tbody></table></div><p class="meta">' + rows.length + ' حقل هيتغيّر. النسخة دي اتعملت: ' + esc(pack.at || '—') + (pack.by ? (' بواسطة ' + esc(pack.by)) : '') + '.</p>')
+      : '<p class="meta good" style="margin-top:10px">مفيش فرق — الإعدادات الحالية مطابقة للنسخة دي.</p>';
+    $('bk-apply').disabled = rows.length === 0;
+    if(note){ note.className='meta'; note.textContent = 'النسخة فيها ' + (pack.announcements||[]).length + ' إعلان و' + (pack.content_flags||[]).length + ' علم محتوى (الاتنين بيتقرأوا للمرجع بس — الاسترجاع مش بيلمسهم).'; }
+  }).catch(function(e){ bkDraft = null; $('bk-apply').disabled = true; if(note){ note.className='meta bad'; note.textContent = e.message; } });
+}
+function bkApply(){
+  if(!bkDraft || (!bkDraft.config && !bkDraft.configRaw)){ return; }
+  var note = $('bk-restore-note');
+  if(!window.confirm('هيتم استرجاع config/app من النسخة دي. متأكد؟')) return;
+  var fields = {};
+  if(bkDraft.configRaw){
+    /* نكتب الشكل الخام زي ما اتقرا بالظبط — يحفظ النوع (integer/boolean/string) */
+    Object.keys(bkDraft.configRaw).forEach(function(k){ fields[k] = bkDraft.configRaw[k]; });
+  } else {
+    var cfg = bkDraft.config || {};
+    Object.keys(cfg).forEach(function(k){ fields[k] = toFieldDeep(cfg[k]); });
+  }
+  var mask = Object.keys(fields).map(function(k){ return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+  if(note){ note.className='meta'; note.textContent='بيسترجع…'; }
+  fsFetch(FS + '/config/app?' + mask, {method:'PATCH', headers: authHeaders(), body: JSON.stringify({fields: fields})})
+    .then(function(r){ if(!r.ok) throw new Error('الاسترجاع رجع ' + r.status); return true; })
+    .then(function(){
+      var flags = bkDraft.content_flags || [];
+      var chain = Promise.resolve(0);
+      flags.forEach(function(f){
+        if(!f || !f.section || !f.item) return;
+        var id = String(f.section) + '_' + String(f.item).replace(/[^A-Za-z0-9_-]/g, '-');
+        chain = chain.then(function(n){
+          return fsPatch('content_flags/' + id, {section: f.section, item: f.item, reason: f.reason || 'استرجاع', at: Date.now(), by: session.uid || ''})
+            .then(function(){ return n + 1; }).catch(function(){ return n; });
+        });
+      });
+      return chain;
+    })
+    .then(function(n){
+      try{ audit('backup.restore', 'config/app', 'استرجاع ' + (bkDraft.at || '')); }catch(e){}
+      if(note){ note.className='meta good'; note.textContent='اتسترجع. أعلام المحتوى المضافة: ' + n + '. اللوحة هتحدّث نفسها دلوقتي.'; }
+      bkDraft = null;
+      setTimeout(function(){ loadConfig(); $('bk-apply').disabled = true; }, 800);
+    })
+    .catch(function(e){ if(note){ note.className='meta bad'; note.textContent='الاسترجاع ماحصلش: ' + e.message; } });
 }
 function signOut(){
   try { sessionStorage.removeItem('mushaf_admin'); } catch(e){}
-  session = {token:'',uid:'',email:''};
+  session = {token:'',uid:'',email:'',role:''};
   $('app').classList.add('hidden');
   $('gate').classList.remove('hidden');
   $('gate-note').textContent = '';
@@ -798,6 +1284,7 @@ function initUsageUI(){
   var srg=$('site-range'); if(srg) srg.addEventListener('change', function(){ siteRange = Number(srg.value)||7; renderSiteVisits(); });
   var accReload=$('acc-reload'); if(accReload) accReload.addEventListener('click', loadAccounts);
   var accSearch=$('acc-search'); if(accSearch) accSearch.addEventListener('input', renderAccounts);
+  var accCsv=$('acc-csv'); if(accCsv) accCsv.addEventListener('click', exportAccountsCsv);
 }
 function initConfigUI(){
   var rb = $('rc-reload'); if(rb) rb.addEventListener('click', loadConfig);
@@ -838,6 +1325,20 @@ function initUsersUI(){
   usersContract();
   $('u-reload').addEventListener('click', loadUsers);
   $('u-search').addEventListener('input', renderUsers);
+  // بحث بالإيميل بالظبط: بيسأل السيرفر مباشرة، عشان يلاقي حساب مش محمّل في القايمة
+  var uEmailTimer = null;
+  $('u-search').addEventListener('input', function(){
+    var q = ($('u-search').value || '').trim();
+    if(uEmailTimer) clearTimeout(uEmailTimer);
+    if(q.indexOf('@') === -1 || q.length < 5) return;
+    uEmailTimer = setTimeout(function(){
+      fsWhere('users', 'email', q.toLowerCase(), 5).then(function(found){
+        if(!found || !found.length) return;
+        found.forEach(function(f){ if(!users.some(function(x){ return x._id === f._id; })) users.push(f); });
+        renderUsers();
+      }).catch(function(){});
+    }, 400);
+  });
   $('u-table').addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('[data-uact]') : null;
     if(!b) return;
@@ -856,19 +1357,20 @@ function initUsersUI(){
 function loadAll(){
   loadConfigMeta();
   loadSyncDocs();
-  loadSuggestions(); loadErrors(); loadDevices(); loadUsers(); loadMessage(); loadVersion(); loadSent();
+  loadSuggestions(); loadErrors(); loadDevices(); loadUsers(); loadVersion(); loadSent();
   loadAudit(); loadAnnouncements();
 }
 function loadSuggestions(){
   markLoading($('sug-list'));
   fsQuery('suggestions','createdAt',100).then(function(items){
     state.suggestions = items;
+    loaded.suggestions = true;
     renderSuggestions();
     var n = items.filter(function(i){ return (i.status||'new') === 'new'; }).length;
     $('nav-sug').textContent = n ? String(n) : '';
     $('nav-sug').style.display = n ? '' : 'none';
     renderStats();
-  }).catch(function(e){ showFail($('sug-list'), 'suggestions', e); $('nav-sug').style.display='none'; renderStats(); });
+  }).catch(function(e){ loaded.suggestions = true; showFail($('sug-list'), 'suggestions', e); $('nav-sug').style.display='none'; renderStats(); });
 }
 function renderSuggestions(){
   var f = $('sug-filter').value;
@@ -907,7 +1409,8 @@ function updateSuggestion(id, status){
   }).catch(function(e){ alert(e.message); });
 }
 
-var errFilter = {version:'all', kind:'all', days:'all', status:'open', q:'', screen:'all'};
+var errFilter = {version:'all', kind:'all', days:'all', status:'open', q:'', screen:'all', scope:'real', latestOnly:true};
+var errLive = null;
 function msOf(v){
   if(v==null || v==='') return 0;
   if(typeof v==='number') return (v>0 && v<1e11) ? Math.round(v*1000) : Math.round(v);
@@ -923,8 +1426,32 @@ function fmtNum(v){
 }
 function errTs(o){ return msOf(o.lastSeen || o.last_seen || o.timestamp || o.at); }
 function errFirst(o){ return msOf(o.firstSeen || o.first_seen || o.timestamp || o.at) || errTs(o); }
+function errSelftest(e){ return /\[SELFTEST\]/i.test(String(e.message || '')) || String(e.kind || '').toLowerCase() === 'selftest'; }
+function errReal(){ return (state.errors || []).filter(function(e){ return !errSelftest(e); }); }
+function errVparts(v){ return String(v || '').replace(/^v/, '').split('.').map(function(x){ return parseInt(x, 10) || 0; }); }
+function errVcmp(a, b){
+  var A = errVparts(a), B = errVparts(b);
+  for(var i = 0; i < Math.max(A.length, B.length); i++){
+    var x = A[i] || 0, y = B[i] || 0;
+    if(x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
+}
+// الإصدارات المعتبرة «قديمة»: كل اللي أقدم من آخر إصدارين ظاهرين في البيانات، أو أقدم من المنشور.
+function errStaleVersions(){
+  var vs = {};
+  errReal().forEach(function(e){ if(e.version && e.version !== '—') vs[e.version] = 1; });
+  var list = Object.keys(vs).sort(errVcmp);
+  var keep = {};
+  list.slice(-2).forEach(function(v){ keep[v] = 1; });
+  if(errLive && errLive.version) keep[errLive.version] = 1;
+  var stale = {};
+  list.forEach(function(v){ if(!keep[v]) stale[v] = 1; });
+  return stale;
+}
 function loadErrors(){
   markLoading($('err-list'));
+  fetch('/version.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ errLive = j; }).catch(function(){ errLive = null; });
   fsList('errors', 300).then(function(docs){
     state.errors = docs.map(function(doc){
       var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
@@ -940,11 +1467,12 @@ function loadErrors(){
       o.app_state = String(o.app_state || '');
       return o;
     });
-    var open = state.errors.filter(function(e){ return (e.status||'new') !== 'done'; }).length;
+    var open = errReal().filter(function(e){ return (e.status||'new') !== 'done'; }).length;
     $('nav-err').textContent = open ? String(open) : '';
     $('nav-err').style.display = open ? '' : 'none';
-    renderErrors(); renderStats();
-  }).catch(function(e){ showFail($('err-list'), 'errors', e); $('nav-err').style.display='none'; renderStats(); });
+    loaded.errors = true;
+    renderErrors(); renderStats(); refreshOwnerAlerts();
+  }).catch(function(e){ loaded.errors = true; showFail($('err-list'), 'errors', e); $('nav-err').style.display='none'; renderStats(); });
 }
 function groupErrors(){
   var groups = {};
@@ -953,8 +1481,9 @@ function groupErrors(){
     var g = groups[key];
     if(!g){
       g = groups[key] = {kind:e.kind, message:e.message, screen:e.screen, version:e.version, count:0, first:0, last:0,
-                         ids:[], statuses:{}, lastDoc:e};
+                         ids:[], statuses:{}, lastDoc:e, selftest:errSelftest(e)};
     }
+    g.selftest = g.selftest || errSelftest(e);
     g.count += e.count;
     var f = errFirst(e), l = errTs(e);
     if(f && (!g.first || f < g.first)) g.first = f;
@@ -1046,6 +1575,9 @@ function renderErrors(){
   var skeys = Object.keys(screens).sort();
 
   var groups = groupErrors().filter(function(g){
+    if(errFilter.scope === 'real' && g.selftest) return false;
+    if(errFilter.scope === 'selftest' && !g.selftest) return false;
+    if(errFilter.latestOnly && errLive && errLive.version && g.version !== errLive.version) return false;
     if(errFilter.version !== 'all' && g.version !== errFilter.version) return false;
     if(errFilter.kind !== 'all' && g.kind !== errFilter.kind) return false;
     if(errFilter.screen !== 'all' && g.screen !== errFilter.screen) return false;
@@ -1063,15 +1595,25 @@ function renderErrors(){
   });
   groups.sort(function(a,b){ return (b.last||0) - (a.last||0); });
 
-  var last24 = state.errors.filter(function(e){ return errTs(e) > Date.now() - 86400000; })
+  var last24 = errReal().filter(function(e){ return errTs(e) > Date.now() - 86400000; })
                            .reduce(function(a,e){ return a + e.count; }, 0);
+  var realCount = errReal().length, selfCount = state.errors.length - realCount;
   var head = '<div class="grid grid--stats" style="margin-bottom:14px">'
     + '<div class="stat"><div class="stat__num">' + groups.length + '</div><div class="stat__label">خطأ مميّز معروض</div></div>'
-    + '<div class="stat"><div class="stat__num">' + state.errors.length + '</div><div class="stat__label">مستند خطأ على السيرفر</div></div>'
-    + '<div class="stat"><div class="stat__num">' + last24 + '</div><div class="stat__label">تكرار آخر 24 ساعة</div></div>'
+    + '<div class="stat"><div class="stat__num">' + realCount + '</div><div class="stat__label">خطأ حقيقي على السيرفر</div></div>'
+    + '<div class="stat"><div class="stat__num">' + last24 + '</div><div class="stat__label">تكرار آخر 24 ساعة (حقيقي)</div></div>'
     + '<div class="stat"><div class="stat__num">' + qAffectedAll() + '</div><div class="stat__label">جهاز متأثر (من installId)</div></div>'
     + '</div>'
     + qTopErrors(groups)
+    + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+    + [['real','أخطاء حقيقية'],['selftest','اختبارات'],['all','الكل']].map(function(d){
+        var on = errFilter.scope === d[0];
+        return '<button class="btn ' + (on ? '' : 'btn--ghost') + ' btn--sm" data-errscope="' + d[0] + '">' + d[1]
+          + (d[0] === 'selftest' && selfCount ? ' (' + selfCount + ')' : '') + '</button>'; }).join('')
+    + '<label style="display:flex;gap:8px;align-items:center;margin-inline-start:10px;min-height:40px">'
+    + '<input type="checkbox" id="err-latest"' + (errFilter.latestOnly ? ' checked' : '') + '>'
+    + '<span class="meta">آخر إصدار منشور فقط' + (errLive && errLive.version ? ' (' + esc(errLive.version) + ')' : '') + '</span></label>'
+    + '</div>'
     + '<div class="toolbar">'
     + '<input type="search" id="err-q" placeholder="بحث في الرسالة أو الشاشة" value="' + esc(errFilter.q) + '">'
     + '<select id="err-screen" style="width:auto"><option value="all">كل الشاشات</option>'
@@ -1107,14 +1649,16 @@ function renderErrors(){
     var stackRaw = (g.lastDoc && g.lastDoc.stack) ? String(g.lastDoc.stack) : '';
     var stackFrames = (stackRaw.match(/\bat\s+[\w$.<>]+\(/g) || []).length;
     var stackBadge = !stackRaw
-      ? '<div style="margin-top:6px"><span class="pill pill--warn">بدون stack</span> <span class="meta">الجهاز بعت الرسالة بس، من غير تتبع مكدس — دي كل اللي عندنا.</span></div>'
-      : (stackFrames === 0 ? '<div style="margin-top:6px"><span class="pill pill--warn">stack ناقص</span> <span class="meta">اللي رفع الخطأ مش بيبعت تتبع مكدس، فاللي تحت ده كل اللي وص.</span></div>' : '');
+      ? ' <span class="pill pill--warn" title="الجهاز بعت الرسالة بس، من غير تتبع مكدس">بدون stack</span>'
+      : (stackFrames === 0 ? ' <span class="pill pill--warn" title="اللي رفع الخطأ مش بيبعت تتبع مكدس">stack ناقص</span>' : '');
     var stack = stackRaw ? '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer;min-height:44px;display:flex;align-items:center">'
       + 'stack كامل · ' + stackRaw.length + ' حرف · ' + (stackRaw.split('\n').length) + ' سطر</summary>'
       + '<pre class="note" style="white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;margin-top:6px;font-size:11px;text-align:left;direction:ltr" dir="ltr">'
       + esc(stackRaw).replace(/\t/g,'  ') + '</pre></details>' : '';
     var dev = (g.lastDoc && (g.lastDoc.device || g.lastDoc.device_id)) ? '<div class="meta" dir="ltr">'
       + esc(g.lastDoc.device || g.lastDoc.device_id || '') + '</div>' : '';
+    var stale = errStaleVersions();
+    var stalePill = stale[g.version] ? ' <span class="pill pill--seen" title="نسخة أقدم من آخر إصدارين">منتهي — نسخة أقدم</span>' : '';
     return '<tr><td style="min-width:260px"><strong style="font-weight:600">' + esc(g.message) + '</strong>'
       + '<div class="meta">' + esc(g.screen) + ' · <span dir="ltr">' + esc(g.version) + '</span>'
       + ' · أجهزة متأثرة: <strong>' + qAffectedCount(g) + '</strong>'
@@ -1123,7 +1667,7 @@ function renderErrors(){
       + '<td class="num">' + esc(g.count) + '</td>'
       + '<td class="num"><span dir="ltr">' + esc(fmtNum(g.first)) + '</span></td>'
       + '<td class="num"><span dir="ltr">' + esc(fmtNum(g.last)) + '</span></td>'
-      + '<td><span class="pill pill--' + cls + '">' + label + '</span></td>'
+      + '<td><span class="pill pill--' + cls + '">' + label + '</span>' + stalePill + '</td>'
       + '<td style="white-space:nowrap">'
       + '<button class="btn btn--ghost btn--sm" data-errcopy="' + gi + '">انسخ التفاصيل</button> '
       + (g.status === 'done'
@@ -1139,7 +1683,11 @@ function renderErrors(){
   bindErrFilters();
 }
 function bindErrFilters(){
-  var q = $('err-q'), v = $('err-version'), d = $('err-days'), st = $('err-status'), k = $('err-kind'), sc = $('err-screen');
+  var q = $('err-q'), v = $('err-version'), d = $('err-days'), st = $('err-status'), k = $('err-kind'), sc = $('err-screen'), lt = $('err-latest');
+  if(lt) lt.addEventListener('change', function(){ errFilter.latestOnly = lt.checked; renderErrors(); });
+  document.querySelectorAll('[data-errscope]').forEach(function(b){
+    b.addEventListener('click', function(){ errFilter.scope = b.getAttribute('data-errscope'); renderErrors(); });
+  });
   if(sc) sc.addEventListener('change', function(){ errFilter.screen = sc.value; renderErrors(); });
   if(k) k.addEventListener('change', function(){ errFilter.kind = k.value; renderErrors(); });
   if(q) q.addEventListener('input', function(){ errFilter.q = q.value; renderErrors(); });
@@ -1174,7 +1722,11 @@ function normDevice(o){
     opens: (o.opens == null ? '' : o.opens),
     lang: o.lang || '',
     install_id: o.install_id || o.installId || o._id,
-    uid: o.uid || ''
+    uid: o.uid || '',
+    notifPerm: o.notifPerm || o.notif_perm || '',
+    exactAlarms: (o.exactAlarms === true || o.exact_alarms === true) ? true : ((o.exactAlarms === false || o.exact_alarms === false) ? false : null),
+    batteryOpt: (o.batteryOpt === true || o.battery_opt === true) ? true : ((o.batteryOpt === false || o.battery_opt === false) ? false : null),
+    permsAt: msOf(o.permsAt || o.perms_at)
   };
 }
 
@@ -1319,26 +1871,91 @@ function loadConfigMeta(){
 }
 function loadDevices(){
   markLoading($('dev-table'));
-  fsList('installs', 300).then(function(docs){
-    state.devices = docs.map(function(doc){
+  devWarn = '';
+  Promise.all([fsList('installs', 300), fsList('devices', 300).catch(function(e){ devWarn = 'قائمة الأجهزة (devices) ماتحمّلتش: ' + ((e && e.message) ? e.message : String(e)) + ' — عمود التوكن ناقص.'; return []; })]).then(function(res){
+    var inst = res[0] || [], devs = res[1] || [];
+    var byId = {};
+    devs.forEach(function(doc){
       var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
       Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
-      return normDevice(o);
+      byId[o.installId || o.install_id || o._id] = o;
     });
+    state.pushDevices = devs.map(function(doc){
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+    loaded.pushDevices = true;
+    state.devices = inst.map(function(doc){
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      var extra = byId[o.install_id || o._id] || {};
+      var merged = {};
+      Object.keys(extra).forEach(function(k){ merged[k] = extra[k]; });
+      Object.keys(o).forEach(function(k){ merged[k] = o[k]; });
+      return normDevice(merged);
+    });
+    loaded.devices = true;
     renderDevices(); renderStats(); renderVersions();
+    if(devWarn){ var dt = $('dev-table'); if(dt) dt.innerHTML = warnNote(devWarn) + dt.innerHTML; }
     if(typeof renderUsers === 'function' && users.length) renderUsers();
     if($('pane-notify') && !$('pane-notify').classList.contains('hidden')){ notifyOptions(); renderNotifyReach(); }
     if($('pane-announce') && !$('pane-announce').classList.contains('hidden')){}
-  }).catch(function(e){ showFail($('dev-table'), 'devices', e); renderStats(); renderVersions(); });
+  }).catch(function(e){ loaded.devices = true; showFail($('dev-table'), 'devices', e); renderStats(); renderVersions(); });
 }
 var devSort = {key:'lastActiveAt', dir:-1};
+function devPerm(v, kind){
+  if(kind === 'notif'){
+    if(v === true) return ['مسموحة','pill--done'];
+    if(v === false) return ['مقفولة','pill--bad'];
+    return ['مش متبعتة','pill--seen'];
+  }
+  if(v === true) return ['مسموح','pill--done'];
+  if(v === false) return ['ممنوع','pill--bad'];
+  return ['مش متبعتة','pill--seen'];
+}
+function devOptions(key){
+  var seen = {};
+  state.devices.forEach(function(d){ if(d[key] && d[key] !== '—') seen[d[key]] = 1; });
+  return Object.keys(seen).sort();
+}
+function fillDevFilters(){
+  var v = $('dev-f-version'), a = $('dev-f-android');
+  if(v){
+    var cur = v.value;
+    v.innerHTML = '<option value="">كل الإصدارات</option>' + devOptions('version').map(function(x){
+      return '<option value="' + esc(x) + '">' + esc(x) + '</option>';
+    }).join('');
+    v.value = cur;
+  }
+  if(a){
+    var cur2 = a.value;
+    a.innerHTML = '<option value="">كل أندرويد</option>' + devOptions('android').map(function(x){
+      return '<option value="' + esc(x) + '">' + esc(x) + '</option>';
+    }).join('');
+    a.value = cur2;
+  }
+}
 function renderDevices(){
   var q = ($('dev-search').value||'').trim().toLowerCase();
+  fillDevFilters();
   if(!state.devices.length){
     $('dev-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش جهاز سجّل نفسه على السيرفر لحد الآن. التطبيق بيكتب صف في مجموعة installs أول ما يتسطّب ويفتح.');
     return;
   }
+  var fVer = ($('dev-f-version') && $('dev-f-version').value) || '';
+  var fAnd = ($('dev-f-android') && $('dev-f-android').value) || '';
+  var fAcc = ($('dev-f-account') && $('dev-f-account').value) || '';
+  var fPerm = ($('dev-f-perm') && $('dev-f-perm').value) || '';
   var rows = state.devices.filter(function(d){
+    if(fVer && String(d.version) !== fVer) return false;
+    if(fAnd && String(d.android) !== fAnd) return false;
+    if(fAcc === 'yes' && !d.uid) return false;
+    if(fAcc === 'no' && d.uid) return false;
+    if(fPerm === 'missing' && d.notifPerm !== '' && d.exactAlarms !== null && d.batteryOpt !== null) return false;
+    if(fPerm === 'notif-no' && d.notifications !== false) return false;
+    if(fPerm === 'alarm-no' && d.exactAlarms !== false) return false;
+    if(fPerm === 'battery-no' && d.batteryOpt !== false) return false;
     if(!q) return true;
     return [d.device, d.version, d.android, d.install_id, d.uid, d.lang].join(' ').toLowerCase().indexOf(q) !== -1;
   });
@@ -1351,23 +1968,32 @@ function renderDevices(){
     return (x > y ? 1 : -1) * devSort.dir;
   });
   var body = rows.map(function(d){
+    var nP = devPerm(d.notifications, 'notif');
+    var aP = devPerm(d.exactAlarms, 'alarm');
+    var bP = devPerm(d.batteryOpt, 'battery');
     return '<tr><td dir="auto">' + esc(d.device) + '</td>'
       + '<td class="num">' + esc(d.android) + '</td>'
       + '<td class="num" dir="ltr">' + esc(d.version) + (d.versionCode !== '' ? ' <span class="meta">(' + esc(d.versionCode) + ')</span>' : '') + '</td>'
-      + '<td class="num">' + esc(d.opens === '' ? '—' : d.opens) + '</td>'
-      + '<td>' + (d.notifications ? 'مسموحة' : 'مقفولة') + '</td>'
+      + '<td class="num">' + esc(d.firstSeen ? fmtDate(d.firstSeen) : '—') + '</td>'
       + '<td class="num">' + esc(d.lastActiveAt ? fmtDate(d.lastActiveAt) : '—') + '</td>'
+      + '<td class="num">' + esc(d.opens === '' ? '—' : d.opens) + '</td>'
+      + '<td class="meta" dir="ltr" style="word-break:break-all">' + (d.uid ? esc(d.uid) : '<span class="meta">بدون حساب</span>') + '</td>'
+      + '<td><span class="pill ' + nP[1] + '" title="إشعارات التطبيق">' + (d.notifications === true ? 'إشعارات ✓' : 'إشعارات ✕') + '</span> '
+      + '<span class="pill ' + (d.notifPerm ? (d.notifPerm === 'granted' ? 'pill--done' : 'pill--bad') : 'pill--seen') + '" title="إذن إشعارات النظام">' + (d.notifPerm ? (d.notifPerm === 'granted' ? 'إذن ✓' : (d.notifPerm === 'denied' ? 'إذن ✕' : esc(d.notifPerm))) : 'إذن —') + '</span> '
+      + '<span class="pill ' + aP[1] + '" title="منبهات دقيقة">' + (d.exactAlarms === true ? 'منبهات ✓' : (d.exactAlarms === false ? 'منبهات ✕' : 'منبهات —')) + '</span> '
+      + '<span class="pill ' + bP[1] + '" title="استثناء البطارية">' + (d.batteryOpt === true ? 'بطارية ✓' : (d.batteryOpt === false ? 'بطارية ✕' : 'بطارية —')) + '</span></td>'
       + '<td class="meta" style="word-break:break-all" dir="ltr">' + esc(d.install_id) + '</td></tr>';
   }).join('');
   $('dev-table').innerHTML = '<div class="tw"><table><thead><tr>'
     + '<th data-sort="device">الجهاز</th><th data-sort="android">أندرويد</th><th data-sort="version">الإصدار</th>'
-    + '<th data-sort="opens">الفتحات</th><th>الإشعارات</th><th data-sort="lastActiveAt">آخر نشاط</th><th>install_id</th>'
+    + '<th data-sort="firstSeen">أول ظهور</th><th data-sort="lastActiveAt">آخر نشاط</th><th data-sort="opens">الفتحات</th>'
+    + '<th>الحساب</th><th>الصلاحيات</th><th>install_id</th>'
     + '</tr></thead><tbody>' + body + '</tbody></table></div>'
-    + '<p class="meta" style="margin-top:8px">' + rows.length + ' من ' + state.devices.length + ' جهاز (من مجموعة <code dir="ltr">installs</code>).</p>';
+    + '<p class="meta" style="margin-top:8px">' + rows.length + ' من ' + state.devices.length + ' جهاز (installs + devices مدمجين على install_id). «إشعارات التطبيق» = تفضيل المستخدم جوه التطبيق. «مش متبعت/مش متبعتة» معناها إن التطبيق لسه مبيبعتش الحقل ده — مش إنها مرفوضة. ربط الجهاز بحساب محتاج التطبيق يبعت uid في devices.</p>';
 }
 function exportCsv(){
   if(!state.devices.length){ alert('مفيش بيانات لسه.'); return; }
-  var cols = ['device','android','version','versionCode','opens','notifications','lastActiveAt','firstSeen','lang','install_id'];
+  var cols = ['device','android','version','versionCode','firstSeen','lastActiveAt','opens','lang','uid','notifications','notifPerm','exactAlarms','batteryOpt','install_id'];
   var lines = [cols.join(',')].concat(state.devices.map(function(d){
     return cols.map(function(c){ var v = d[c]==null?'':String(d[c]); return '"' + v.replace(/"/g,'""') + '"'; }).join(',');
   }));
@@ -1387,26 +2013,40 @@ function renderStats(){
   function card(num, label, isEmpty){
     return '<div class="stat"><div class="stat__num'+(isEmpty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>';
   }
+  function scard(isLoaded, num, label, isEmpty){
+    if(!isLoaded) return statLoading(label);
+    return card(num, label, isEmpty);
+  }
+  var devCount = (state.pushDevices || []).length;
+  var devLoaded = loaded.pushDevices || loaded.devices;
   $('stats').innerHTML =
-    card(devices.length? String(devices.length) : 'مفيش بيانات لسه', 'جهاز مسجّل', !devices.length)
-    + card(devices.length? String(activeToday) : 'مفيش بيانات لسه', 'نشط النهارده', !devices.length)
-    + card(Object.keys(vers).length? String(Object.keys(vers).length) : 'مفيش بيانات لسه', 'إصدار مستخدم', !Object.keys(vers).length)
-    + card(state.suggestions.length? String(newSug) : 'مفيش بيانات لسه', 'اقتراح جديد', !state.suggestions.length)
-    + card(state.errors.length? String(state.errors.length) : 'مفيش بيانات لسه', 'خطأ مسجّل', !state.errors.length);
+    scard(devLoaded, devCount? String(devCount) : 'مفيش بيانات لسه', 'جهاز مسجّل (devices)', !devCount)
+    + scard(loaded.devices, devices.length? String(devices.length) : 'مفيش بيانات لسه', 'تثبيت مسجّل (installs)', !devices.length)
+    + scard(loaded.devices, devices.length? String(activeToday) : 'مفيش بيانات لسه', 'نشط النهارده', !devices.length)
+    + scard(loaded.devices, Object.keys(vers).length? String(Object.keys(vers).length) : 'مفيش بيانات لسه', 'إصدار مستخدم', !Object.keys(vers).length)
+    + scard(loaded.suggestions, state.suggestions.length? String(newSug) : 'مفيش بيانات لسه', 'اقتراح جديد', !state.suggestions.length)
+    + scard(loaded.errors, state.errors.length? String(state.errors.length) : 'مفيش بيانات لسه', 'خطأ مسجّل', !state.errors.length);
 
   var acts = [];
   devices.forEach(function(d){ if(d.lastActiveAt||d.updatedAt) acts.push({at:d.lastActiveAt||d.updatedAt, what:'جهاز: '+(d.device||'—')}); });
   state.suggestions.forEach(function(s){ if(s.createdAt) acts.push({at:s.createdAt, what:'اقتراح: '+String(s.text||'').slice(0,60)}); });
   state.errors.forEach(function(e){ if(e.lastSeen) acts.push({at:e.lastSeen, what:'خطأ: '+String(e.message||'').slice(0,60)}); });
   acts.sort(function(a,b){ return new Date(b.at)-new Date(a.at); });
-  $('activity').innerHTML = acts.length
-    ? acts.slice(0,8).map(function(a){ return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span>'+esc(a.what)+'</span><span class="meta">'+esc(fmtDate(a.at))+'</span></div>'; }).join('')
-    : emptyState('مفيش بيانات لسه','مفيش نشاط مسجّل على السيرفر.');
+  $('activity').innerHTML = (!loaded.devices || !loaded.errors || !loaded.suggestions)
+    ? loadingBlock('بيحمّل آخر النشاط…')
+    : (acts.length
+        ? acts.slice(0,8).map(function(a){ return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span>'+esc(a.what)+'</span><span class="meta">'+esc(fmtDate(a.at))+'</span></div>'; }).join('')
+        : emptyState('مفيش بيانات لسه','مفيش نشاط مسجّل على السيرفر.'));
   renderQuality();
 }
 function renderQuality(){
   var qEl = $('ov-quality'), tEl = $('ov-quality-table');
   if(!qEl || !tEl) return;
+  if(!loaded.devices || !loaded.errors){
+    qEl.innerHTML = loadingBlock('بيحمّل أرقام الجودة…');
+    tEl.innerHTML = loadingBlock('بيحمّل جدول الجودة…');
+    return;
+  }
   var devices = state.devices || [], errors = state.errors || [];
   var total = devices.length;
   var affAll = {};
@@ -1439,7 +2079,10 @@ function renderQuality(){
   tEl.innerHTML = '<div class="tw"><table><thead><tr><th>الإصدار</th><th>أجهزة</th><th>أجهزة بعتت خطأ</th><th>أخطاء (تكرار)</th><th>نسبة سليمة</th></tr></thead><tbody>'
     + rows.map(function(r){
         var under = (minV != null && Number(r.code) && Number(r.code) < minV);
-        return '<tr><td><span dir="ltr">' + esc(r.version) + '</span> <span class="meta" dir="ltr">(' + esc(r.code) + ')</span>'
+        var codeKnown = (r.code !== '' && r.code != null && String(r.code) !== String(r.version));
+        return '<tr><td><span dir="ltr">' + esc(r.version) + '</span> '
+          + (codeKnown ? '<span class="meta" dir="ltr">(' + esc(r.code) + ')</span>'
+                       : '<span class="pill pill--warn" title="مستندات قديمة مش بتسجّل versionCode، فمش ممكن نعرف الكود">كود النسخة مش مسجّل</span>')
           + (under ? ' <span class="pill pill--warn">تحت الحد الأدنى</span>' : '') + '</td>'
           + '<td class="num">' + r.devices + '</td><td class="num">' + r.affected + '</td><td class="num">' + r.errs + '</td>'
           + '<td class="num">' + qPct(r.cleanRate) + '</td></tr>';
@@ -1527,8 +2170,8 @@ function renderNotifyTokens(){
   var why = $('n-send-why');
   if(why){
     why.innerHTML = withToken
-      ? 'الإرسال الفوري مقفول لحد ما المُرسل يقبل قائمة توكنات — الشكل الحالي بياخد <span dir="ltr">{title, body}</span> وبيبعت للجميع بس. الرسالة اللي بتحفظها هنا بتتخزن كرسالة جاهزة ومستنية إصدار 1.2.0.'
-      : 'الإرسال الفوري مقفول: مفيش أي توكن إشعارات متسجّل — مجموعة <span dir="ltr">devices</span> فاضية، يعني التطبيق ما سجّلش توكن لسه. الرسالة اللي بتحفظه هنا بتتخزن كرسالة جاهزة ومستنية إصدار 1.2.0.';
+      ? 'الزرار مش مفعّل: المُرسل بياخد <span dir="ltr">{title, body}</span> وبيبعت لمجموعة <span dir="ltr">all</span> — مش لقائمة توكنات. الشريحة المختارة فوق للمعاينة والحساب بس. الرسالة اللي بتحفظها هنا بتتخزن كرسالة جاهزة في <span dir="ltr">announcements</span>.'
+      : 'مفيش جهاز مسجّل توكن إشعارات في <span dir="ltr">devices</span>، فمفيش حد هيوصله إشعار. الرسالة اللي بتحفظها هنا بتتخزن كرسالة جاهزة في <span dir="ltr">announcements</span>.';
   }
 }
 function renderNotifyReach(){
@@ -1545,13 +2188,13 @@ function saveTargetedMessage(){
   var now = Date.now(), m = notifyMatch(), toks = notifyTokens();
   $('send-note').textContent = 'بيتحفظ…';
   fsAdd('announcements', {
-    title:title, text:text, active:false, status:'pending-release',
+    title:title, text:text, active:false, status:'draft', date:'',
     target_version:nTarget.version||'', target_model:nTarget.model||'',
     target_android:nTarget.android||'', target_lang:nTarget.lang||'',
     target_count:m.length, token_count:toks.length, created_at:now, updated_at:now, created_by:(session.email||'')
   }).then(function(){
-    audit('announce.save', title || text.slice(0,40), 'مستهدفة · '+m.length+' جهاز · '+toks.length+' توكن');
-    $('send-note').textContent = 'اتحفظت كرسالة جاهزة (مستنية 1.2.0).';
+    audit('announce.save', title || text.slice(0,40), 'مسودة · '+m.length+' جهاز · '+toks.length+' توكن');
+    $('send-note').textContent = 'اتحفظت كمسودة — مش ظاهرة في التطبيق. للنشر: تاب «الإعلانات» ← زرار «نشر».';
     $('n-title').value = ''; $('n-body').value = ''; updatePreview();
     loadAnnouncements();
   }).catch(function(e){ $('send-note').textContent = 'الحفظ ماحصلش: ' + e.message; });
@@ -1561,10 +2204,11 @@ function sendNotification(){
   if(!title && !body){ $('send-note').textContent = 'اكتب عنوان أو نص.'; return; }
   var ok = window.confirm('الإشعار ده هيروح لكل الأجهزة المتسطّبة.\n\nالعنوان: ' + (title||'—') + '\nالنص: ' + (body||'—') + '\n\nأرسل؟');
   if(!ok) return;
+  if(!session.token){ $('send-note').textContent = 'الجلسة انتهت. سجّل دخول تاني وبعدها ابعت.'; return; }
   $('send-note').textContent = 'بيبعت…';
   $('send-raw').classList.add('hidden');
   fetch(CONFIG.senderUrl,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({title:title,body:body})})
+    body: JSON.stringify({title:title,body:body,token:session.token})})
     .then(function(r){ return r.text(); })
     .then(function(text){
       var looksHtml = /^\s*</.test(text||'');
@@ -1578,7 +2222,8 @@ function sendNotification(){
       try{ data = JSON.parse(text); }catch(e){ data = {ok:false, fcm:text}; }
       var fcmName = '';
       try{ fcmName = JSON.parse(data.fcm||'{}').name || ''; }catch(e){ fcmName = ''; }
-      $('send-note').innerHTML = data.ok ? '<span class="ok">تم الإرسال</span>' : '<span class="bad">الإرسال ماحصلش</span>';
+      $('send-note').innerHTML = data.ok ? '<span class="ok">تم الإرسال</span>'
+        : '<span class="bad">الإرسال ماحصلش</span>' + (data.error ? ' <span class="meta">'+esc(data.error)+'</span>' : '');
       $('send-raw').textContent = text;
       $('send-raw').classList.remove('hidden');
       audit('notify.send', 'كل الأجهزة', (title || '') + (data.ok ? ' · تم' : ' · فشل'));
@@ -1589,7 +2234,7 @@ function sendNotification(){
         loadSent();
       }).catch(function(e){
         state.sent.unshift(entry);
-        renderSent('مفيش بيانات لسه: مفيش collection اسمها notifications_log (أو القواعد رافضة الكتابة: '+e.message+'). السجل هنا مؤقت في الصفحة دي بس.');
+        renderSent('الكتابة في notifications_log اترفضت ('+e.message+'). السجل هنا مؤقت في الصفحة دي بس، ومش محفوظ على السيرفر.');
       });
     }).catch(function(e){ $('send-note').innerHTML = '<span class="bad">مشكلة شبكة: '+esc(e.message)+'</span>'; });
 }
@@ -1603,7 +2248,7 @@ function loadSent(){
     renderSent();
   }).catch(function(){
     state.sent = state.sent.filter(function(x){ return !x._id; });
-    renderSent('مفيش بيانات لسه: مفيش collection اسمها notifications_log على السيرفر، فالسجل هنا مؤقت في الصفحة دي بس. لو عايزه دائم، التطبيق/المرسل لازم يسجّل كل إرسال فيه.');
+    renderSent('تعذّرت قراءة notifications_log من السيرفر، فالسجل هنا مؤقت في الصفحة دي بس.');
   });
 }
 function renderSent(note){
@@ -1620,73 +2265,151 @@ function renderSent(note){
   $('sent-list').innerHTML = html;
 }
 
-function loadMessage(){
-  fsFetch(FS + '/messages/current',{headers:authHeaders()})
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){
-      if(!d){ $('m-note').textContent = 'مفيش رسالة محفوظة.'; return; }
-      var f = d.fields || {};
-      $('m-text').value = val(f.text) || '';
-      $('m-note').textContent = val(f.active)===true ? 'الرسالة شغالة دلوقتي.' : 'الرسالة متوقفة.';
-    }).catch(function(){ $('m-note').textContent = 'مش قادر أقرأ الرسالة.'; });
-}
-function saveMessage(active){
-  var text = $('m-text').value.trim();
-  if(active && !text){ $('m-note').textContent = 'اكتب نص الرسالة الأول.'; return; }
-  var fields = {text:text, id:String(Date.now()), active:!!active};
-  fsPatch('messages/current', fields).then(function(){
-    audit('message.save', 'messages/current', active ? 'تشغيل' : 'إيقاف');
-    $('m-note').textContent = active ? 'اتحفظت وهتظهر في التطبيق.' : 'اتقفلت.';
-  }).catch(function(){
-    var body = {fields:{text:{stringValue:text},id:{stringValue:String(Date.now())},active:{booleanValue:!!active}}};
-    fsFetch(FS + '/messages?documentId=current',{method:'POST',headers:authHeaders(),body:JSON.stringify(body)})
-      .then(function(r){ $('m-note').textContent = r.ok ? (active?'اتحفظت وهتظهر في التطبيق.':'اتقفلت.') : 'الحفظ ماحصلش: '+r.status; })
-      .catch(function(e){ $('m-note').textContent = 'مشكلة شبكة: '+e.message; });
-  });
-}
-
 /* ====== announcements ====== */
 var announcements = [];
 function loadAnnouncements(){
   markLoading($('a-list'));
   fsQuery('announcements','created_at',50).then(function(rows){
-    announcements = rows;
+    announcements = rows || [];
+    loaded.announcements = true;
     renderAnnouncements();
-  }).catch(function(e){ showFail($('a-list'), 'announce', e); });
+    renderActiveAnnouncement();
+  }).catch(function(e){ loaded.announcements = true; showFail($('a-list'), 'announce', e); renderActiveAnnouncement(); });
+}
+function renderActiveAnnouncement(){
+  var el = $('a-active'); if(!el) return;
+  if(!loaded.announcements){ el.innerHTML = loadingBlock('بيحمّل حالة الرسالة…'); return; }
+  var act = annLiveList();
+  if(!act.length){
+    el.innerHTML = emptyState('مفيش رسالة ظاهرة','مفيش أي رسالة مؤهلة دلوقتي (نافذة الوقت + مش موقوفة يدويًا)، فمفيش بانر بيظهر للمستخدمين.');
+    return;
+  }
+  var a = act[0];
+  var targeted = !!(a.target_version || a.target_model || a.target_android || a.target_lang);
+  el.innerHTML = '<div class="item"><div class="row" style="justify-content:space-between"><strong class="kufi">'+esc(a.title||'(بدون عنوان)')+'</strong><span class="pill pill--done">نشطة</span></div>'
+    + '<p>'+esc(a.text||'')+'</p>'
+    + '<p class="meta">التطبيق بيعرض عنوان ثابت «رسالة من مطوّر التطبيق» وبعدين النص ده · تاريخ النشر: '+esc(a.date?fmtDate(a.date):'—')+'</p>'
+    + '<p class="meta">الاستهداف المسجّل: '+esc(targeted?'محدّد':'كل الأجهزة')+' — <strong>التطبيق الحالي (1.5.6) مش بيقرا شروط الاستهداف خالص</strong> (مفيش target_version ولا ما يشبهه في كود التطبيق)، فالرسالة النشطة بتوصل لكل الأجهزة. الحقول دي للسجل بس.</p></div>';
+}
+function setAnnouncementActive(id, on){
+  var patch = {active: !!on, updated_at: Date.now()};
+  if(on) patch.date = new Date().toISOString();
+  if(!on) patch.status = 'paused';
+  fsPatch('announcements/'+id, patch).then(function(){
+    audit(on ? 'announce.publish' : 'announce.pause', id, '');
+    loadAnnouncements();
+  }).catch(function(e){ alert('التحديث ماحصلش: ' + e.message); });
+}
+var annEd = '';
+// قواعد التطبيق (متحققة من كود 1.5.6 — assets/mushaf.html): ١) active=false = إيقاف يدوي، مفيش عرض مهما كانت النافذة · غيابه = true
+//                        ٢) النافذة: يظهر بس لو startAt <= now <= endAt (endAt=0 = مفتوحة)
+//                        ٣) لو أكتر من واحدة مؤهلة: اللي startAt بتاعها أحدث هي اللي بتظهر
+function annWindow(a){
+  var now = Date.now();
+  var st = Number(a.startAt || a.start_at || 0), en = Number(a.endAt || a.end_at || 0);
+  var stopped = (a.active === false);
+  var live = !stopped && !!a.text && (!st || now >= st) && (!en || now <= en);
+  return {st: st, en: en, stopped: stopped, live: live};
+}
+function annPill(a, isWinner){
+  var w = annWindow(a);
+  if(w.stopped) return '<span class="pill pill--seen">موقوفة يدويًا — مش ظاهرة</span>';
+  if(w.st && Date.now() < w.st) return '<span class="pill pill--warn">مجدولة — تبدأ ' + esc(fmtDate(w.st)) + '</span>';
+  if(w.en && Date.now() > w.en) return '<span class="pill pill--seen">عدّت نهايتها ' + esc(fmtDate(w.en)) + '</span>';
+  if(isWinner === false) return '<span class="pill pill--seen">مؤهلة — بس مش اللي بتظهر</span>';
+  return '<span class="pill pill--done">ظاهرة دلوقتي</span>';
+}
+function annLiveList(){
+  return announcements.filter(function(a){ return annWindow(a).live; })
+    .sort(function(a, b){
+      var sa = Number(a.startAt || a.start_at || 0), sb = Number(b.startAt || b.start_at || 0);
+      if(sb !== sa) return sb - sa;
+      return Number(b.created_at || 0) - Number(a.created_at || 0);
+    });
 }
 function renderAnnouncements(){
-  if(!announcements.length){ $('a-list').innerHTML = emptyState('مفيش بيانات لسه','مفيش رسائل محفوظة. بتتحفظ من تاب «الإشعارات» بزر «حفظ كرسالة جاهزة» بعد ما تختار الاستهداف — وبتظهر للتطبيق من إصدار 1.2.0.'); return; }
-  $('a-list').innerHTML = announcements.map(function(a){
-    var pending = a.status === 'pending-release';
-    var pill = pending ? '<span class="pill pill--warn">مستنية إصدار 1.2.0</span>'
-      : (a.active===true ? '<span class="pill pill--done">نشط</span>' : '<span class="pill pill--seen">متوقف</span>');
+  var box = $('a-list'); if(!box) return;
+  if(!announcements.length){
+    box.innerHTML = emptyState('مفيش بيانات لسه','مفيش رسائل محفوظة. بتتحفظ من تاب «الإشعارات» بزر «حفظ كرسالة جاهزة» بعد ما تختار الاستهداف.');
+    return;
+  }
+  var live = annLiveList();
+  var stopped = announcements.filter(function(a){ return annWindow(a).stopped; });
+  var banner = '<div class="note" style="border-color:#e8d9a8;background:#fdf6e6;margin-bottom:12px">'
+    + (live.length
+        ? ('<strong>الظاهر على الأجهزة دلوقتي:</strong> ' + esc(live[0].title || '(بدون عنوان)')
+           + (live.length > 1 ? (' — و' + (live.length - 1) + ' رسالة تانية مؤهلة، بس الأحدث بدايةً هي اللي بتظهر') : ''))
+        : '<strong>مفيش رسالة ظاهرة دلوقتي</strong> — مفيش رسالة مؤهلة (نافذة + غير موقوفة) في اللحظة دي.')
+    + (stopped.length ? (' · <strong>' + stopped.length + '</strong> موقوفة يدويًا') : '')
+    + '<div class="meta" style="margin-top:6px">الحساب كده: <code dir="ltr">active=false</code> = إيقاف يدوي مهما كانت النافذة · الظهور جوه <code dir="ltr">startAt</code> ← <code dir="ltr">endAt</code> · لو أكتر من واحدة مؤهلة، الأحدث <code dir="ltr">startAt</code> بتفوز. <code dir="ltr">startAt</code> و<code dir="ltr">endAt</code> لازم يكونوا <strong>أرقام milliseconds</strong> — لو اتكتبوا timestamp، التطبيق بيقراهم صفر والنافذة بتتلغي. ده من كود التطبيق 1.5.6.</div></div>';
+  var winId = live.length ? live[0]._id : null;
+  box.innerHTML = banner + announcements.map(function(a){
+    var w = annWindow(a);
     var tgt = [];
-    if(a.target_version) tgt.push('نسخة '+a.target_version);
-    if(a.target_model) tgt.push('موديل '+a.target_model);
-    if(a.target_android) tgt.push('أندرويد '+a.target_android);
-    if(a.target_lang) tgt.push('لغة '+a.target_lang);
+    if(a.target_version) tgt.push('نسخة ' + a.target_version);
+    if(a.target_model) tgt.push('موديل ' + a.target_model);
+    if(a.target_android) tgt.push('أندرويد ' + a.target_android);
+    if(a.target_lang) tgt.push('لغة ' + a.target_lang);
     var tgtLine = tgt.length
-      ? 'الاستهداف: '+esc(tgt.join(' · '))+(a.target_count!=null?(' · '+esc(a.target_count)+' جهاز وقت الحفظ'):'')
+      ? 'الاستهداف المسجّل: ' + esc(tgt.join(' · ')) + (a.target_count != null ? (' · ' + esc(a.target_count) + ' جهاز وقت الحفظ') : '')
       : 'الاستهداف: كل الأجهزة';
-    if(a.token_count!=null) tgtLine += ' · '+esc(a.token_count)+' جهاز ليه توكن';
-    var act = pending
-      ? '<span class="meta">هتظهر في التطبيق بعد إصدار 1.2.0.</span>'
-      : (a.active===true ? '<span class="meta">ظاهرة في التطبيق دلوقتي.</span>' : '<span class="meta">متوقفة.</span>');
+    if(a.token_count != null) tgtLine += ' · ' + esc(a.token_count) + ' جهاز ليه توكن';
+    var sched = (w.st || w.en)
+      ? ('النافذة: ' + (w.st ? esc(fmtDate(w.st)) : 'من غير بداية') + ' ← ' + (w.en ? esc(fmtDate(w.en)) : 'من غير نهاية'))
+      : 'مفيش نافذة وقت محدّدة';
+    var editor = '';
+    if(annEd === a._id){
+      editor = '<div class="note" style="margin-top:8px">'
+        + '<label class="meta" style="display:block;margin-bottom:4px">العنوان</label>'
+        + '<input type="text" id="ae-title" value="' + esc(a.title || '') + '" style="width:100%;margin-bottom:8px">'
+        + '<label class="meta" style="display:block;margin-bottom:4px">النص</label>'
+        + '<textarea id="ae-text" rows="3" style="width:100%;margin-bottom:8px">' + esc(a.text || '') + '</textarea>'
+        + '<div class="row" style="gap:8px;flex-wrap:wrap">'
+        + '<div><label class="meta" style="display:block;margin-bottom:4px">تبدأ</label><input type="datetime-local" id="ae-start" value="' + esc(dtLocal(w.st)) + '"></div>'
+        + '<div><label class="meta" style="display:block;margin-bottom:4px">تنتهي</label><input type="datetime-local" id="ae-end" value="' + esc(dtLocal(w.en)) + '"></div>'
+        + '</div>'
+        + '<div class="row" style="margin-top:10px;gap:8px">'
+        + '<button class="btn btn--sm" data-asave="' + esc(a._id) + '">حفظ التعديل</button>'
+        + '<button class="btn btn--ghost btn--sm" data-acancel="1">إلغاء</button>'
+        + '</div>'
+        + '<p class="meta" style="margin-top:6px">النافذة (<span dir="ltr">startAt</span> / <span dir="ltr">endAt</span>) بتحدد إمتى تظهر. «الإيقاف اليدوي» فوق هو مفتاح الطوارئ: بيخفي الرسالة فورًا مهما كانت النافذة. سيب <span dir="ltr">endAt</span> فاضي = مفتوحة بلا نهاية.</p>'
+        + '</div>';
+    }
     return '<div class="item"><div class="row" style="justify-content:space-between">'
-      + '<strong class="kufi">'+esc(a.title||'(بدون عنوان)')+'</strong>'
-      + pill + '</div>'
-      + '<p>'+esc(a.text||'')+'</p>'
-      + '<p class="meta">'+tgtLine+'</p>'
-      + '<p class="meta">اتعمل: '+esc(fmtDate(a.created_at))+' · اتحدّث: '+esc(fmtDate(a.updated_at))+'</p>'
-      + '<div class="row" style="margin-top:6px">'
-      + '<button class="btn btn--ghost btn--sm" data-aopen="'+esc(a._id)+'">افتح في شاشة الاستهداف</button>'
-      + '<button class="btn btn--ghost btn--sm" data-adel="'+esc(a._id)+'">حذف</button>'
-      + act
-      + '</div></div>';
+      + '<strong class="kufi">' + esc(a.title || '(بدون عنوان)') + '</strong>'
+      + annPill(a, winId ? (a._id === winId) : null) + '</div>'
+      + '<p>' + esc(a.text || '') + '</p>'
+      + '<p class="meta">' + tgtLine + '</p>'
+      + '<p class="meta">' + sched + '</p>'
+      + '<p class="meta">اتعمل: ' + esc(fmtDate(a.created_at)) + ' · اتحدّث: ' + esc(fmtDate(a.updated_at)) + '</p>'
+      + '<div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap">'
+      + (a.active === true
+          ? '<button class="btn btn--ghost btn--sm" data-aunpub="' + esc(a._id) + '">إيقاف يدوي</button>'
+          : '<button class="btn btn--ghost btn--sm" data-apub="' + esc(a._id) + '">إلغاء الإيقاف</button>')
+      + '<button class="btn btn--ghost btn--sm" data-aedit="' + esc(a._id) + '">' + (annEd === a._id ? 'إغلاق التعديل' : 'تعديل وجدولة') + '</button>'
+      + '<button class="btn btn--ghost btn--sm" data-adel="' + esc(a._id) + '">حذف</button>'
+      + '</div>'
+      + editor
+      + '</div>';
   }).join('');
 }
-function openAnnouncementInComposer(id){
-  var a = announcements.filter(function(x){ return x._id===id; })[0];
+function annSave(id){
+  var title = ($('ae-title') && $('ae-title').value || '').trim();
+  var text = ($('ae-text') && $('ae-text').value || '').trim();
+  var st = parseLocal($('ae-start') && $('ae-start').value);
+  var en = parseLocal($('ae-end') && $('ae-end').value);
+  if(!text){ alert('النص مطلوب.'); return; }
+  if(st && en && en <= st){ alert('وقت النهاية لازم يكون بعد البداية.'); return; }
+  fsPatch('announcements/' + id, {
+    title: title, text: text, startAt: st, endAt: en,
+    status: 'draft', updated_at: Date.now(), updated_by: (session.email || '')
+  }).then(function(){
+    audit('announce.edit', title || text.slice(0, 40), (st ? 'تبدأ ' + dtLocal(st) : 'بدون بداية') + ' · ' + (en ? 'تنتهي ' + dtLocal(en) : 'بدون نهاية'));
+    annEd = '';
+    loadAnnouncements();
+  }).catch(function(e){ alert('الحفظ ماحصلش: ' + e.message); });
+}
+function openAnnouncementInComposer(id){  var a = announcements.filter(function(x){ return x._id===id; })[0];
   if(!a) return;
   showPane('notify');
   $('n-title').value = a.title || '';
@@ -1716,8 +2439,10 @@ function loadUsers(){
   markLoading($('u-table'));
   fsQuery('users', null, 200).then(function(rows){
     users = rows;
+    loaded.users = true;
     renderUsers();
   }).catch(function(e){
+    loaded.users = true;
     showFail($('u-table'), 'users', e);
   });
 }
@@ -1813,6 +2538,11 @@ function qUserProgress(u){
 }
 function renderUsers(){
   var q = ($('u-search').value || '').trim().toLowerCase();
+  if(usersLoadErr){
+    var ut = $('u-table');
+    if(ut) ut.innerHTML = warnNote('قائمة المستخدمين (users) — ' + usersLoadErr);
+    return;
+  }
   if(!users.length){
     $('u-table').innerHTML = emptyState('مفيش بيانات لسه','مجموعة users فيها 0 مستند. السبب: التطبيق بيعمل حساب في Firebase Auth بس، ومش بيكتب مستند users/{uid} — فمفيش صف يظهر هنا. '+ 'عشان التاب ده يتملى، التطبيق لازم بعد نجاح التسجيل/الدخول يكتب users/{uid} بالحقول: uid · email · phone · name · created_at · last_login · version · versionCode · device. '+ 'وبعدها الأعمدة (آخر ظهور · الختمات · الصلوات · آخر ٢٠ حدث) هتتملى من installs + progress/{uid} + events.');
     return;
@@ -1844,6 +2574,7 @@ function renderUsers(){
         + '</div>'
         + '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap">'
         + '<button class="btn btn--ghost btn--sm" data-uact="copy" data-uid="'+esc(id)+'" data-copy="'+esc(u.email||u.phone||id)+'">نسخ '+(u.email?'الإيميل':(u.phone?'الموبايل':'المعرّف'))+'</button>'
+        + '<button class="btn btn--ghost btn--sm" data-uopen="'+esc(id)+'">تفاصيل</button>'
         + (u.phone ? '<a class="btn btn--ghost btn--sm" href="https://wa.me/'+esc(String(u.phone).replace(/[^0-9]/g,''))+'" target="_blank" rel="noopener">واتساب</a>' : '')
         + '</div></td></tr>';
   }).join('');
@@ -1892,6 +2623,74 @@ function usersContract(){
     + '<p class="meta" style="margin-top:10px">القواعد بتمنع المستخدم إنه يكتب <code dir="ltr">premium</code> أو <code dir="ltr">premium_until</code> في مستنده بنفسه — القراءة لنفسه مسموحة، والكتابة فيهم للأدمن بس.</p>';
 }
 
+/* ====== المفضلة ====== */
+var favRows = [];
+function loadFavourites(){
+  markLoading($('fav-users'));
+  fsList('favourites', 500).then(function(docs){
+    favRows = docs.map(function(doc){
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      var items = o.items, map = {};
+      if(items && typeof items === 'object' && !Array.isArray(items)) map = items;
+      else if(Array.isArray(items)){ items.forEach(function(x){ var k = String((x && (x.id || x.key)) || x); map[k] = x; }); }
+      o._items = map;
+      o._n = Object.keys(map).length;
+      return o;
+    });
+    loaded.favourites = true;
+    renderFavourites();
+  }).catch(function(e){ loaded.favourites = true; showFail($('fav-users'), 'favourites', e); });
+}
+function favUserLabel(uid){
+  var u = (users || []).filter(function(x){ return x._id === uid; })[0];
+  if(!u) return uid;
+  return (u.phone || u.email || u.name || uid);
+}
+function renderFavourites(){
+  var st = $('fav-stats'), el = $('fav-users'), it = $('fav-items');
+  if(!el) return;
+  if(!loaded.favourites){
+    if(st) st.innerHTML = statLoading('مستخدم') + statLoading('عناصر') + statLoading('أكتر عنصر') + statLoading('آخر تحديث');
+    el.innerHTML = loadingBlock('بيحمّل المفضلة…');
+    if(it) it.innerHTML = loadingBlock();
+    return;
+  }
+  var total = favRows.reduce(function(a,r){ return a + r._n; }, 0);
+  var agg = {};
+  favRows.forEach(function(r){ Object.keys(r._items).forEach(function(k){ agg[k] = (agg[k]||0) + 1; }); });
+  var keys = Object.keys(agg).sort(function(a,b){ return agg[b]-agg[a]; });
+  var last = favRows.map(function(r){ return Number(r.updated_at||0); }).sort(function(a,b){ return b-a; })[0];
+  function c(n,l){ return '<div class="stat"><div class="stat__num">' + esc(n) + '</div><div class="stat__label">' + esc(l) + '</div></div>'; }
+  if(st) st.innerHTML = c(favRows.length, 'مستخدم عنده مستند مفضلة') + c(total, 'إجمالي العناصر المحفوظة')
+    + c(keys.length ? keys[0] : '—', 'أكتر عنصر تكرارًا') + c(last ? fmtDate(last) : '—', 'آخر تحديث');
+  if(!favRows.length){
+    el.innerHTML = emptyState('مفيش بيانات لسه','مجموعة favourites فيها 0 مستند — مفيش مستخدم حفظ أي عنصر لحد الآن.');
+    if(it) it.innerHTML = emptyState('مفيش بيانات لسه','لما أول مستخدم يحفظ عناصر، الترتيب هنا هيبان.');
+    return;
+  }
+  var body = favRows.slice().sort(function(a,b){ return b._n - a._n; }).map(function(r){
+    var sample = Object.keys(r._items).slice(0,4).join(', ');
+    return '<tr><td dir="auto">' + esc(favUserLabel(r._id)) + '<div class="meta" style="word-break:break-all;font-size:11px">' + esc(r._id) + '</div></td>'
+      + '<td class="num">' + r._n + '</td>'
+      + '<td class="num" dir="ltr">' + esc(r.rev == null ? '—' : r.rev) + '</td>'
+      + '<td class="num">' + esc(r.updated_at ? fmtDate(r.updated_at) : '—') + '</td>'
+      + '<td dir="auto" class="meta" style="word-break:break-all">' + esc(sample || '—') + (r._n > 4 ? ' …' : '') + '</td></tr>';
+  }).join('');
+  el.innerHTML = '<div class="tw"><table><thead><tr><th>المستخدم</th><th>العناصر</th><th>rev</th><th>آخر تحديث</th><th>أمثلة</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">' + favRows.length + ' مستخدم ليه مستند مفضلة · ' + total + ' عنصر إجمالًا.</p>';
+  if(it){
+    it.innerHTML = keys.length
+      ? '<div class="tw"><table><thead><tr><th>العنصر</th><th>عدد المستخدمين</th><th></th></tr></thead><tbody>'
+        + keys.slice(0,20).map(function(k){
+            var max = agg[keys[0]] || 1;
+            return '<tr><td dir="auto">' + esc(k) + '</td><td class="num">' + agg[k] + '</td>'
+              + '<td style="width:40%"><div class="bar"><i style="display:block;height:8px;border-radius:4px;background:#2f7d4f;width:' + Math.round(agg[k]/max*100) + '%"></i></div></td></tr>';
+          }).join('') + '</tbody></table></div>'
+      : emptyState('مفيش عناصر محفوظة','المستندات موجودة بس كلها فاضية — مفيش عنصر واحد محفوظ بعد.');
+  }
+}
+
 /* ====== usage (daily app usage) ====== */
 /* ====== زيارات الموقع (site_events) ====== */
 var siteRows = [];
@@ -1906,6 +2705,7 @@ function loadSiteEvents(){
       var n = (doc.fields && doc.fields.n) ? Number(val(doc.fields.n)) || 0 : 0;
       return {date: parts[0] || '', dim: parts[1] || '', key: parts.slice(2).join('__') || '', n: n};
     });
+    loaded.site = true;
     renderSiteVisits();
   }).catch(function(e){ box.innerHTML = failState('site', e); });
 }
@@ -1951,13 +2751,17 @@ function renderSiteVisits(){
                   .reduce(function(a, r){ return a + r.n; }, 0);
   }).concat([1]));
 
-  box.innerHTML = '<div class="grid grid--stats">'
-    + card(visits, 'زيارة (جلسات)') + card(dl, 'ضغطة تحميل')
-    + card(sum('dev','mobile'), 'موبايل') + card(sum('dev','desktop'), 'ديسكتوب') + card(sum('dev','tablet'), 'تابلت')
+  var rangeLabel = siteRange == 1 ? 'النهارده' : ('آخر ' + siteRange + ' يوم');
+  box.innerHTML = '<p class="meta" style="margin-bottom:10px"><strong>كل الأرقام تحت دي عن: ' + esc(rangeLabel) + ' (' + esc(days[0]) + ' ← ' + esc(days[days.length-1]) + ')</strong> — نفس الفترة للكروت والمصادر والصفحات والرسم.</p>'
+    + '<div class="grid grid--stats">'
+    + card(visits, 'زيارة (جلسات) · ' + rangeLabel) + card(dl, 'ضغطة تحميل · ' + rangeLabel)
+    + card(sum('dev','mobile'), 'موبايل · ' + rangeLabel) + card(sum('dev','desktop'), 'ديسكتوب · ' + rangeLabel) + card(sum('dev','tablet'), 'تابلت · ' + rangeLabel)
     + '</div>'
     + '<div class="split" style="margin-top:14px">'
-    + '<div><h3 class="h3" style="font-size:14px;margin:0 0 6px">المصدر</h3>' + rows(srcs, 'مفيش مصادر مسجّلة.') + '</div>'
-    + '<div><h3 class="h3" style="font-size:14px;margin:0 0 6px">الصفحة</h3>' + rows(pages, 'مفيش صفحات مسجّلة.') + '</div>'
+    + '<div><h3 class="h3" style="font-size:14px;margin:0 0 6px">المصدر · ' + esc(rangeLabel) + '</h3>' + rows(srcs, 'مفيش مصادر مسجّلة في الفترة دي.') + '</div>'
+    + '<div><h3 class="h3" style="font-size:14px;margin:0 0 6px">الصفحة · ' + esc(rangeLabel) + '</h3>'
+    + '<p class="meta" style="margin:0 0 6px">العدّاد ده <strong>مرات فتح الصفحة</strong> — ممكن يكون أكتر من عدد الزيارات لأن الزائر الواحد بيفتح أكتر من صفحة.</p>'
+    + rows(pages, 'مفيش صفحات مسجّلة في الفترة دي.') + '</div>'
     + '</div>'
     + '<div class="bars" style="margin-top:14px">' + days.map(function(d){
         var v = inRange.filter(function(r){ return r.dim === 'visit' && r.date === d; })
@@ -2003,8 +2807,10 @@ function loadUsage(){
       Object.keys(f).forEach(function(k){ o[k]=val(f[k]); });
       return o;
     });
+    loaded.usage = true;
     renderUsage();
   }).catch(function(e){
+    loaded.usage = true;
     ['usage-stats','usage-chart','usage-pages','usage-avg'].forEach(function(id){ var el=$(id); showFail(el, 'usage', e); });
   });
 }
@@ -2210,7 +3016,7 @@ function loadAudit(){
   var el = $('audit-body'); if(!el) return;
   markLoading(el);
   fsQuery('audit_log', 'at', 200).then(function(rows){
-    auditRows = rows;
+    loaded.audit = true;
     renderAudit();
   }).catch(function(e){ showFail(el, 'audit', e); });
 }
@@ -2257,7 +3063,7 @@ function lastSeenOf(u){
 function loadAccounts(){
   markLoading($('acc-stats'));
   markLoading($('acc-table'));
-  var needUsers = users.length ? Promise.resolve(users) : fsQuery('users', null, 200).then(function(r){ users = r; return r; }).catch(function(){ return []; });
+  var needUsers = fsQuery('users', null, 200).then(function(r){ users = r || []; return users; }).catch(function(){ return users || []; });
   var needInstalls = fsList('installs', 400).then(function(docs){
     state.installs = docs.map(function(doc){
       var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
@@ -2265,52 +3071,118 @@ function loadAccounts(){
       return o;
     });
   }).catch(function(){ state.installs = state.installs || []; });
-  Promise.all([needUsers, needInstalls]).then(function(){
+  var needDevices = fsList('devices', 400).then(function(docs){
+    state.deviceRows = docs.map(function(doc){
+      var f = doc.fields || {}, o = { _id: doc.name.split('/').pop() };
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    });
+  }).catch(function(){ state.deviceRows = state.deviceRows || []; });
+  var needSug = fsQuery('suggestions', null, 300).then(function(r){ state.suggestions = r || []; })
+    .catch(function(){ state.suggestions = state.suggestions || []; });
+  Promise.all([needUsers, needInstalls, needDevices, needSug]).then(function(){
     renderAccounts();
   }).catch(function(e){
     showFail($('acc-stats'), 'accounts', e);
     showFail($('acc-table'), 'accounts', e);
   });
 }
+function accountRows(){
+  var by = {};
+  function slot(uid){
+    if(!by[uid]) by[uid] = {uid: uid, email: '', phone: '', name: '', devices: 0, first: 0, last: 0,
+                            delStatus: '', premium: false};
+    return by[uid];
+  }
+  (users || []).forEach(function(u){
+    var s = slot(u._id);
+    s.email = u.email || '';
+    s.phone = u.phone || '';
+    s.name = u.name || '';
+    s.premium = (u.premium === true);
+    var t = msOf(u.updated_at || u.updatedAt || u.created_at);
+    if(t){ s.last = Math.max(s.last, t); if(!s.first || t < s.first) s.first = t; }
+  });
+  (state.deviceRows || []).forEach(function(d){
+    if(!d.uid) return;
+    var s = slot(d.uid);
+    s.devices += 1;
+    var t = msOf(d.lastActiveAt || d.updatedAt);
+    if(t) s.last = Math.max(s.last, t);
+  });
+  (state.installs || []).forEach(function(d){
+    var t = msOf(d.first_seen);
+    if(!t) return;
+    var uid = d.uid || '';
+    if(!uid) return;
+    var s = slot(uid);
+    if(!s.first || t < s.first) s.first = t;
+  });
+  (state.suggestions || []).forEach(function(x){
+    if(x.screen !== 'account_deletion_request' && x.type !== 'account_deletion_request') return;
+    var uid = String(x.uid || '').trim();
+    if(!uid) return;
+    var s = slot(uid);
+    s.delStatus = x.status || 'new';
+    if(!s.email && x.text) s.email = String(x.text);
+  });
+  return Object.keys(by).map(function(k){ return by[k]; });
+}
 function renderAccounts(){
-  var now = Date.now(), d1=86400000;
+  var now = Date.now(), d1 = 86400000;
   var devs = state.installs || [];
   function devTs(d){ return msOf(d.last_seen||d.lastActiveAt||d.updatedAt); }
   var dev24 = devs.filter(function(d){ return devTs(d) && now-devTs(d)<=d1; }).length;
   var dev7  = devs.filter(function(d){ return devTs(d) && now-devTs(d)<=7*d1; }).length;
   var dev30 = devs.filter(function(d){ return devTs(d) && now-devTs(d)<=30*d1; }).length;
-  var premium = users.filter(function(u){ var until=Number(u.premium_until||0); return u.premium===true && (!until || until>now); }).length;
+  var rows0 = accountRows();
+  var premium = rows0.filter(function(u){ return u.premium; }).length;
   function card(num,label,empty){ return '<div class="stat"><div class="stat__num'+(empty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>'; }
   $('acc-stats').innerHTML =
     card(devs.length?devs.length:'مفيش بيانات لسه','أجهزة مسجّلة',!devs.length)+
-    card(users.length?users.length:'مفيش بيانات لسه','حسابات مسجّلة',!users.length)+
+    card(rows0.length?rows0.length:'مفيش بيانات لسه','حسابات على السيرفر',!rows0.length)+
     card(devs.length?dev24:'مفيش بيانات لسه','أجهزة نشطة 24 ساعة',!devs.length)+
     card(devs.length?dev7:'مفيش بيانات لسه','أجهزة نشطة 7 أيام',!devs.length)+
     card(devs.length?dev30:'مفيش بيانات لسه','أجهزة نشطة 30 يوم',!devs.length)+
-    card(users.length?premium:'مفيش بيانات لسه','معاهم برايم',!users.length);
+    card(rows0.length?premium:'مفيش بيانات لسه','معاهم برايم',!rows0.length);
 
-  if(!users.length){
-    $('acc-table').innerHTML = emptyState('مفيش بيانات لسه','مفيش حسابات مسجّلة في users لحد الآن. لما التطبيق يكتب مستند لكل حساب بعد الدخول، الحسابات هتظهر هنا.');
+  var q = ($('acc-search').value||'').trim().toLowerCase();
+  var rows = rows0.filter(function(u){
+    if(!q) return true;
+    return [u.email,u.phone,u.name,u.uid].join(' ').toLowerCase().indexOf(q)!==-1;
+  }).sort(function(a,b){ return (b.last||0)-(a.last||0); });
+  if(!rows.length){
+    $('acc-table').innerHTML = emptyState('مفيش حسابات لسه','مفيش حساب ظهر على السيرفر لحد الآن. الحساب بيظهر هنا لما مستخدم يسجّل دخول في التطبيق (فيسجّل جهازه في devices بـuid)، أو لما يبعت طلب حذف حساب.');
     return;
   }
-  var q = ($('acc-search').value||'').trim().toLowerCase();
-  var rows = users.filter(function(u){
-    if(!q) return true;
-    return [u.email,u.phone,u.name,u.device,u.version,u._id].join(' ').toLowerCase().indexOf(q)!==-1;
-  }).sort(function(a,b){ return lastSeenOf(b)-lastSeenOf(a); });
-  if(!rows.length){ $('acc-table').innerHTML = emptyState('مفيش نتائج','مفيش حساب مطابق للبحث.'); return; }
-  $('acc-table').innerHTML = '<div class="tw"><table><thead><tr><th>الحساب</th><th>آخر ظهور</th><th>النسخة</th><th>الجهاز</th><th>برايم</th></tr></thead><tbody>'
+  var delMap = {'new':['قيد المراجعة','pill--new'],'done':['تم','pill--done'],'archived':['مؤرشف','pill--seen']};
+  $('acc-table').innerHTML = '<div class="tw"><table><thead><tr><th>الحساب</th><th>uid</th><th>أول ظهور</th><th>آخر نشاط</th><th>أجهزة</th><th>طلب حذف</th><th>برايم</th></tr></thead><tbody>'
     + rows.map(function(u){
-      var ls = lastSeenOf(u);
-      var p = premiumState(u);
-      return '<tr><td dir="auto"><strong>'+esc(u.email||u.phone||u.name||u._id)+'</strong>'
+      var dm = delMap[u.delStatus] || ['—','pill--seen'];
+      return '<tr><td dir="auto"><strong>'+esc(u.email||u.phone||u.name||u.uid)+'</strong>'
         + (u.name && (u.email||u.phone) ? '<div class="meta">'+esc(u.name)+'</div>' : '')+'</td>'
-        + '<td class="num">'+esc(ls?fmtDate(ls):'—')+'</td>'
-        + '<td dir="auto">'+esc(u.version||'—')+'</td>'
-        + '<td dir="auto">'+esc(u.device||'—')+'</td>'
-        + '<td><span class="pill '+p.cls+'">'+esc(p.label)+'</span></td></tr>';
+        + '<td class="meta" dir="ltr" style="word-break:break-all">'+esc(u.uid)+'</td>'
+        + '<td class="num">'+esc(u.first?fmtDate(u.first):'—')+'</td>'
+        + '<td class="num">'+esc(u.last?fmtDate(u.last):'—')+'</td>'
+        + '<td class="num">'+u.devices+'</td>'
+        + '<td><span class="pill '+dm[1]+'">'+dm[0]+'</span></td>'
+        + '<td>'+(u.premium?'<span class="pill pill--done">مفعّل</span>':'<span class="meta">—</span>')+'</td></tr>';
     }).join('') + '</tbody></table></div>'
-    + '<p class="meta" style="margin-top:8px">'+rows.length+' من '+users.length+' حساب.</p>';
+    + '<p class="meta" style="margin-top:8px">'+rows.length+' من '+rows0.length+' حساب. «أول ظهور» هو أول ما جهاز مربوط بالحساب ظهر على السيرفر — مش تاريخ إنشاء الحساب نفسه (تاريخ الإنشاء محتاج مزامنة من Firebase Auth).</p>';
+}
+function exportAccountsCsv(){
+  var rows = accountRows();
+  if(!rows.length){ alert('مفيش حسابات لسه.'); return; }
+  var cols = ['uid','email','phone','name','first','last','devices','delStatus','premium'];
+  var lines = [cols.join(',')].concat(rows.map(function(r){
+    return cols.map(function(c){ var v = r[c]==null?'':String(r[c]); return '"' + v.replace(/"/g,'""') + '"'; }).join(',');
+  }));
+  var blob = new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'accounts-' + todayKey() + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  audit('accounts.export', 'accounts', String(rows.length) + ' صف');
 }
 
 /* ====== contracts (what the app must write) ====== */
@@ -2478,6 +3350,8 @@ var RC_DEFAULTS = {
   texts: { announcement: '', home_banner: '' },
   limits: { max_reminders_per_day: 5, quiet_start_hour: 23, quiet_end_hour: 7 },
   links: { privacy: '', sources: '', support: '' },
+  // صفحات المصحف: مش مستضافة على Firebase. العنوان الأساسي قابل للتغيير من هنا، ومفيش مسار ثابت في الكود.
+  pages: { base_url: '', scheme: 'page-{nnn}.webp', count: 604, version: '', manifest_url: '' },
   hijri_shift_days: 0, content_version: 1
 };
 var RC_FLAG_META = {
@@ -2495,7 +3369,7 @@ var RC_FLAG_META = {
   leaderboard:['لوحة الصدارة','ترتيب المستخدمين'],
   certificates:['الشهادات','شهادات الإتمام'],
   ajaar:['الأجر','عدّاد الأجر والحسنات'],
-  premium:['برايم','ميزات الاشتراك'],
+  premium:['برايم (ملغية)','المفتاح ده ملغي — شاشة برايم مش موصولة بأي باب وهتتشال من التطبيق في vc54.','deprecated'],
   accounts:['الحساب والمزامنة','تسجيل الدخول والمزامنة']
 };
 var rcDraft = null;
@@ -2522,7 +3396,7 @@ function rcMerge(base, got){
   ['schema','server_online','min_version','hard_update','update_url','update_notes','hijri_shift_days','content_version'].forEach(function(k){
     if(got[k] !== undefined && got[k] !== '') out[k] = got[k];
   });
-  ['flags','texts','limits','links'].forEach(function(k){
+  ['flags','texts','limits','links','pages'].forEach(function(k){
     if(got[k] && typeof got[k] === 'object'){
       Object.keys(got[k]).forEach(function(kk){ if(got[k][kk] !== '') out[k][kk] = got[k][kk]; });
     }
@@ -2563,18 +3437,22 @@ function renderConfig(note){
   var on = rcDraft.server_online === true;
   $('rc-server').innerHTML = '<div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">'
     + '<div><div class="stat__num" style="font-size:22px">' + (on ? 'التطبيق شغال' : 'التطبيق موقوف للكل') + '</div>'
-    + '<div class="stat__label">' + (on ? 'server_online = true' : 'server_online = false — كل المستخدمين هيشوفوا شاشة إيقاف') + '</div></div>'
+    + '<div class="stat__label">' + (on ? 'server_online = true' : 'server_online = false — القيمة محفوظة') + '</div>'
+    + '<div class="meta" style="color:#a33325;max-width:520px">التطبيق 1.5.6 بيقرا القيمة دي وبيعرض <strong>ستارة إيقاف كاملة</strong> (<code dir="ltr">#cfg-block</code>) على كل الشاشات لما تكون false — الإيقاف من هنا بيوقف التطبيق فعلًا.</div></div>'
     + '<button class="btn ' + (on ? '' : 'btn--ghost') + '" id="rc-toggle-online" style="' + (on ? 'background:#a33325' : '') + '">'
     + (on ? 'إيقاف التطبيق للكل' : 'إرجاع التطبيق') + '</button></div>';
 
   var flagKeys = Object.keys(RC_FLAG_META);
   Object.keys(rcDraft.flags || {}).forEach(function(k){ if(flagKeys.indexOf(k) === -1) flagKeys.push(k); });
-  $('rc-flags').innerHTML = '<div class="split" style="gap:10px">' + flagKeys.map(function(k){
+  $('rc-flags').innerHTML = '<div class="note" style="border-color:#bfe0c8;background:#f2fbf4;margin-bottom:12px">'
+    + '<strong>المفاتيح دي بتوصل فعلًا.</strong> 1.3.5 بيقرا <code dir="ltr">config/app</code> عند الإقلاع ويطبّق <code dir="ltr">flags</code>: المفتاح اللي بـ<code dir="ltr">false</code> بيخفي زر القسم من الشاشة الرئيسية، وبيظهر سطر «أقسام اتشالت من النسخة دي». التطبيق بيفتح على المفتوح لو المستند مش موجود أو القراءة فشلت.</div>'
+    + '<div class="split" style="gap:10px">' + flagKeys.map(function(k){
     var meta = RC_FLAG_META[k] || [k, ''];
+    var dep = meta[2] === 'deprecated';
     var on2 = rcDraft.flags[k] === true;
-    return '<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0">'
+    return '<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid ' + (dep ? '#e0c98a' : 'var(--line)') + ';background:' + (dep ? '#fdf6e6' : 'transparent') + ';border-radius:10px;padding:10px 12px;margin:0">'
       + '<input type="checkbox" data-rcflag="' + esc(k) + '" ' + (on2 ? 'checked' : '') + ' style="width:auto;margin-top:4px">'
-      + '<span><strong style="font-family:Kufi,sans-serif;font-size:14px">' + esc(meta[0]) + '</strong>'
+      + '<span><strong style="font-family:Kufi,sans-serif;font-size:14px">' + esc(meta[0]) + '</strong>' + (dep ? ' <span class="pill pill--warn">ملغية</span>' : '')
       + '<span class="meta" style="display:block">' + esc(meta[1]) + '</span>'
       + '<span class="meta" dir="ltr" style="display:block;font-size:11px">' + esc(k) + ' = ' + (on2 ? 'true' : 'false')
       + ' · افتراضي: ' + (RC_DEFAULTS.flags[k] === undefined ? '—' : String(RC_DEFAULTS.flags[k])) + '</span></span></label>';
@@ -2593,10 +3471,10 @@ function renderConfig(note){
 
   $('rc-rest').innerHTML = '<div class="split">'
     + '<div>'
-    + '<label for="rc-ann">إعلان التطبيق (texts.announcement)</label><input id="rc-ann" type="text" maxlength="200" value="' + esc(rcDraft.texts.announcement || '') + '">'
     + '<label for="rc-banner">بانر الرئيسية (texts.home_banner)</label><input id="rc-banner" type="text" maxlength="200" value="' + esc(rcDraft.texts.home_banner || '') + '">'
+    + '<p class="meta" style="color:#a33325">التطبيق 1.5.6 بيقرا النص ده ويرسمه في <code dir="ltr">#cfg-banner</code> فوق الرئيسية.</p>'
     + '<label for="rc-hijri">إزاحة التاريخ الهجري (hijri_shift_days)</label><input id="rc-hijri" type="number" min="-3" max="3" value="' + esc(rcDraft.hijri_shift_days) + '">'
-    + '<label for="rc-content">إصدار المحتوى (content_version)</label><input id="rc-content" type="number" min="1" value="' + esc(rcDraft.content_version) + '">'
+    + '<p class="meta good">التطبيق 1.5.6 بيقرا <code dir="ltr">hijri_shift_days</code> ويطبّقه على التاريخ.</p>'
     + '</div><div>'
     + '<label for="rc-rem">أقصى تذكيرات في اليوم (limits.max_reminders_per_day)</label><input id="rc-rem" type="number" min="0" value="' + esc(rcDraft.limits.max_reminders_per_day) + '">'
     + '<label for="rc-qs">بداية الهدوء (limits.quiet_start_hour)</label><input id="rc-qs" type="number" min="0" max="23" value="' + esc(rcDraft.limits.quiet_start_hour) + '">'
@@ -2606,8 +3484,117 @@ function renderConfig(note){
     + '<label for="rc-lsupport">رابط التواصل مع المطور</label><input id="rc-lsupport" type="text" dir="ltr" value="' + esc(rcDraft.links.support || '') + '">'
     + '</div></div>';
 
+  var P = rcDraft.pages || {};
+  $('rc-pages').innerHTML = '<div class="split">'
+    + '<div>'
+    + '<label for="rc-pbase">العنوان الأساسي (pages.base_url)</label><input id="rc-pbase" type="text" dir="ltr" value="' + esc(P.base_url || '') + '">'
+    + '<p class="meta">مكان صور الصفحات. المسار النهائي = base + <code dir="ltr">page-</code> + رقم بثلاث خانات + <code dir="ltr">.</code> + الامتداد.</p>'
+    + '<p class="meta" id="rc-pbase-warn"></p>'
+    + '<label for="rc-pscheme">نمط اسم الملف (pages.scheme)</label><input id="rc-pscheme" type="text" dir="ltr" value="' + esc(P.scheme || 'page-{nnn}.webp') + '">'
+    + '<p class="meta">التطبيق بياخد منه <strong>الامتداد</strong> بس.</p>'
+    + '<p class="meta" id="rc-pscheme-warn"></p>'
+    + '<label for="rc-pcount">عدد الصفحات (pages.count)</label><input id="rc-pcount" type="number" min="0" max="2000" value="' + esc(P.count || 604) + '">'
+    + '<p class="meta">لو مختلف عن عدد المداخل في المانيفست، التنزيل بيترفض (<code dir="ltr">badcount</code>). صفر = من غير تحقق.</p>'
+    + '</div><div>'
+    + '<label for="rc-pversion">بصمة المجموعة (pages.version)</label><input id="rc-pversion" type="text" dir="ltr" value="' + esc(P.version || '') + '">'
+    + '<p class="meta">بتتقارن بـ<code dir="ltr">set_sha256</code> جوه المانيفست. مش مطابقة = المانيفست بيترفض، ولما تتغيّر الكاش بيتمسح.</p>'
+    + '<p class="meta" id="rc-pversion-warn"></p>'
+    + '<label for="rc-pmanifest">رابط المانيفست (pages.manifest_url)</label><input id="rc-pmanifest" type="text" dir="ltr" value="' + esc(P.manifest_url || '') + '">'
+    + '<p class="meta">بديل لرابط المانيفست الثابت.</p>'
+    + '<p class="meta" id="rc-pmanifest-warn"></p>'
+    + '<button class="btn btn--ghost btn--sm" id="rc-ptest" style="margin-top:8px">اختبر صفحة من العنوان ده</button>'
+    + '<p class="meta" id="rc-ptest-out"></p>'
+    + '</div></div>';
+  rcPageChecks();
+
+  $('rc-notremote').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الحاجة</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>'
+    + '<tr><td>قائمة الأذان</td><td><span class="pill pill--seen">مش متأكد</span></td><td class="meta">الملف اتنشر على <code dir="ltr">/audio/adhan/manifest.json</code> — <span id="rc-adhan-live">بيتأكد…</span>. مش مؤكد إن القارئ الأصلي بيقبل الصيغة دي.</td></tr>'
+    + '<tr><td>قائمة القرّاء</td><td><span class="pill pill--seen">مش متأكد في 1.3.7</span></td><td class="meta">في 1.3.5 كانت ٣ قرّاء مثبتين على <code dir="ltr">cdn.mp3quran.net</code> — محتاج تأكيد على 1.3.7</td></tr>'
+    + '<tr><td>نصوص التذكيرات</td><td><span class="pill pill--warn">محلية على الجهاز</span></td><td class="meta">السيرفر بيحدد <strong>عدد</strong> التذكيرات وساعات الهدوء بس — نص التذكير نفسه مش بيتقرا من السيرفر</td></tr>'
+    + '<tr><td>صفحات المصحف (pages)</td><td><span class="pill pill--seen">هيوصل في vc54</span></td><td class="meta">في vc54 التطبيق بيقرا الخريطة المتداخلة اللي اللوحة بتكتبها (<code dir="ltr">base_url</code>/<code dir="ltr">scheme</code>/<code dir="ltr">count</code>/<code dir="ltr">version</code>/<code dir="ltr">manifest_url</code>)، والأسماء المسطّحة بديل</td></tr>'
+    + '<tr><td>حزمة الواجهة (OTA)</td><td><span class="pill pill--done">بتتقرا</span></td><td class="meta"><code dir="ltr">/app/bundle.json</code> — بتتنشر بالريبو، مش من اللوحة</td></tr>'
+    + '<tr><td>حقل <code dir="ltr">date</code> في الإعلانات</td><td><span class="pill pill--bad">ناقص</span></td><td class="meta">الحقل مش موجود، فسطر «نُشر …» في شيت الإعلان عمره ما بيظهر</td></tr>'
+    + '</tbody></table></div>';
+  fetch('/audio/adhan/manifest.json', {method:'GET', cache:'no-store'}).then(function(r){
+    var el = $('rc-adhan-live'); if(!el) return;
+    el.className = r.ok ? 'good' : 'bad';
+    el.textContent = 'ردّ ' + r.status + (r.ok ? ' (الملف موجود)' : ' — يعني مفيش قائمة من السيرفر');
+  }).catch(function(){ var el = $('rc-adhan-live'); if(el){ el.className='bad'; el.textContent='الطلب فشل'; } });
+
+  $('rc-readers').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>المفتاح</th><th>1.3.5</th><th>اللوحة</th><th>الأثر على الشاشة</th><th>الدليل</th></tr></thead><tbody>'
+    + RC_READERS.map(function(r){
+        var cls = r.works === 'yes' ? 'pill--done' : (r.works === 'partial' ? 'pill--warn' : (r.works === 'unknown' || r.works === 'soon' ? 'pill--seen' : 'pill--bad'));
+        var label = r.works === 'yes' ? 'بيوصل' : (r.works === 'partial' ? 'جزئي' : (r.works === 'unknown' ? 'مش متأكد' : (r.works === 'soon' ? 'هيوصل في vc54' : 'مش بيتقرا')));
+        var dcls = r.dash === 'كامل' ? 'pill--done' : (r.dash === 'قراءة فقط' || r.dash === 'اتشال من اللوحة' ? 'pill--seen' : 'pill--warn');
+        return '<tr><td dir="ltr" style="font-size:12px">' + esc(r.key) + '</td>'
+          + '<td><span class="pill ' + cls + '">' + label + '</span></td>'
+          + '<td><span class="pill ' + dcls + '">' + esc(r.dash) + '</span></td>'
+          + '<td>' + esc(r.effect) + '</td>'
+          + '<td class="meta" dir="ltr" style="font-size:11px">' + esc(r.evidence) + '</td></tr>';
+      }).join('')
+    + '</tbody></table></div><p class="meta" style="margin-top:8px">مقروء من <code dir="ltr">assets/mushaf.html</code> جوه APK 1.5.6 (code 67) — كود التطبيق المنشور نفسه. أي صف «مش متأكد» محتاج تأكيد من الطبقة الأصلية.</p>';
+
   rcPreview();
   rcCheckMinVersion();
+}
+var RC_READERS = [
+  {key:'flags (16 مفتاح)', works:'partial', dash:'كامل', effect:'14 مفتاح بيخفوا أبوابهم فعلًا. leaderboard بيقرا ومش بيخفي حاجة، وpremium ملغية (هتتشال من التطبيق في vc54)', evidence:'1.3.7 applyConfig → [data-route]'},
+  {key:'hijri_shift_days', works:'yes', dash:'كامل', effect:'بيزحزح التاريخ الهجري (على التشغيل اللي بعده)', evidence:'hijriOffsetDays()'},
+  {key:'texts.home_banner', works:'yes', dash:'كامل', effect:'بانر فوق الرئيسية — اتأكدت: العنصر ظهر بنصه', evidence:'#cfg-banner · paintBanner()'},
+  {key:'limits.max_reminders_per_day', works:'yes', dash:'كامل', effect:'سقف عدد التذكيرات في اليوم (بدون سقف 400، بسقف 3 → 90)', evidence:'قارئ cfg.maxReminders في فلترة التذكيرات'},
+  {key:'limits.quiet_start_hour · quiet_end_hour', works:'yes', dash:'كامل', effect:'نافذة السكوت (0→24 = صفر تذكير)', evidence:'قارئ cfg.quietStart/quietEnd'},
+  {key:'server_online', works:'yes', dash:'كامل', effect:'ستارة «التطبيق متوقف مؤقتًا» على كل الشاشات', evidence:'#cfg-block في applyConfig'},
+  {key:'min_version · hard_update · update_url · update_notes', works:'yes', dash:'كامل', effect:'كارت «فيه نسخة أحدث» + ستارة إجبارية لو hard', evidence:'#cfg-update + #cfg-block'},
+  {key:'links.privacy · sources · support', works:'yes', dash:'كامل', effect:'٣ أزرار في شاشة الحساب — اتأكدت إنهم ظهروا بعد ما اتحددوا', evidence:'[data-cfglink] + paintLinks()'},
+  {key:'announcements (مجموعة)', works:'partial', dash:'كامل', effect:'فلترة active + نافذة startAt/endAt (أرقام ms) + ترتيب بـstartAt تنازلي، ورسالة واحدة بس. الناقص: حقل date — سطر «نُشر …» عمره ما بيظهر', evidence:'fetchAnnouncement() في كود 1.5.6'},
+  {key:'content_flags (مجموعة)', works:'yes', dash:'كامل', effect:'بيشيل حديث/دعاء/قصة/سيرة من القوائم', evidence:'isFlagged(hadith|duas|stories|seerah)'},
+  {key:'pages.* (base_url · scheme · count · version · manifest_url)', works:'soon', dash:'كامل', effect:'هيوصل في vc54: التطبيق هيقرا الخريطة المتداخلة زي ما اللوحة بتكتبها، والأسماء المسطّحة بديل', evidence:'PagesConfig في vc54 (من وكيل البناء)'},
+  {key:'/audio/adhan/manifest.json (قائمة الأذان)', works:'unknown', dash:'قراءة فقط', effect:'الملف اتنشر النهاردة (٣ أذانات CC BY). مش متأكد إن القارئ الأصلي بيقبله', evidence:'live 200 · محتاج تأكيد من وكيل البناء'},
+  {key:'/app/bundle.json (OTA)', works:'yes', dash:'قراءة فقط', effect:'حزمة الواجهة — بتتنشر مع الريبو', evidence:'dex URL · release pane'},
+  {key:'/version.json (التحديث)', works:'yes', dash:'قراءة فقط', effect:'فحص التحديث في الطبقة الأصلية', evidence:'dex · release pane'}
+];
+function rcPageChecks(){
+  var P = rcDraft && rcDraft.pages || {};
+  var b = $('rc-pbase'), sc = $('rc-pscheme'), v = $('rc-pversion'), m = $('rc-pmanifest');
+  var bw = $('rc-pbase-warn'), sw = $('rc-pscheme-warn'), vw = $('rc-pversion-warn'), mw = $('rc-pmanifest-warn');
+  if(b && bw){
+    var url = (b.value || '').trim();
+    if(!url){ bw.className = 'meta bad'; bw.textContent = 'فاضي — التطبيق هيستخدم القيمة المضمّنة.'; }
+    else if(!/^https:\/\/.+\/$/.test(url)){ bw.className = 'meta bad'; bw.textContent = 'لازم يبدأ بـhttps:// وينتهي بـ/'; }
+    else { bw.className = 'meta good'; bw.textContent = 'شكله صح.'; }
+  }
+  if(sc && sw){
+    var pat = (sc.value || '').trim();
+    sw.className = /\{nnn\}/.test(pat) ? 'meta good' : 'meta bad';
+    sw.textContent = /\{nnn\}/.test(pat) ? 'فيه {nnn} — هيتحوّل لثلاث أرقام (001…604).' : 'لازم يحتوي على {nnn} وإلا مش هيقدر يركّب أسماء الصفحات.';
+  }
+  if(v && vw){
+    var h = (v.value || '').trim();
+    if(!h){ vw.className = 'meta'; vw.textContent = 'فاضي — مفيش تحقق من بصمة المجموعة.'; }
+    else if(!/^[0-9a-f]{64}$/.test(h)){ vw.className = 'meta bad'; vw.textContent = 'البصمة لازم تكون 64 حرف hex (sha256). الطول الحالي: ' + h.length; }
+    else { vw.className = 'meta good'; vw.textContent = '64 حرف hex — تمام.'; }
+  }
+  if(m && mw){
+    var mu = (m.value || '').trim();
+    mw.className = !mu ? 'meta' : (/^https:\/\//.test(mu) ? 'meta good' : 'meta bad');
+    mw.textContent = !mu ? 'فاضي — التطبيق هيبني القائمة من count.' : (/^https:\/\//.test(mu) ? 'رابط سليم.' : 'لازم يبدأ بـhttps://');
+  }
+  var t = $('rc-ptest');
+  if(t && !t._wired){
+    t._wired = true;
+    t.addEventListener('click', function(){
+      var out = $('rc-ptest-out'); out.className = 'meta'; out.textContent = 'بيجرّب…';
+      var base = ($('rc-pbase').value || '').trim();
+      var pat = ($('rc-pscheme').value || 'page-{nnn}.webp').trim();
+      var n = Math.min(Number($('rc-pcount').value) || 604, 604);
+      var name = pat.replace('{nnn}', ('000' + n).slice(-3));
+      if(!base){ out.className = 'meta bad'; out.textContent = 'محتاج عنوان أساسي الأول.'; return; }
+      fetch(base + name, {cache:'no-store'}).then(function(r){
+        out.className = r.ok ? 'meta good' : 'meta bad';
+        out.textContent = base + name + ' → HTTP ' + r.status + ' · ' + r.headers.get('content-type') + ' · ' + (r.headers.get('content-length') || '?') + ' بايت';
+      }).catch(function(e){ out.className = 'meta bad'; out.textContent = 'الطلب فشل: ' + e.message; });
+    });
+  }
 }
 function rcCollect(){
   var flags = {};
@@ -2629,11 +3616,18 @@ function rcCollect(){
     update_url: str('rc-upurl', ''),
     update_notes: str('rc-upnotes', ''),
     flags: flags,
-    texts: { announcement: str('rc-ann',''), home_banner: str('rc-banner','') },
+    texts: { announcement: (rcDraft && rcDraft.texts ? rcDraft.texts.announcement : '') || '', home_banner: str('rc-banner','') },
     limits: { max_reminders_per_day: num('rc-rem',5), quiet_start_hour: num('rc-qs',23), quiet_end_hour: num('rc-qe',7) },
     links: { privacy: str('rc-lprivacy',''), sources: str('rc-lsources',''), support: str('rc-lsupport','') },
+    pages: {
+      base_url: str('rc-pbase',''),
+      scheme: str('rc-pscheme','page-{nnn}.webp'),
+      count: num('rc-pcount', 604),
+      version: str('rc-pversion',''),
+      manifest_url: str('rc-pmanifest','')
+    },
     hijri_shift_days: num('rc-hijri',0),
-    content_version: num('rc-content',1)
+    content_version: (rcDraft && rcDraft.content_version) || 1
   };
 }
 function rcPreview(){
@@ -2716,12 +3710,166 @@ function rcRollback(id){
     window.scrollTo(0, 0);
   }).catch(function(e){ alert('الرجوع ماحصلش: ' + e.message); });
 }
+/* ====== التحديثات (config/app) ====== */
+var upCfg = null, upLive = null;
+function upNum(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function upCmpVer(a, b){
+  function parts(s){ return String(s || '').split('.').map(function(x){ return parseInt(x, 10) || 0; }); }
+  var A = parts(a), B = parts(b);
+  for(var i = 0; i < Math.max(A.length, B.length); i++){
+    var x = A[i] || 0, y = B[i] || 0;
+    if(x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
+}
+function loadUpdates(){
+  var box = $('up-form'); if(!box) return;
+  markLoading(box);
+  Promise.all([
+    fsGetDoc('config/app'),
+    fetch('/version.json', {cache: 'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return null; })
+  ]).then(function(res){
+    upCfg = res[0] || {}; upLive = res[1] || null;
+    renderUpdatesForm(); renderUpdatesExtra(); loadUpdateVersions();
+  }).catch(function(e){ showFail(box, 'updates', e); });
+}
+function renderUpdatesForm(){
+  var box = $('up-form'); if(!box) return;
+  var c = upCfg || {}, live = upLive || {};
+  var liveCode = Number(live.versionCode || 0), cfgCode = upNum(c.latest_version_code);
+  var mismatch = !!(liveCode && cfgCode && liveCode !== cfgCode);
+  var liveLine = mismatch
+    ? '<p class="meta bad">مفيش تطابق: أحدث نسخة منشورة على الموقع <strong dir="ltr">' + esc(live.version || '—') + ' · ' + esc(liveCode) + '</strong>'
+      + ' بينما <code dir="ltr">latest_version_code</code> = <strong dir="ltr">' + esc(cfgCode) + '</strong> — صلّح الرقم فوق عشان يطابق المنشور.</p>'
+    : '<p class="meta">مطابق لأحدث نسخة منشورة على الموقع <strong dir="ltr">' + esc(live.version || '—') + (liveCode ? ' · ' + esc(liveCode) : '') + '</strong>.</p>';
+  box.innerHTML = ''
+    + '<div class="row" style="gap:14px;flex-wrap:wrap">'
+    + '<label style="flex:1 1 200px;display:block"><span class="meta">أقل إصدار مسموح — <code dir="ltr">min_version</code> (versionCode)</span>'
+    + '<input class="input" id="up-min" type="number" min="1" value="' + upNum(c.min_version) + '" style="width:100%"></label>'
+    + '<label style="flex:1 1 200px;display:block"><span class="meta">أحدث إصدار — <code dir="ltr">latest_version_code</code></span>'
+    + '<input class="input" id="up-latest" type="number" min="1" value="' + upNum(c.latest_version_code) + '" style="width:100%"></label>'
+    + '</div>'
+    + '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input type="checkbox" id="up-hard" class="switch"' + (c.hard_update === true ? ' checked' : '') + '>'
+    + '<span>التحديث إجباري — <code dir="ltr">hard_update</code><br><span class="meta">اللي إصداره أقل من الحد الأدنى مش هيقدر يكمل استخدام التطبيق لحد ما يحدّث.</span></span></label>'
+    + '<label style="display:block;margin:12px 0"><span class="meta">لينك التحديث — <code dir="ltr">update_url</code></span>'
+    + '<input class="input" id="up-url" type="url" dir="ltr" value="' + esc(c.update_url || '') + '" style="width:100%"></label>'
+    + '<label style="display:block;margin:12px 0"><span class="meta">نص التحديث — <code dir="ltr">update_notes</code> (بيظهر جوه التطبيق)</span>'
+    + '<textarea class="input" id="up-notes" rows="4" style="width:100%">' + esc(c.update_notes || '') + '</textarea></label>'
+    + liveLine
+    + '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center">'
+    + '<button class="btn btn--sm" id="up-save">حفظ التحديث</button>'
+    + '<span class="meta" id="up-note"></span></div>';
+  $('up-reload').onclick = loadUpdates;
+  $('up-save').onclick = saveUpdates;
+}
+function saveUpdates(){
+  var note = $('up-note');
+  var min = upNum($('up-min').value), latest = upNum($('up-latest').value);
+  var url = String($('up-url').value || '').trim();
+  var notes = String($('up-notes').value || '');
+  var hard = $('up-hard').checked;
+  function bad(msg){ note.className = 'meta bad'; note.textContent = msg; }
+  if(!min || min < 1){ bad('أقل إصدار مسموح لازم يكون رقم أكبر من صفر.'); return; }
+  if(latest && latest < min){ bad('أحدث إصدار أقل من أقل إصدار مسموح — تناقض.'); return; }
+  if(url && !/^https:\/\//.test(url)){ bad('لينك التحديث لازم يبدأ بـhttps://'); return; }
+  if(!notes.trim()){ bad('نص التحديث فاضي — المستخدم مش هيفهم يحدّث ليه.'); return; }
+  if(hard && !window.confirm('التحديث الإجباري بيقفل التطبيق على كل اللي إصداره أقل من ' + min + '. متأكد؟')) return;
+  var fields = {min_version: min, hard_update: hard, update_url: url, update_notes: notes};
+  if(latest) fields.latest_version_code = latest;
+  var mask = Object.keys(fields).map(function(k){ return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+  var body = {fields: {}};
+  Object.keys(fields).forEach(function(k){ body.fields[k] = toField(fields[k]); });
+  note.className = 'meta'; note.textContent = 'بيحفظ…';
+  fsFetch(FS + '/config/app?' + mask, {method: 'PATCH', headers: authHeaders(), body: JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('الحفظ رجع ' + r.status); return true; })
+    .then(function(){ return audit('config.updates', 'config/app', 'min_version=' + min + ' · hard_update=' + hard + ' · latest=' + latest); })
+    .then(function(){ Object.keys(fields).forEach(function(k){ upCfg[k] = fields[k]; }); note.className = 'meta good'; note.textContent = 'اتحفظ ' + fmtDate(Date.now()) + '.'; })
+    .catch(function(e){ bad('الحفظ ماحصلش: ' + e.message); });
+}
+function renderUpdatesExtra(){
+  var box = $('up-extra'); if(!box) return;
+  var c = upCfg || {};
+  box.innerHTML = ''
+    + '<p>قيمة <code dir="ltr">cache_epoch</code> الحالية: <strong>' + upNum(c.cache_epoch) + '</strong></p>'
+    + '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0">'
+    + '<button class="btn btn--sm" id="up-cache">امسح كاش الويب عند المستخدمين</button>'
+    + '<span class="meta" id="up-cache-note"></span></div>'
+    + '<p class="meta">الزر بيزوّد الرقم واحد — مش بيتزوّد لوحده مع أي نشر. التطبيق بيقارن الرقم المخزّن عنده بالجاي من هنا، ولو اتغيّر بيصفّر كاش أصوله.</p>'
+    + '<label style="display:flex;gap:10px;align-items:flex-start;margin:16px 0 10px"><input type="checkbox" id="up-icon" class="switch"' + (c.icon_changed === true ? ' checked' : '') + '>'
+    + '<span>تنبيه «الأيقونة لسه القديمة؟» — <code dir="ltr">icon_changed</code><br><span class="meta">بيظهر مرة واحدة للمستخدم بعد ما تنشر نسخة فيها أيقونة جديدة. الأيقونة نفسها بتتغير بالنسخة مش من اللوحة.</span></span></label>'
+    + '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">'
+    + '<button class="btn btn--ghost btn--sm" id="up-icon-save">حفظ حالة الأيقونة</button>'
+    + '<span class="meta" id="up-icon-note"></span></div>';
+  $('up-cache').onclick = function(){
+    var note = $('up-cache-note');
+    var next = upNum(c.cache_epoch) + 1;
+    if(!window.confirm('هيتصفّر كاش الويب عند كل المستخدمين اللي عندهم الرقم القديم. تأكيد؟')) return;
+    note.className = 'meta'; note.textContent = 'بيحفظ…';
+    fsPatch('config/app', {cache_epoch: next})
+      .then(function(){ return audit('config.cache_epoch', 'config/app', 'cache_epoch ' + upNum(c.cache_epoch) + ' → ' + next); })
+      .then(function(){ upCfg.cache_epoch = next; renderUpdatesExtra(); var n2 = $('up-cache-note'); if(n2){ n2.className = 'meta good'; n2.textContent = 'بقى ' + next + '.'; } })
+      .catch(function(e){ note.className = 'meta bad'; note.textContent = 'ماحصلش: ' + e.message; });
+  };
+  $('up-icon-save').onclick = function(){
+    var note = $('up-icon-note');
+    var v = $('up-icon').checked;
+    note.className = 'meta'; note.textContent = 'بيحفظ…';
+    fsPatch('config/app', {icon_changed: v})
+      .then(function(){ return audit('config.icon_changed', 'config/app', String(v)); })
+      .then(function(){ upCfg.icon_changed = v; var n2 = $('up-icon-note'); if(n2){ n2.className = 'meta good'; n2.textContent = 'اتحفظ.'; } })
+      .catch(function(e){ note.className = 'meta bad'; note.textContent = 'ماحصلش: ' + e.message; });
+  };
+}
+function loadUpdateVersions(){
+  var el = $('up-versions'); if(!el) return;
+  markLoading(el);
+  usersLoadErr = '';
+  Promise.all([
+    fsQuery('devices', null, 300),
+    fsQuery('users', null, 300).catch(function(e){ usersLoadErr = (e && e.message) ? e.message : String(e); return []; })
+  ]).then(function(res){
+    var devices = res[0] || [], users = res[1] || [];
+    var byUid = {};
+    users.forEach(function(u){ byUid[u._id] = u; });
+    var liveVer = (upLive && upLive.version) || '';
+    if(!devices.length){ el.innerHTML = emptyState('مفيش أجهزة مسجّلة', 'التطبيق بيسجّل الجهاز أول ما يتفتح.'); return; }
+    var rows = devices.slice().sort(function(a, b){ return Number(b.lastActiveAt ? Date.parse(b.lastActiveAt) : 0) - Number(a.lastActiveAt ? Date.parse(a.lastActiveAt) : 0); });
+    var old = 0;
+    var html = rows.map(function(d){
+      var v = String(d.version || '');
+      var cmp = liveVer ? upCmpVer(v, liveVer) : 0;
+      var pill = !v ? ['غير معروف', 'pill--seen'] : (cmp < 0 ? ['أقدم من المنشور', 'pill--bad'] : (cmp === 0 ? ['أحدث نسخة', 'pill--done'] : ['أحدث من المنشور', 'pill--new']));
+      if(cmp < 0) old++;
+      var u = d.uid ? byUid[d.uid] : null;
+      var acct = d.uid ? (u && (u.email || u.name) ? (u.email || u.name) : d.uid) : 'بدون حساب';
+      var beatMs = d.lastActiveAt ? msOf(d.lastActiveAt) : 0;
+      var staleBeat = beatMs && (Date.now() - beatMs) > 86400000;
+      var beatCell = beatMs
+        ? '<span dir="ltr">' + esc(fmtDate(d.lastActiveAt)) + '</span>'
+          + (staleBeat ? ' <span class="pill pill--warn" title="عدّى أكتر من 24 ساعة من غير نبضة">مش بيبلّغ</span>' : '')
+        : '<span class="pill pill--warn">مش بيبلّغ</span>';
+      return '<tr><td dir="ltr">' + esc(d.device || '—') + '</td>'
+        + '<td dir="auto">' + esc(acct) + '</td>'
+        + '<td class="num" dir="ltr">' + esc(d.android || '—') + '</td>'
+        + '<td class="num" dir="ltr">' + esc(v || '—') + '</td>'
+        + '<td>' + beatCell + '</td>'
+        + '<td><span class="pill ' + pill[1] + '">' + pill[0] + '</span></td></tr>';
+    }).join('');
+    el.innerHTML = '<div class="tw"><table><thead><tr><th>الجهاز</th><th>الحساب</th><th>أندرويد</th><th>الإصدار</th><th>آخر نبضة</th><th>الحالة</th></tr></thead><tbody>'
+      + html + '</tbody></table></div>'
+      + '<p class="meta" style="margin-top:8px">' + rows.length + ' جهاز · ' + old + ' منهم على إصدار أقدم من ' + esc(liveVer || 'المنشور') + '.</p>'
+      + '<p class="meta">ملاحظة: الإصدار بيتحدّث عند التسجيل بس — جهاز مش بيرفع بعد التحديث هيبان على إصداره القديم حتى لو مشغّل الأحدث. العمود اللي يقولك الحقيقة هو «آخر نبضة».</p>';
+  }).catch(function(e){ showFail(el, 'updates', e); });
+}
+
 /* ====== panes + events ====== */
 var TITLES = {
   overview:'نظرة عامة', suggestions:'الاقتراحات', errors:'الأخطاء',
-  devices:'الأجهزة والمستخدمين', users:'المستخدمون وبرايم', usage:'الاستخدام', accounts:'الحسابات النشطة',
-  notify:'الإشعارات', announce:'الإعلانات', content:'المحتوى', release:'النسخ والتحميل',
-  status:'حالة الموقع', audit:'سجل العمليات', config:'الإعدادات عن بعد'
+  devices:'الأجهزة والمستخدمين', users:'المستخدمون وبرايم', favourites:'المفضلة', usage:'الاستخدام', accounts:'الحسابات النشطة',
+  notify:'الإشعارات', announce:'الإعلانات', deletions:'طلبات الحذف', board:'لوحة الصدارة', content:'المحتوى', release:'النسخ والتحميل',
+  status:'حالة الموقع', audit:'سجل العمليات', config:'الإعدادات عن بعد',
+  pulse:'حالة المنتج', roles:'الأدوار والصلاحيات', security:'الأمان', backup:'النسخ الاحتياطي',
+  updates:'التحديثات'
 };
 function showPane(name){
   Object.keys(TITLES).forEach(function(k){
@@ -2740,17 +3888,330 @@ function showPane(name){
     $('navToggle').setAttribute('aria-expanded','false');
     $('navToggle').setAttribute('aria-label','فتح القائمة');
   }
-  if(name==='content') loadContent();
+  if(name==='content'){ loadContent(); loadContentEdit($('ce-coll') ? $('ce-coll').value : null); }
   if(name==='release'){ loadVersion(); loadBundle(); loadDefaults(); }
-  if(name==='notify'){ loadSent(); if(!(state.devices||[]).length) loadDevices(); if(!state.pushDevices) loadPushDevices().then(function(){ notifyOptions(); renderNotifyReach(); }); notifyOptions(); renderNotifyReach(); }
+  if(name==='updates'){ loadUpdates(); }
+  if(name==='notify'){ loadNotifLog(); loadSent(); if(!(state.devices||[]).length) loadDevices(); if(!state.pushDevices) loadPushDevices().then(function(){ notifyOptions(); renderNotifyReach(); }); notifyOptions(); renderNotifyReach(); }
   if(name==='announce') loadAnnouncements();
+  if(name==='deletions') loadDeletions();
+  if(name==='board') loadBoard();
+  if(name==='pulse') loadPulse();
+  if(name==='roles') loadRoles();
   if(name==='users') loadUsers();
+  if(name==='favourites'){ loadUsers(); loadFavourites(); }
   if(name==='usage'){ loadUsage(); loadSiteEvents(); }
+  if(name==='overview'){ refreshOwnerAlerts(); }
   if(name==='status'){ renderSiteStatus(); }
   if(name==='accounts'){ loadAccounts(); }
   if(name==='audit'){ loadAudit(); }
   if(name==='config'){ loadConfig(); }
+  if(name==='security'){ renderSecurity(); }
+  if(name==='backup'){ bkReset(); }
 }
+
+/* ====== تنبيهات المالك (من غير سيرفر) ====== */
+function msOf(v){
+  if(v == null || v === '') return 0;
+  if(typeof v === 'number') return v;
+  var str = String(v);
+  if(/^[0-9]{10,}$/.test(str)) return Number(str);
+  var t = Date.parse(str);
+  return isNaN(t) ? 0 : t;
+}
+function alertJump(pane, label){
+  return '<button class="btn btn--ghost btn--sm" type="button" data-alertpane="' + esc(pane) + '">' + esc(label) + '</button>';
+}
+function refreshOwnerAlerts(){
+  var box = $('owner-alert');
+  if(!box) return;
+  var now = Date.now(), alerts = [];
+
+  /* 1) طفرة أخطاء: آخر ساعة مقابل متوسط الساعة في آخر 24 ساعة */
+  var times = (state.errors || []).map(function(e){ return msOf(e.at || e.ts || e.createdAt || e.time); }).filter(Boolean);
+  var h1 = times.filter(function(t){ return now - t <= 3600000; }).length;
+  var h24 = times.filter(function(t){ return now - t <= 86400000; }).length;
+  var base = (h24 - h1) / 23;
+  if(h1 >= 5 && h1 >= base * 3){
+    alerts.push({pane:'errors', title:'طفرة أخطاء في آخر ساعة',
+      body: h1 + ' خطأ في آخر ساعة، والمعدل في الـ24 ساعة اللي قبلها ' + (Math.round(base * 10) / 10) + ' في الساعة.'});
+  }
+
+  /* 2) نفس الرسالة متكررة: 3 مرات أو أكتر في آخر 24 ساعة */
+  var groups = {};
+  (state.errors || []).forEach(function(e){
+    var t = msOf(e.at || e.ts || e.createdAt || e.time);
+    if(!t || now - t > 86400000) return;
+    var k = (e.screen || '—') + ' :: ' + String(e.message || '').slice(0, 90);
+    if(!groups[k]) groups[k] = {n:0, ver:e.version || '—', screen:e.screen || '—'};
+    groups[k].n += Number(e.count || 1) || 1;
+  });
+  var worst = Object.keys(groups).map(function(k){ return {k:k, n:groups[k].n, ver:groups[k].ver}; })
+    .filter(function(g){ return g.n >= 3; }).sort(function(a,b){ return b.n - a.n; })[0];
+  if(worst){
+    alerts.push({pane:'errors', title:'خطأ متكرر ' + worst.n + ' مرات في 24 ساعة',
+      body: worst.k + ' — آخر إصدار مسجّل عليه: ' + worst.ver + '.'});
+  }
+
+  /* 3) فشل إرسال الإشعارات */
+  var nl = (notifLogRows || []).filter(function(r){ return msOf(r.at || r.sent_at || r.ts || r.time) >= now - 86400000; });
+  var nfail = nl.filter(function(r){ return nlFailed(r); });
+  if(nfail.length >= 5 || (nl.length >= 10 && nfail.length / nl.length > 0.3)){
+    var reason = String((nfail[0] && (nfail[0].error || nfail[0].reason || nfail[0].message)) || '—').slice(0, 90);
+    alerts.push({pane:'notify', title:'إرسال إشعارات بيفشل',
+      body: nfail.length + ' فشل من ' + nl.length + ' محاولة في 24 ساعة. آخر سبب: ' + reason});
+  }
+
+  if(!alerts.length){ box.className = 'hidden'; box.innerHTML = ''; return; }
+  box.className = '';
+  box.innerHTML = alerts.map(function(a){
+    return '<div class="note" style="border-color:#d9b3b3;background:#fdf1f1;color:#8a2b2b;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px">'
+      + '<span><strong>' + esc(a.title) + '.</strong> ' + esc(a.body) + '</span>'
+      + alertJump(a.pane, 'روح للقسم') + '</div>';
+  }).join('');
+}
+
+/* ====== إحصاءات الإشعارات ====== */
+var notifLogRows = [], notifLogLoaded = false, notifLogErr = '';
+function nlCard(num, label){
+  return '<div class="stat"><div class="stat__num" dir="ltr">' + esc(String(num)) + '</div><div class="stat__label">' + esc(label) + '</div></div>';
+}
+function nlTime(r){ return msOf(r.at || r.sentAt || r.sent_at || r.ts || r.time || r.createdAt); }
+function nlFailed(r){
+  if(r.ok === false) return true;
+  if(r.success === false) return true;
+  var st = String(r.status || '').toLowerCase();
+  if(st && st !== 'ok' && st !== 'sent' && st !== 'success' && st !== 'delivered') return true;
+  return !!(r.error || r.fail || r.failure);
+}
+function loadNotifLog(){
+  var el = $('nl-body');
+  if(!el) return;
+  markLoading(el);
+  fsList('notifications_log', 500).then(function(docs){
+    notifLogRows = docs.map(function(d){
+      var f = d.fields || {}, o = {_id: d.name.split('/').pop()};
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    }).sort(function(a,b){ return nlTime(b) - nlTime(a); });
+    notifLogLoaded = true; notifLogErr = '';
+    renderNotifLog(); refreshOwnerAlerts();
+  }).catch(function(e){
+    notifLogLoaded = true; notifLogErr = (e && e.message) ? e.message : String(e);
+    renderNotifLog(); refreshOwnerAlerts();
+  });
+}
+function renderNotifLog(){
+  var el = $('nl-body');
+  if(!el) return;
+  if(notifLogErr){ el.innerHTML = failState('notiflog', {message: notifLogErr}); return; }
+  var span = Number(($('nl-range') && $('nl-range').value) || 24) * 3600000;
+  var now = Date.now();
+  var rows = span ? notifLogRows.filter(function(r){ var t = nlTime(r); return !t || now - t <= span; }) : notifLogRows;
+  var withTime = notifLogRows.filter(function(r){ return nlTime(r); }).length;
+  if(!rows.length){
+    el.innerHTML = emptyState('مفيش إشعارات مسجّلة لسه',
+      'المجموعة notifications_log فاضية (' + notifLogRows.length + ' مستند في كل المدة). التطبيق بيسجّل إشعاراته محليًا في الجافا، واللوج المركزي محتاج كاتب على السيرفر — أول ما يكتب، الإحصاءات دي هتتعبّى لوحدها.')
+      + notifContract();
+    return;
+  }
+  var ok = rows.filter(function(r){ return !nlFailed(r); }).length;
+  var fail = rows.length - ok;
+  var rate = rows.length ? Math.round((ok / rows.length) * 1000) / 10 : 0;
+  var plat = {};
+  rows.forEach(function(r){
+    var p = String(r.platform || r.os || (r.token ? 'token' : '') || r.topic || '—');
+    plat[p] = (plat[p] || 0) + 1;
+  });
+  var errs = {};
+  rows.filter(nlFailed).forEach(function(r){
+    var k = String(r.error || r.reason || r.message || 'بدون سبب').slice(0, 80);
+    errs[k] = (errs[k] || 0) + 1;
+  });
+  var topErr = Object.keys(errs).sort(function(a,b){ return errs[b] - errs[a]; }).slice(0, 5);
+
+  var html = '<div class="grid grid--stats" style="margin-bottom:12px">'
+    + nlCard(rows.length, 'محاولة إرسال')
+    + nlCard(ok, 'نجحت')
+    + nlCard(fail, 'فشلت')
+    + nlCard(rate + '%', 'نسبة النجاح')
+    + '</div>';
+  html += '<p class="meta">' + (span ? 'المدة: آخر ' + (span/3600000) + ' ساعة' : 'كل المدة')
+    + ' · المستندات المحمّلة: ' + notifLogRows.length + (withTime < notifLogRows.length ? (' · ' + (notifLogRows.length - withTime) + ' مستند من غير وقت') : '') + '.</p>';
+  html += '<div class="tw" style="margin-top:10px"><table><thead><tr><th>المنصة</th><th>العدد</th></tr></thead><tbody>'
+    + Object.keys(plat).map(function(p){ return '<tr><td dir="ltr">' + esc(p) + '</td><td dir="ltr">' + plat[p] + '</td></tr>'; }).join('')
+    + '</tbody></table></div>';
+  if(topErr.length){
+    html += '<h3 style="margin:16px 0 6px">أسباب الفشل</h3><div class="tw tw--text"><table><thead><tr><th>السبب</th><th>العدد</th></tr></thead><tbody>'
+      + topErr.map(function(k){ return '<tr><td>' + esc(k) + '</td><td dir="ltr">' + errs[k] + '</td></tr>'; }).join('')
+      + '</tbody></table></div>';
+  }
+  html += '<h3 style="margin:16px 0 6px">آخر ' + Math.min(15, rows.length) + '</h3><div class="tw tw--text"><table><thead><tr><th>الوقت</th><th>الحالة</th><th>العنوان</th><th>الوجهة</th><th>السبب</th></tr></thead><tbody>'
+    + rows.slice(0, 15).map(function(r){
+        var dest = r.topic ? ('topic:' + r.topic) : (r.token ? String(r.token).slice(0, 12) + '…' : '—');
+        return '<tr><td class="meta">' + esc(fmtDate(nlTime(r) || '—')) + '</td>'
+          + '<td><span class="pill ' + (nlFailed(r) ? 'pill--bad' : 'pill--done') + '">' + (nlFailed(r) ? 'فشل' : 'تم') + '</span></td>'
+          + '<td>' + esc(r.title || r.subject || '—') + '</td>'
+          + '<td dir="ltr" style="font-size:12px">' + esc(dest) + '</td>'
+          + '<td class="meta">' + esc(String(r.error || r.reason || r.message || '')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  html += notifContract();
+  el.innerHTML = html;
+}
+function notifContract(){
+  var rows = [
+    ['at | sent_at | ts', 'number (epoch ms)', 'وقت الإرسال — منه بتتحسب كل الإحصاءات'],
+    ['title', 'string', 'عنوان الإشعار'],
+    ['body', 'string', 'نص الإشعار (اختياري)'],
+    ['topic', 'string', 'لو الإرسال لمجموعة (مثال: all)'],
+    ['token', 'string', 'لو الإرسال لجهاز واحد — أول 12 حرف بس اللي بتعرض'],
+    ['ok', 'bool', 'true = اتبعت، false = فشل'],
+    ['error', 'string', 'سبب الفشل لو ok = false'],
+    ['platform', 'string', 'android / web'],
+    ['version', 'string', 'إصدار التطبيق'],
+    ['uid', 'string', 'المستخدم المستهدف (اختياري)']
+  ];
+  return '<details style="margin-top:14px"><summary class="meta" style="cursor:pointer">الحقول اللي اللوحة بتقراها من notifications_log</summary>'
+    + '<div class="tw tw--text" style="margin-top:8px"><table><thead><tr><th>الحقل</th><th>النوع</th><th>الوظيفة</th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td dir="ltr" style="text-align:right"><code>' + esc(r[0]) + '</code></td><td dir="ltr" style="text-align:right" class="meta">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('')
+    + '</tbody></table></div></details>';
+}
+
+/* ====== تحرير المحتوى ====== */
+var CE_COLLS = {adhkar:'الأذكار', duas:'الأدعية', hadith:'الأحاديث', names:'أسماء الله الحسنى'};
+var ceState = {coll:'adhkar', rows:[], loaded:false, err:'', editing:null};
+function ceEsc(v){ return v == null ? '' : String(v); }
+function loadContentEdit(coll){
+  var el = $('ce-body');
+  if(!el) return;
+  if(coll) ceState.coll = coll;
+  ceState.loaded = false; ceState.err = '';
+  markLoading(el);
+  fsList(ceState.coll, 300).then(function(docs){
+    ceState.rows = docs.map(function(d){
+      var f = d.fields || {}, o = {_id: d.name.split('/').pop()};
+      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+      return o;
+    }).sort(function(a,b){
+      var oa = Number(a.order), ob = Number(b.order);
+      if(!isNaN(oa) && !isNaN(ob) && oa !== ob) return oa - ob;
+      return String(a._id).localeCompare(String(b._id));
+    });
+    ceState.loaded = true;
+    renderContentEdit();
+  }).catch(function(e){
+    ceState.loaded = true;
+    ceState.err = (e && e.message) ? e.message : String(e);
+    renderContentEdit();
+  });
+}
+function ceField(id, label, value, dir){
+  return '<label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="text"' + (dir ? ' dir="' + dir + '"' : '') + ' value="' + esc(ceEsc(value)) + '">';
+}
+function renderContentEdit(){
+  var el = $('ce-body');
+  if(!el) return;
+  var head = '<div class="note" style="border-color:#e8d9a8;background:#fdf6e6;margin-bottom:12px">'
+    + '<strong>التحرير مش مفعّل — التطبيق لسه بيقرا المحتوى من ملفاته.</strong> '
+    + 'التطبيق 1.6.6 بيقرا الأذكار والأحاديث والأسماء من ملفات جوه الـAPK، ومفيش أي قراءة من Firestore. '
+    + 'الشاشة دي بتعرض اللي في مجموعة <code dir="ltr">' + esc(ceState.coll) + '</code> للعرض بس، والحفظ مقفول لحد ما التطبيق يبقى بيقرا المجموعة دي.</div>';
+  if(ceState.err){
+    el.innerHTML = head + failState('ce', {message: ceState.err})
+      + '<p class="meta" style="margin-top:10px">لو الرسالة 403، يبقى القواعد مش بتسمح للأدمن يكتب في <code dir="ltr">' + esc(ceState.coll) + '</code> لسه — مفيش أي كتابة حصلت.</p>';
+    return;
+  }
+  var e = ceState.editing;
+  var form = '';
+  if(e){
+    form = '<div class="card" style="margin-bottom:14px;background:#fbfaf5">'
+      + '<h3 style="margin:0 0 8px">' + (e._id ? ('تعديل: ' + esc(e._id)) : 'عنصر جديد') + '</h3>'
+      + '<label for="ce-text">النص</label><textarea id="ce-text" rows="4">' + esc(ceEsc(e.text)) + '</textarea>'
+      + '<div class="split" style="margin-top:10px">'
+      + '<div>' + ceField('ce-ref', 'المرجع (سورة/آية/رقم الحديث)', e.ref, 'ltr') + ceField('ce-group', 'المجموعة (صباح/مساء/نوم…)', e.group) + '</div>'
+      + '<div>' + ceField('ce-order', 'الترتيب (رقم)', e.order, 'ltr')
+      + '<label for="ce-active">ظاهر</label><select id="ce-active"><option value="1"' + (e.active === false ? '' : ' selected') + '>ظاهر</option><option value="0"' + (e.active === false ? ' selected' : '') + '>مخفي</option></select></div>'
+      + '</div>'
+      + '<div class="row" style="margin-top:12px"><button class="btn btn--sm" id="ce-save" disabled title="التحرير مش مفعّل — التطبيق لسه بيقرا المحتوى من ملفاته">حفظ (مقفول)</button>'
+      + '<button class="btn btn--ghost btn--sm" id="ce-cancel">إلغاء</button></div>'
+      + '<p class="meta" id="ce-out" style="margin-top:8px"></p></div>';
+  }
+  var list;
+  if(!ceState.rows.length){
+    list = emptyState('مفيش عناصر في ' + (CE_COLLS[ceState.coll] || ceState.coll),
+      'المجموعة ' + ceState.coll + ' فاضية على السيرفر. «عنصر جديد» بيضيف أول عنصر، وبعدها القائمة هتظهر هنا.');
+  } else {
+    list = '<div class="tw tw--text"><table><thead><tr><th>الترتيب</th><th>النص</th><th>المرجع</th><th>المجموعة</th><th>الحالة</th><th></th></tr></thead><tbody>'
+      + ceState.rows.map(function(r){
+          var act = r.active === false;
+          return '<tr><td dir="ltr">' + esc(ceEsc(r.order)) + '</td>'
+            + '<td>' + esc(String(r.text || '').slice(0, 120)) + '</td>'
+            + '<td dir="ltr" class="meta">' + esc(ceEsc(r.ref)) + '</td>'
+            + '<td class="meta">' + esc(ceEsc(r.group)) + '</td>'
+            + '<td><span class="pill ' + (act ? 'pill--seen' : 'pill--done') + '">' + (act ? 'مخفي' : 'ظاهر') + '</span></td>'
+            + '<td><button class="btn btn--ghost btn--sm" type="button" data-ceedit="' + esc(r._id) + '">تعديل</button></td></tr>';
+        }).join('') + '</tbody></table></div>'
+      + '<p class="meta" style="margin-top:8px">' + ceState.rows.length + ' عنصر في ' + esc(CE_COLLS[ceState.coll] || ceState.coll) + '.</p>';
+  }
+  el.innerHTML = head + form + list;
+}
+var CE_WRITE_ENABLED = false; /* التحرير مقفول بقرار المالك لحد ما التطبيق يقرا المحتوى من Firestore */
+function ceSave(){
+  var e = ceState.editing;
+  if(!e) return;
+  var out = $('ce-out');
+  if(!CE_WRITE_ENABLED){
+    if(out) out.textContent = 'التحرير مش مفعّل — التطبيق لسه بيقرا المحتوى من ملفاته. مفيش أي حاجة اتحفظت.';
+    return;
+  }
+  var fields = {
+    text: ($('ce-text') && $('ce-text').value || '').trim(),
+    ref: ($('ce-ref') && $('ce-ref').value || '').trim(),
+    group: ($('ce-group') && $('ce-group').value || '').trim(),
+    order: Number(($('ce-order') && $('ce-order').value) || 0) || 0,
+    active: !($('ce-active') && $('ce-active').value === '0'),
+    updatedAt: Date.now()
+  };
+  if(!fields.text){ if(out) out.textContent = 'النص فاضي — مفيش حاجة اتحفظت.'; return; }
+  var isNew = !e._id;
+  var id = e._id || ('c' + Date.now().toString(36));
+  var p = isNew ? fsAdd(ceState.coll, fields) : fsPatch(ceState.coll + '/' + id, fields);
+  p.then(function(){
+    audit('content.' + (isNew ? 'add' : 'edit'), ceState.coll + '/' + id, 'المرجع: ' + (fields.ref || '—'));
+    ceState.editing = null;
+    loadContentEdit();
+  }).catch(function(err){
+    if(out) out.textContent = 'الحفظ ماحصلش: ' + ((err && err.message) ? err.message : String(err));
+  });
+}
+function ceInit(){
+  var upv = $('up-ver-reload');
+  if(upv) upv.addEventListener('click', function(){ loadUpdates(); });
+  var sel = $('ce-coll');
+  if(sel) sel.addEventListener('change', function(){ ceState.editing = null; loadContentEdit(sel.value); });
+  var rl = $('ce-reload');
+  if(rl) rl.addEventListener('click', function(){ ceState.editing = null; loadContentEdit(); });
+  var nw = $('ce-new');
+  if(nw) nw.addEventListener('click', function(){ ceState.editing = {order: (ceState.rows.length + 1)}; renderContentEdit(); });
+  var nl = $('nl-reload');
+  if(nl) nl.addEventListener('click', loadNotifLog);
+  var nr = $('nl-range');
+  if(nr) nr.addEventListener('change', renderNotifLog);
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(!t || !t.getAttribute) return;
+    if(t.id === 'ce-save'){ ceSave(); return; }
+    if(t.id === 'ce-cancel'){ ceState.editing = null; renderContentEdit(); return; }
+    var ed = t.getAttribute('data-ceedit');
+    if(ed){
+      var row = ceState.rows.filter(function(r){ return r._id === ed; })[0];
+      if(row){ ceState.editing = row; renderContentEdit(); }
+      return;
+    }
+    var ap = t.getAttribute('data-alertpane');
+    if(ap){ showPane(ap); }
+  });
+}
+ceInit();
+
 document.querySelectorAll('.side nav button').forEach(function(b){
   b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); });
 });
@@ -2764,12 +4225,36 @@ $('navToggle').addEventListener('click', function(){
   this.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
 });
 $('signout').addEventListener('click', signOut);
+(function initSecurityUI(){
+  var sv = $('pw-save'); if(sv) sv.addEventListener('click', pwChange);
+  var rs = $('pw-reset'); if(rs) rs.addEventListener('click', function(){ pwReset(); });
+  var be = $('bk-export'); if(be) be.addEventListener('click', bkExport);
+  var bp = $('bk-preview'); if(bp) bp.addEventListener('click', bkPreview);
+  var ba = $('bk-apply'); if(ba) ba.addEventListener('click', bkApply);
+  var fg = $('forgot'); if(fg) fg.addEventListener('click', function(){
+    var em = ($('email').value || '').trim();
+    if(!em){ $('gate-note').textContent = 'اكتب الإيميل الأول عشان نبعت اللينك.'; return; }
+    $('gate-note').textContent = 'بيبعت لينك إعادة التعيين…';
+    fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + CONFIG.apiKey, {
+      method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({requestType:'PASSWORD_RESET', email: em})
+    }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+      .then(function(res){
+        $('gate-note').textContent = res.ok
+          ? 'بعتنالك لينك إعادة تعيين على ' + em + '.'
+          : pwErr((res.d.error && res.d.error.message) || 'UNKNOWN');
+      }).catch(function(e){ $('gate-note').textContent = 'مشكلة شبكة: ' + e.message; });
+  });
+})();
 $('refresh').addEventListener('click', loadAll);
 $('sug-reload').addEventListener('click', loadSuggestions);
 $('sug-filter').addEventListener('change', renderSuggestions);
 $('err-reload').addEventListener('click', loadErrors);
 $('dev-reload').addEventListener('click', loadDevices);
 $('dev-search').addEventListener('input', renderDevices);
+['dev-f-version','dev-f-android','dev-f-account','dev-f-perm'].forEach(function(id){
+  var el = $(id); if(el) el.addEventListener('change', renderDevices);
+});
 $('dev-csv').addEventListener('click', exportCsv);
 $('send').addEventListener('click', sendNotification);
 $('n-save').addEventListener('click', saveTargetedMessage);
@@ -2785,17 +4270,18 @@ $('n-body').addEventListener('input', updatePreview);
     renderNotifyReach();
   });
 });
-$('m-save').addEventListener('click', function(){ saveMessage(true); });
-$('m-off').addEventListener('click', function(){ saveMessage(false); });
 $('ver-reload').addEventListener('click', loadVersion);
+$('fav-reload').addEventListener('click', loadFavourites);
 $('bundle-reload').addEventListener('click', loadBundle);
 $('defs-reload').addEventListener('click', loadDefaults);
 document.addEventListener('click', function(e){
-  var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort],[data-errcopy],[data-errfix],[data-erropen],[data-adel],[data-aopen]') : null;
+  var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort],[data-errcopy],[data-errfix],[data-erropen],[data-adel],[data-aopen],[data-apub],[data-aunpub]') : null;
   if(!t) return;
   if(t.hasAttribute('data-act')){ updateSuggestion(t.getAttribute('data-id'), t.getAttribute('data-act')); return; }
   if(t.hasAttribute('data-adel')){ deleteAnnouncement(t.getAttribute('data-adel')); return; }
   if(t.hasAttribute('data-aopen')){ openAnnouncementInComposer(t.getAttribute('data-aopen')); return; }
+  if(t.hasAttribute('data-apub')){ setAnnouncementActive(t.getAttribute('data-apub'), true); return; }
+  if(t.hasAttribute('data-aunpub')){ setAnnouncementActive(t.getAttribute('data-aunpub'), false); return; }
   if(t.hasAttribute('data-errcopy')){ copyErrorDetails(Number(t.getAttribute('data-errcopy')), t); return; }
   if(t.hasAttribute('data-errfix')){ markErrors(t.getAttribute('data-errfix'), 'done'); return; }
   if(t.hasAttribute('data-erropen')){ markErrors(t.getAttribute('data-erropen'), 'new'); return; }
@@ -2805,6 +4291,699 @@ document.addEventListener('click', function(e){
     renderDevices();
   }
 });
+
+/* ====== أدوات مشتركة للأقسام الجديدة ====== */
+function fsGetDoc(path){
+  return fsFetch(FS + '/' + path, {headers: authHeaders()}).then(function(r){
+    if(r.status === 404) return null;
+    if(!r.ok) throw new Error('قراءة ' + path + ' رجعت ' + r.status);
+    return r.json();
+  }).then(function(d){
+    if(!d || !d.fields) return null;
+    var o = {_id: String(d.name || '').split('/').pop()};
+    Object.keys(d.fields).forEach(function(k){ o[k] = val(d.fields[k]); });
+    return o;
+  });
+}
+function fsWhere(collectionId, field, value, limit){
+  var q = {structuredQuery:{ from:[{collectionId:collectionId}],
+    where:{fieldFilter:{field:{fieldPath:field}, op:'EQUAL', value:toField(value)}},
+    limit: limit || 5 }};
+  return fsFetch(FS + ':runQuery', {method:'POST', headers:authHeaders(), body:JSON.stringify(q)})
+    .then(function(r){ if(!r.ok) throw new Error('استعلام ' + collectionId + ' رجع ' + r.status); return r.json(); })
+    .then(function(rows){
+      return (rows || []).filter(function(x){ return x.document; }).map(function(x){
+        var f = x.document.fields || {}, o = {_id: x.document.name.split('/').pop()};
+        Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
+        return o;
+      });
+    });
+}
+function dtLocal(ms){
+  if(!ms) return '';
+  var d = new Date(Number(ms)); if(isNaN(d)) return '';
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function parseLocal(v){ if(!v) return 0; var t = new Date(v).getTime(); return isNaN(t) ? 0 : t; }
+
+/* ====== طلبات حذف الحساب ====== */
+var deletions = [], deletionsLoaded = false, drFormOpen = false;
+var DR_STATUS = {
+  new:['جديدة', 'pill--warn'],
+  in_review:['قيد المراجعة', 'pill--new'],
+  done:['منتهية', 'pill--done'],
+  rejected:['مرفوضة', 'pill--seen']
+};
+function renderDrHow(){
+  var el = $('dr-how'); if(!el || el.getAttribute('data-done') === '1') return;
+  el.setAttribute('data-done', '1');
+  el.innerHTML = '<div class="item">'
+    + '<p>صفحة <code dir="ltr">/delete-account</code> مابتكتبش في قاعدة البيانات — بتجهّز إيميل فيه رقم طلب وتبعته من جهاز المستخدم. فالطلب بيوصل في بريد المالك، وأنا اللي بسجّله هنا.</p>'
+    + '<p class="meta">المراجعة بتحصل كل ٦ ساعات، وفورًا لو وصل تنبيه ببريد جديد. لو شفت طلب في الصندوق ومش مسجّل هنا، استخدم «تسجيل طلب يدوي».</p>'
+    + '<p class="meta">المدة المعلنة للمستخدم: ٣٠ يوم كحد أقصى. اللوحة <strong>مابتحذفش أي حساب</strong> — الحذف بيتم يدويًا في Firebase Auth بعد التأكد من صاحب الطلب، وبعدها الحالة بتتحوّل «منتهية».</p>'
+    + '</div>';
+}
+function loadDeletions(){
+  loadAppDeletions();
+  var el = $('dr-list'); if(!el) return;
+  markLoading(el); renderDrHow();
+  fsQuery('deletion_requests', 'received_at', 200).then(function(rows){
+    deletions = rows || []; deletionsLoaded = true; renderDeletions();
+  }).catch(function(e){ deletionsLoaded = true; showFail(el, 'deletions', e); });
+}
+function renderDeletions(){
+  var box = $('dr-list'); if(!box) return;
+  if(!deletionsLoaded){ return; }
+  var f = ($('dr-filter') && $('dr-filter').value) || 'open';
+  var rows = deletions.filter(function(d){
+    if(f === 'all') return true;
+    if(f === 'open') return d.status !== 'done' && d.status !== 'rejected';
+    return d.status === f;
+  });
+  if(!deletions.length){
+    box.innerHTML = emptyState('مفيش طلبات مسجّلة','مفيش أي طلب حذف اتسجّل لحد الآن. المجموعة فاضية — ده مش صفر «نتيجة»، ده فعليًا مفيش طلبات.');
+    return;
+  }
+  if(!rows.length){
+    box.innerHTML = '<p class="meta">مفيش طلبات بالحالة دي. الإجمالي المسجّل: ' + deletions.length + '.</p>';
+    return;
+  }
+  box.innerHTML = rows.map(function(d){
+    var st = DR_STATUS[d.status] || ['غير معروف', 'pill--seen'];
+    var no = d.request_no || '—';
+    return '<div class="item">'
+      + '<div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">'
+      + '<strong class="kufi" dir="ltr">' + esc(no) + '</strong>'
+      + '<span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>'
+      + '<p style="margin:6px 0"><strong>الحساب:</strong> <span dir="ltr">' + esc(d.account || '—') + '</span></p>'
+      + '<p class="meta">وصل: ' + esc(fmtDate(d.received_at)) + ' · المصدر: ' + esc(d.source === 'manual' ? 'تسجيل يدوي' : 'بريد') + (d.email_message_id ? (' · <span dir="ltr">' + esc(d.email_message_id) + '</span>') : '') + '</p>'
+      + (d.note ? '<p class="meta">ملاحظة الطلب: ' + esc(d.note) + '</p>' : '')
+      + (d.handled_by ? '<p class="meta">آخر تحديث: ' + esc(fmtDate(d.updated_at)) + ' بواسطة ' + esc(d.handled_by) + '</p>' : '')
+      + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">'
+      + '<select data-drstatus="' + esc(d._id) + '" aria-label="حالة الطلب">'
+      + Object.keys(DR_STATUS).map(function(k){
+          return '<option value="' + k + '"' + (d.status === k ? ' selected' : '') + '>' + esc(DR_STATUS[k][0]) + '</option>';
+        }).join('')
+      + '</select>'
+      + '<input type="text" data-drnote="' + esc(d._id) + '" placeholder="ملاحظة داخلية (مش بتتبعت للمستخدم)" value="' + esc(d.note || '') + '" style="flex:1;min-width:200px">'
+      + '<button class="btn btn--sm" data-drsave="' + esc(d._id) + '">حفظ</button>'
+      + (d.account && String(d.account).indexOf('@') > -1
+          ? '<a class="btn btn--ghost btn--sm" style="min-width:max-content" href="mailto:' + esc(d.account) + '?subject=' + encodeURIComponent('طلب حذف الحساب ' + no) + '">راسل الطالب</a>'
+          : '')
+      + '</div></div>';
+  }).join('');
+}
+function drSave(id){
+  var sel = document.querySelector('[data-drstatus="' + id + '"]');
+  var note = document.querySelector('[data-drnote="' + id + '"]');
+  var status = sel ? sel.value : 'new';
+  fsPatch('deletion_requests/' + id, {
+    status: status,
+    note: note ? note.value.trim() : '',
+    updated_at: Date.now(),
+    handled_by: session.email || ''
+  }).then(function(){
+    audit('deletion.update', id, status);
+    loadDeletions();
+  }).catch(function(e){ alert('التحديث ماحصلش: ' + e.message); });
+}
+function drToggleForm(){
+  drFormOpen = !drFormOpen;
+  var el = $('dr-new'); if(!el) return;
+  if(!drFormOpen){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="note" style="margin-bottom:12px">'
+    + '<div class="row" style="gap:8px;flex-wrap:wrap">'
+    + '<input type="text" id="drf-no" placeholder="رقم الطلب (زي ما في الإيميل)" style="min-width:200px">'
+    + '<input type="text" id="drf-acc" placeholder="الحساب: إيميل أو موبايل" style="min-width:220px">'
+    + '<input type="text" id="drf-note" placeholder="ملاحظة (اختياري)" style="flex:1;min-width:200px">'
+    + '</div>'
+    + '<div class="row" style="gap:8px;margin-top:10px">'
+    + '<button class="btn btn--sm" id="drf-save">سجّل الطلب</button>'
+    + '<button class="btn btn--ghost btn--sm" id="drf-cancel">إلغاء</button>'
+    + '</div>'
+    + '<p class="meta" style="margin-top:6px">وقت الوصول بيتسجل دلوقتي. الحالة الابتدائية «جديدة».</p></div>';
+  $('drf-save').addEventListener('click', drCreate);
+  $('drf-cancel').addEventListener('click', drToggleForm);
+}
+function drCreate(){
+  var no = ($('drf-no').value || '').trim();
+  var acc = ($('drf-acc').value || '').trim();
+  var note = ($('drf-note').value || '').trim();
+  if(!acc){ alert('اكتب الحساب (إيميل أو موبايل).'); return; }
+  var now = Date.now();
+  fsAdd('deletion_requests', {
+    request_no: no || ('MAN-' + String(now).slice(-6)),
+    account: acc, note: note, status: 'new', source: 'manual',
+    received_at: now, created_at: now, updated_at: now, created_by: session.email || ''
+  }).then(function(){
+    audit('deletion.create', acc, no || 'بدون رقم');
+    drFormOpen = false; $('dr-new').innerHTML = '';
+    loadDeletions();
+  }).catch(function(e){ alert('التسجيل ماحصلش: ' + e.message); });
+}
+
+/* ====== طلبات الحذف الجاية من التطبيق (suggestions/type=account_deletion_request) ====== */
+var adrRows = [], adrLoaded = false;
+var ADR_STATUS = {
+  new:['قيد المراجعة', 'pill--new'],
+  approved:['اتمسحت البيانات — مستني مسح الحساب', 'pill--new'],
+  done:['تم', 'pill--done'],
+  needs_manual:['محتاج تدخل يدوي', 'pill--bad'],
+  archived:['مؤرشف', 'pill--seen']
+};
+var ADR_UID_COLLECTIONS = ['users', 'progress', 'favourites', 'khatma', 'leaderboard', 'leaderboard_public'];
+
+function loadAppDeletions(){
+  var el = $('adr-list'); if(!el) return;
+  if(session.role !== 'owner'){
+    adrLoaded = true; adrRows = [];
+    el.innerHTML = '<p class="meta">القسم ده للأدمن (owner) بس. دورك الحالي: <span dir="ltr">' + esc(session.role || '—') + '</span>.</p>';
+    return;
+  }
+  markLoading(el);
+  fsQuery('suggestions', 'createdAt', 300).then(function(rows){
+    adrRows = (rows || []).filter(function(r){ return (r.screen === 'account_deletion_request') || (r.type === 'account_deletion_request'); });
+    adrLoaded = true; renderAppDeletions();
+  }).catch(function(e){ adrLoaded = true; showFail(el, 'suggestions', e); });
+}
+function renderAppDeletions(){
+  var box = $('adr-list'); if(!box || !adrLoaded) return;
+  var f = ($('adr-filter') && $('adr-filter').value) || 'open';
+  var rows = adrRows.filter(function(d){
+    if(f === 'all') return true;
+    if(f === 'open') return d.status !== 'done' && d.status !== 'archived';
+    return d.status === f;
+  });
+  if(!adrRows.length){
+    box.innerHTML = emptyState('مفيش طلبات من التطبيق','مفيش أي مستند في suggestions قيمته screen = account_deletion_request لحد الآن. لو التطبيق بيبعت والتطبيق ده مش بيظهر هنا، فالمشكلة في وصول الطلب نفسه (قواعد Firestore أو إرسال التطبيق) مش في العرض.');
+    return;
+  }
+  if(!rows.length){ box.innerHTML = '<p class="meta">مفيش طلبات بالحالة دي. الإجمالي: ' + adrRows.length + '.</p>'; return; }
+  box.innerHTML = rows.map(function(d){
+    var st = ADR_STATUS[d.status] || ['غير معروف', 'pill--seen'];
+    var when = d.at || d.createdAt || d.requested_at;
+    var isApproved = d.status === 'approved';
+    var canAct = d.status !== 'done' && d.status !== 'archived' && !isApproved;
+    return '<div class="item">'
+      + '<div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">'
+      + '<strong dir="ltr">' + esc(d.email || d.text || d.account || '—') + '</strong>'
+      + '<span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>'
+      + '<p style="margin:6px 0"><strong>الـuid:</strong> <span dir="ltr">' + esc(d.uid || '—') + '</span></p>'
+      + '<p class="meta">وقت الطلب: ' + esc(when ? fmtDate(when) : '—')
+      + ' · الإصدار: <span dir="ltr">' + esc(d.version || '—') + '</span>'
+      + ' · <span dir="ltr">uid: ' + esc(d.uid || '—') + '</span></p>'
+      + (d.handled_by ? '<p class="meta">آخر إجراء: ' + esc(fmtDate(d.handled_at)) + ' بواسطة ' + esc(d.handled_by) + '</p>' : '')
+      + (d.result ? '<p class="meta">نتيجة الحذف: ' + esc(d.result) + '</p>' : '')
+      + (isApproved
+          ? '<p class="meta">البيانات اتمسحت من فايرستور. العامل بيكمّل مسح حساب الدخول وتوكنات الإشعارات كل ٦ ساعات، والطلب بيتقفل لوحده لما يخلص.</p>'
+            + '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">'
+            + '<button class="btn btn--ghost btn--sm" data-adrarchive="' + esc(d._id) + '">أرشفة بدون حذف</button>'
+            + '</div>'
+          : (canAct
+          ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">'
+            + '<button class="btn btn--sm" data-adrapprove="' + esc(d._id) + '">موافقة وحذف البيانات</button>'
+            + '<button class="btn btn--ghost btn--sm" data-adrarchive="' + esc(d._id) + '">أرشفة بدون حذف</button>'
+            + '</div>'
+          : '<p class="meta">الطلب مقفول — مفيش إجراء متاح.</p>'))
+      + '</div>';
+  }).join('');
+}
+function adrFind(id){
+  for(var i = 0; i < adrRows.length; i++){ if(adrRows[i]._id === id) return adrRows[i]; }
+  return null;
+}
+function adrDelete(path){
+  return fsFetch(FS + '/' + path, {method:'DELETE', headers: authHeaders()}).then(function(r){
+    if(r.status === 404) return 'مفيش مستند';
+    if(!r.ok) return 'مرفوض (' + r.status + ')';
+    return 'اتمسح';
+  }).catch(function(){ return 'فشل في الشبكة'; });
+}
+function adrNote(text, bad){
+  var el = $('adr-note'); if(!el) return;
+  el.className = bad ? 'meta bad' : 'meta good';
+  el.textContent = text || '';
+}
+function adrApprove(id){
+  var d = adrFind(id); if(!d) return;
+  var uid = String(d.uid || '').trim();
+  if(!uid){
+    adrNote('الطلب مفيهوش uid، فمش ممكن أحدد بيانات مين تتحذف. اتعامل معاه يدويًا من Firebase Console، أو أرشفة.', true);
+    return;
+  }
+  var list = ADR_UID_COLLECTIONS.map(function(c){ return c + '/' + uid; }).join('\n');
+  if(!confirm('هيتم حذف بيانات المستخدم دي نهائيًا:\n\n' + list + '\n\nده مش قابل للتراجع. متأكد؟')) return;
+  var results = [], chain = Promise.resolve();
+  ADR_UID_COLLECTIONS.forEach(function(c){
+    chain = chain.then(function(){
+      return adrDelete(c + '/' + uid).then(function(r){ results.push(c + ': ' + r); });
+    });
+  });
+  chain.then(function(){
+    return fsPatch('suggestions/' + id, {
+      status: 'approved',
+      handled_by: session.email || '',
+      handled_at: Date.now(),
+      result: 'اتمسحت البيانات: ' + results.join(' · ') + ' — مستني مسح حساب الدخول'
+    });
+  }).then(function(){
+    audit('deletion.approve', uid, results.join(' · '));
+    adrNote('النتيجة: ' + results.join(' · ') + ' — الطلب بقى approved، والعامل هيمسح حساب الدخول وتوكنات الإشعارات خلال ٦ ساعات.', results.some(function(r){ return r.indexOf('مرفوض') > -1; }));
+    loadAppDeletions();
+  }).catch(function(e){ adrNote('الحذف اتنفّذ بس تعليم الطلب فشل: ' + e.message, true); });
+}
+function adrArchive(id){
+  var d = adrFind(id); if(!d) return;
+  if(!confirm('الأرشفة بتقفل الطلب من غير ما تحذف أي بيانات. تأكيد؟')) return;
+  fsPatch('suggestions/' + id, {
+    status: 'archived',
+    handled_by: session.email || '',
+    handled_at: Date.now()
+  }).then(function(){
+    audit('deletion.archive', String(d.uid || d.email || id), 'أرشفة بدون حذف');
+    adrNote('اتأرشف — البيانات زي ما هي.');
+    loadAppDeletions();
+  }).catch(function(e){ adrNote('الأرشفة ماحصلتش: ' + e.message, true); });
+}
+
+/* ====== لوحة الصدارة ====== */
+var boardRows = [], boardLoaded = false, lbPending = '';
+function loadBoard(){
+  var el = $('lb-list'); if(!el) return;
+  markLoading(el);
+  fsQuery('leaderboard_public', null, 300).then(function(rows){
+    boardRows = (rows || []).sort(function(a, b){ return Number(b.pointsWeek || 0) - Number(a.pointsWeek || 0); });
+    boardLoaded = true; renderBoard();
+  }).catch(function(e){ boardLoaded = true; showFail(el, 'board', e); });
+}
+function renderBoard(){
+  var box = $('lb-list'); if(!box || !boardLoaded) return;
+  if(!boardRows.length){
+    box.innerHTML = emptyState('اللوحة فاضية','مفيش أي مستند في leaderboard_public. التطبيق هو اللي بيكتب فيه لما المستخدم يفتح لوحة الصدارة — فالفاضي معناه إن مفيش حد دخل من إصدار فيه اللوحة، مش إن البيانات اتشالت.');
+    return;
+  }
+  var q = ($('lb-search') && $('lb-search').value || '').trim().toLowerCase();
+  var rows = boardRows.filter(function(r){
+    if(!q) return true;
+    return String(r.display || '').toLowerCase().indexOf(q) > -1 || String(r._id).toLowerCase().indexOf(q) > -1;
+  });
+  if(!rows.length){ box.innerHTML = '<p class="meta">مفيش إدخال مطابق للبحث.</p>'; return; }
+  box.innerHTML = '<div class="tw"><table><thead><tr><th>#</th><th>الاسم</th><th>نقط الأسبوع</th><th>نقط الشهر</th><th>آخر تحديث</th><th>إزالة</th></tr></thead><tbody>'
+    + rows.map(function(r){
+        var idx = boardRows.indexOf(r) + 1;
+        var editor = (lbPending === r._id)
+          ? '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap">'
+            + '<input type="text" id="lb-reason" placeholder="سبب الإزالة (مطلوب)" style="min-width:170px">'
+            + '<button class="btn btn--sm" data-lbdel="' + esc(r._id) + '">تأكيد</button>'
+            + '<button class="btn btn--ghost btn--sm" data-lbcancel="1">إلغاء</button></div>'
+          : '<button class="btn btn--ghost btn--sm" data-lbask="' + esc(r._id) + '">إزالة</button>';
+        return '<tr><td>' + idx + '</td>'
+          + '<td dir="auto"><strong>' + esc(r.display || '(بدون اسم)') + '</strong><div class="meta" dir="ltr" style="font-size:11px;word-break:break-all">' + esc(r._id) + '</div></td>'
+          + '<td dir="ltr">' + esc(r.pointsWeek == null ? '—' : r.pointsWeek) + '</td>'
+          + '<td dir="ltr">' + esc(r.pointsMonth == null ? '—' : r.pointsMonth) + '</td>'
+          + '<td>' + esc(fmtDate(r.updatedAt)) + '</td>'
+          + '<td>' + editor + '</td></tr>';
+      }).join('')
+    + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">' + rows.length + ' من ' + boardRows.length + ' إدخال. الإزالة بتحذف المستند من <code dir="ltr">leaderboard_public</code> وبتسجّل السبب في <code dir="ltr">audit_log</code> — ومش بتمسح حساب المستخدم ولا بياناته.</p>';
+}
+function lbDoRemove(id){
+  var el = $('lb-reason');
+  var reason = el ? el.value.trim() : '';
+  if(!reason){ alert('اكتب سبب الإزالة — ده اللي هيتسجل في السجل.'); return; }
+  var row = boardRows.filter(function(r){ return r._id === id; })[0] || {};
+  Promise.all([
+    fsDelete('leaderboard_public/' + id),
+    fsDelete('leaderboard/' + id).catch(function(){ return null; })
+  ]).then(function(){
+    audit('leaderboard.remove', id, 'الاسم: ' + (row.display || '—') + ' · السبب: ' + reason + ' · اتحذف من leaderboard_public وleaderboard');
+    lbPending = ''; loadBoard();
+  }).catch(function(e){ alert('الإزالة ماحصلت: ' + e.message); });
+}
+
+/* ====== تفاصيل المستخدم ====== */
+var uDrawerUid = '';
+function openUser(uid){
+  uDrawerUid = uid;
+  var el = $('u-drawer'); if(!el) return;
+  el.innerHTML = loadingBlock('بيحمّل تفاصيل المستخدم…');
+  var u = users.filter(function(x){ return x._id === uid; })[0] || {_id: uid};
+  Promise.all([
+    fsGetDoc('users/' + uid),
+    u.install_id ? fsWhere('installs', 'install_id', u.install_id, 1).catch(function(){ return []; }) : Promise.resolve([]),
+    fsGetDoc('favourites/' + uid).catch(function(){ return null; }),
+    fsGetDoc('progress/' + uid).catch(function(){ return null; }),
+    fsGetDoc('khatma/' + uid).catch(function(){ return null; }),
+    fsWhere('devices', 'uid', uid, 20).catch(function(){ return []; })
+  ]).then(function(res){
+    var doc = res[0] || u, inst = (res[1] || [])[0] || null, fav = res[2], prog = res[3], khat = res[4];
+    var devs = res[5] || [];
+    var who = doc.email || doc.phone || doc.name || uid;
+    var settings = doc.settings && typeof doc.settings === 'object' ? doc.settings : null;
+    var surahs = Array.isArray(doc.surahs) ? doc.surahs.length : (doc.surahs && doc.surahs.values ? doc.surahs.values.length : null);
+    var favCount = fav && fav.items ? (Array.isArray(fav.items) ? fav.items.length : Object.keys(fav.items).length) : null;
+    var progKeys = prog ? Object.keys(prog).filter(function(k){ return k !== '_id'; }) : [];
+    var khatKeys = khat ? Object.keys(khat).filter(function(k){ return k !== '_id'; }) : [];
+    el.innerHTML = '<div class="card" style="margin-top:14px;border-color:var(--gold)">'
+      + '<div class="card__head"><div><h2 style="margin:0">' + esc(who) + '</h2>'
+      + '<p class="meta" dir="ltr" style="word-break:break-all">' + esc(uid) + '</p></div>'
+      + '<button class="btn btn--ghost btn--sm" data-uclose="1">إغلاق</button></div>'
+      + '<div class="split" style="gap:10px">'
+      + '<div class="item"><strong class="kufi">الحساب</strong>'
+        + '<p class="meta">الإيميل: ' + esc(doc.email || '—') + '</p>'
+        + '<p class="meta">الموبايل: <span dir="ltr">' + esc(doc.phone || '—') + '</span></p>'
+        + '<p class="meta">سجّل: ' + esc(doc.created_at ? fmtDate(doc.created_at) : '—') + '</p>'
+        + '<p class="meta">آخر دخول: ' + esc((doc.last_login || doc.lastLoginAt) ? fmtDate(doc.last_login || doc.lastLoginAt) : '—') + '</p>'
+        + '<p class="meta">النسخة: ' + esc(doc.version || '—') + ' · ' + esc(doc.device || '—') + '</p></div>'
+      + '<div class="item"><strong class="kufi">التثبيت</strong>'
+        + (inst
+            ? '<p class="meta">أول مرة: ' + esc(fmtDate(inst.first_seen)) + '</p>'
+              + '<p class="meta">آخر ظهور: ' + esc(fmtDate(inst.last_seen)) + '</p>'
+              + '<p class="meta">فتحات: ' + esc(inst.opens == null ? '—' : inst.opens) + '</p>'
+              + '<p class="meta">أندرويد: ' + esc(inst.android || '—') + ' · ' + esc(inst.model || '—') + '</p>'
+              + '<p class="meta" dir="ltr" style="font-size:11px">' + esc(inst._id) + '</p>'
+            : '<p class="meta">مفيش سجل تثبيت مطابق لـ<span dir="ltr">' + esc(doc.install_id || '—') + '</span> في مجموعة installs.</p>')
+        + '</div>'
+      + '<div class="item"><strong class="kufi">ملخص البيانات المتزامنة</strong>'
+        + '<p class="meta">إعدادات: ' + (settings ? (Object.keys(settings).length + ' مفتاح') : '—') + '</p>'
+        + '<p class="meta">سور محفوظة: ' + (surahs == null ? '—' : surahs) + '</p>'
+        + '<p class="meta">مفضلة: ' + (favCount == null ? '—' : (favCount + ' عنصر')) + '</p>'
+        + '<p class="meta">تقدّم: ' + (progKeys.length ? (progKeys.length + ' حقل') : '—') + '</p>'
+        + '<p class="meta">ختمة: ' + (khatKeys.length ? (khatKeys.length + ' حقل') : '—') + '</p>'
+        + '</div>'
+        + '<div class="item"><strong class="kufi">الأجهزة وتوكن الإشعارات</strong>'
+        + (devs.length
+            ? devs.map(function(d){
+                var hasTok = typeof d.token === 'string' && d.token.length > 0;
+                var when = d.lastActiveAt || d.updatedAt;
+                return '<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px">'
+                  + '<p class="meta" dir="ltr" style="margin:0"><strong>' + esc(d.device || d._id) + '</strong></p>'
+                  + '<p class="meta" style="margin:2px 0 0">'
+                    + (hasTok
+                        ? '<span class="pill pill--done">توكن موجود</span>'
+                        : '<span class="pill pill--warn">مفيش توكن — الإشعارات مش هتوصل</span>')
+                    + (hasTok ? ' <span class="meta" dir="ltr">(' + d.token.length + ' حرف)</span>' : '')
+                  + '</p>'
+                  + '<p class="meta" style="margin:2px 0 0">أندرويد ' + esc(d.android || '—') + ' · ' + esc(d.version || '—')
+                    + ' · إشعارات ' + (d.notifications === true ? 'مسموح' : 'مش مسموح') + '</p>'
+                  + '<p class="meta" style="margin:2px 0 0">آخر نشاط: ' + esc(when ? fmtDate(when) : '—') + '</p>'
+                  + '</div>';
+              }).join('')
+            : '<p class="meta">مفيش جهاز مسجّل بـ uid ده.</p>')
+        + '</div>'
+      + '</div>'
+      + '<p class="meta" style="margin-top:10px">ده ملخص بس — اللوحة مابتقراش محتوى خاص (مفيش نص صفحة ولا صوت). كل اللي فوقه عدّاد ومفاتيح إعدادات.</p>'
+      + '</div>';
+  }).catch(function(e){
+    el.innerHTML = failState('users', e);
+  });
+}
+function closeUser(){ uDrawerUid = ''; var el = $('u-drawer'); if(el) el.innerHTML = ''; }
+
+/* ====== ربط الأزرار الجديدة ====== */
+(function initNewPanes(){
+  var dr = $('dr-reload'); if(dr) dr.addEventListener('click', loadDeletions);
+  var da = $('dr-add'); if(da) da.addEventListener('click', drToggleForm);
+  var df = $('dr-filter'); if(df) df.addEventListener('change', renderDeletions);
+  var ar = $('adr-reload'); if(ar) ar.addEventListener('click', loadAppDeletions);
+  var af = $('adr-filter'); if(af) af.addEventListener('change', renderAppDeletions);
+  var lb = $('lb-reload'); if(lb) lb.addEventListener('click', loadBoard);
+  var ls = $('lb-search'); if(ls) ls.addEventListener('input', renderBoard);
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-drsave],[data-adrapprove],[data-adrarchive],[data-lbask],[data-lbdel],[data-lbcancel],[data-uopen],[data-uclose],[data-aedit],[data-asave],[data-acancel]') : null;
+    if(!t) return;
+    if(t.hasAttribute('data-drsave')){ drSave(t.getAttribute('data-drsave')); return; }
+    if(t.hasAttribute('data-adrapprove')){ adrApprove(t.getAttribute('data-adrapprove')); return; }
+    if(t.hasAttribute('data-adrarchive')){ adrArchive(t.getAttribute('data-adrarchive')); return; }
+    if(t.hasAttribute('data-lbask')){ lbPending = t.getAttribute('data-lbask'); renderBoard(); return; }
+    if(t.hasAttribute('data-lbdel')){ lbDoRemove(t.getAttribute('data-lbdel')); return; }
+    if(t.hasAttribute('data-lbcancel')){ lbPending = ''; renderBoard(); return; }
+    if(t.hasAttribute('data-uopen')){ openUser(t.getAttribute('data-uopen')); return; }
+    if(t.hasAttribute('data-uclose')){ closeUser(); return; }
+    if(t.hasAttribute('data-aedit')){
+      var id = t.getAttribute('data-aedit');
+      annEd = (annEd === id) ? '' : id;
+      renderAnnouncements();
+      return;
+    }
+    if(t.hasAttribute('data-asave')){ annSave(t.getAttribute('data-asave')); return; }
+    if(t.hasAttribute('data-acancel')){ annEd = ''; renderAnnouncements(); return; }
+  });
+})();
+
+
+/* ====== الأدوار ====== */
+function roleAllows(need){
+  if(need === 'owner') return session.role === 'owner';
+  if(need === 'edit') return session.role === 'owner' || session.role === 'editor';
+  return !!session.role;
+}
+function applyRoleUI(){
+  var r = session.role || '';
+  var badge = $('role-badge');
+  if(badge){
+    badge.textContent = r === 'owner' ? 'مالك — كل الصلاحيات'
+      : r === 'editor' ? 'محرّر — إعلانات ومحتوى (من غير مستخدمين ولا طلبات حذف)'
+      : r === 'viewer' ? 'مشاهد — قراءة فقط'
+      : 'مفيش دور — الحساب ده مالوش صلاحية';
+  }
+  var navRoles = document.querySelector('[data-pane="roles"]');
+  if(navRoles) navRoles.style.display = (r === 'owner') ? '' : 'none';
+  var sub = $('pane-sub');
+  if(sub && r && r !== 'owner'){
+    sub.textContent = r === 'editor'
+      ? 'دورك: محرّر. تقدر تنشر إعلانات وتعدّل محتوى وتعلّم عناصر — ومش تقدر تلمس المستخدمين ولا طلبات الحذف ولا الإعدادات. الرفض من السيرفر مش من الواجهة.'
+      : 'دورك: مشاهد. كل حاجة مقروءة، ومفيش أي تغيير مسموح — والقواعد هي اللي بتمنع.';
+  }
+  gateWrites();
+}
+function gateWrites(){
+  var canEdit = roleAllows('edit'), owner = roleAllows('owner');
+  var editBtns = ['[data-drsave]','[data-aedit]','[data-asave]','[data-apub]','[data-aunpub]','[data-adel]','#drf-save','#role-save','#cf-save','#n-save'];
+  var ownerBtns = ['[data-lbask]','[data-lbdel]','#dr-add','#rc-publish','#rc-toggle-online','[data-uact]','[data-errfix]','[data-erropen]'];
+  editBtns.forEach(function(sel){
+    document.querySelectorAll(sel).forEach(function(el){ el.style.display = canEdit ? '' : 'none'; });
+  });
+  ownerBtns.forEach(function(sel){
+    document.querySelectorAll(sel).forEach(function(el){ el.style.display = owner ? '' : 'none'; });
+  });
+}
+function loadRole(){
+  if(!session.uid) return Promise.resolve('');
+  // مفيش أي uid مكتوب في الصفحة. بنسأل السيرفر: قراءة roles/role-probe-0001 (مستند مش موجود)
+  // مسموحة للمالك بس (القاعدة: request.auth.uid == uid || isOwner())، فـ404/200 = مالك و403 = مش مالك.
+  return fsFetch(FS + '/roles/role-probe-0001', {headers: authHeaders()}).then(function(r){
+    if(r.ok || r.status === 404){ session.role = 'owner'; applyRoleUI(); return 'owner'; }
+    return fsGetDoc('roles/' + session.uid).then(function(doc){
+      session.role = (doc && doc.role) ? String(doc.role) : '';
+      applyRoleUI();
+      return session.role;
+    }).catch(function(){ session.role = ''; applyRoleUI(); return ''; });
+  }).catch(function(){ session.role = ''; applyRoleUI(); return ''; });
+}
+
+/* ====== الأدوار: إدارة ====== */
+var rolesRows = [], rolesLoaded = false;
+function loadRoles(){
+  var el = $('roles-body'); if(!el) return;
+  if(!roleAllows('owner')){
+    el.innerHTML = emptyState('مش من صلاحيتك','إدارة الأدوار للمالك بس.');
+    return;
+  }
+  markLoading(el);
+  fsQuery('roles', null, 100).then(function(rows){
+    rolesRows = rows || []; rolesLoaded = true; renderRoles();
+  }).catch(function(e){ rolesLoaded = true; showFail(el, 'roles', e); });
+}
+function renderRoles(){
+  var el = $('roles-body'); if(!el || !rolesLoaded) return;
+  var rows = rolesRows.slice();
+  var ownerRow = '<tr><td class="meta" colspan="2">حساب المالك</td>'
+    + '<td><span class="pill pill--done">owner (ثابت)</span></td>'
+    + '<td class="meta">مثبّت في قواعد Firestore — مش بيتغيّر من هنا، ومعرّفه مش مكتوب في الصفحة</td></tr>';
+  var body = rows.map(function(r){
+    var st = r.role === 'owner' ? 'pill--done' : (r.role === 'editor' ? 'pill--warn' : 'pill--seen');
+    return '<tr><td dir="ltr" style="word-break:break-all">' + esc(r._id) + '</td>'
+      + '<td dir="ltr">' + esc(r.email || '—') + '</td>'
+      + '<td><span class="pill ' + st + '">' + esc(r.role || '—') + '</span></td>'
+      + '<td><button class="btn btn--ghost btn--sm" data-roleedit="' + esc(r._id) + '">تعديل</button> '
+      + '<button class="btn btn--ghost btn--sm" data-roledel="' + esc(r._id) + '">إزالة</button></td></tr>';
+  }).join('');
+  el.innerHTML = '<div class="tw"><table><thead><tr><th>uid</th><th>الإيميل</th><th>الدور</th><th>تحكم</th></tr></thead><tbody>'
+    + ownerRow + body + '</tbody></table></div>'
+    + '<p class="meta" style="margin-top:8px">' + (rows.length + 1) + ' حساب. المالك مش محتاج مستند في <code dir="ltr">roles</code> — القواعد بتعرفهُ من الـuid.</p>';
+}
+function saveRole(){
+  var uid = ($('role-uid').value || '').trim();
+  var email = ($('role-email').value || '').trim();
+  var role = $('role-pick').value;
+  if(!uid){ alert('اكتب uid الحساب.'); return; }
+  if(session.role === 'owner' && uid === session.uid){ alert('حساب المالك ثابت في القواعد — مش محتاج دور هنا.'); return; }
+  fsPatch('roles/' + uid, {role: role, email: email, updated_at: Date.now(), updated_by: (session.email || '')})
+    .then(function(){
+      audit('role.set', uid, role + (email ? ' · ' + email : ''));
+      $('role-uid').value = ''; $('role-email').value = '';
+      loadRoles();
+    }).catch(function(e){ alert('الحفظ ماحصلش: ' + e.message); });
+}
+
+/* ====== حالة المنتج ====== */
+function loadPulse(){
+  var el = $('pulse-body'); if(!el) return;
+  markLoading(el);
+  pulseFails = [];
+  Promise.all([
+    fetch('/version.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ pulseFails.push('version.json'); return null; }),
+    fsQuery('installs', 'last_seen', 500).catch(function(e){ pulseFails.push('installs: ' + errMsg(e)); return []; }),
+    fsGetDoc('config/app').catch(function(e){ pulseFails.push('config/app: ' + errMsg(e)); return null; }),
+    fsQuery('announcements', 'created_at', 50).catch(function(e){ pulseFails.push('announcements: ' + errMsg(e)); return []; }),
+    fsQuery('deletion_requests', 'received_at', 200).catch(function(e){ pulseFails.push('deletion_requests: ' + errMsg(e)); return []; }),
+    fsQuery('errors', null, 500).catch(function(e){ pulseFails.push('errors: ' + errMsg(e)); return []; })
+  ]).then(function(res){
+    var ver = res[0] || {}, installs = res[1] || [], cfg = res[2] || null,
+        anns = res[3] || [], dels = res[4] || [], errs = res[5] || [];
+    var now = Date.now(), d7 = 7 * 86400000, d1 = 86400000;
+    var active = installs.filter(function(i){ return Number(i.last_seen || 0) > now - d7; }).length;
+    var flags = (cfg && cfg.flags) ? cfg.flags : {};
+    var on = Object.keys(flags).filter(function(k){ return flags[k] === true; });
+    var off = Object.keys(flags).filter(function(k){ return flags[k] === false; });
+    var annSave = announcements; announcements = anns;
+    var liveAnn = annLiveList();
+    announcements = annSave;
+    var openDels = dels.filter(function(d){ return d.status !== 'done' && d.status !== 'rejected'; }).length;
+    var errs24 = errs.filter(function(e){
+      var t = Number(e.lastSeen || e.timestamp || 0);
+      if(!t) return false;
+      return t > now - d1;
+    }).length;
+    function stat(num, label, note, cls){
+      return '<div class="stat"><div class="stat__num ' + (cls || '') + '">' + esc(num) + '</div>'
+        + '<div class="stat__label">' + esc(label) + '</div>'
+        + '<p class="meta" style="margin-top:6px;font-size:11px">' + esc(note) + '</p></div>';
+    }
+    el.innerHTML = (pulseFails.length ? warnNote('مصادر فشلت: ' + pulseFails.join(' · ') + ' — الأرقام اللي تحت ناقصة.') : '')
+      + '<div class="grid grid--stats">'
+      + stat(ver.version || '—', 'النسخة الحية', 'من /version.json · كود ' + (ver.versionCode || '—'))
+      + stat(installs.length, 'تثبيت مسجّل', 'عدد مستندات installs')
+      + stat(active, 'جهاز نشط (٧ أيام)', 'آخر ظهور خلال أسبوع')
+      + stat(on.length + ' / ' + (on.length + off.length), 'أقسام مفتوحة', off.length ? ('مقفول: ' + off.join(' · ')) : 'كل الأقسام مفتوحة')
+      + stat(liveAnn.length ? (liveAnn[0].title || '(بدون عنوان)') : 'مفيش', 'إعلان ظاهر دلوقتي', liveAnn.length ? ('+ ' + (liveAnn.length - 1) + ' مؤهل تاني') : 'مفيش رسالة مؤهلة')
+      + stat(openDels, 'طلب حذف مفتوح', 'لسه محتاج قرار')
+      + stat(errs24, 'خطأ في ٢٤ ساعة', 'من مجموعة errors')
+      + '</div>'
+      + '<p class="meta" style="margin-top:10px">اتقرأ دلوقتي: ' + esc(fmtDate(Date.now())) + ' · النسخة المنشورة على الموقع ' + esc(ver.version || '—') + '.</p>';
+  }).catch(function(e){ showFail(el, 'pulse', e); });
+}
+
+/* ====== المحتوى: أقسام + جرد + تعليم ====== */
+var contentInv = null, contentFlags = [];
+function loadContent(){
+  var el = $('content-body'); if(!el) return;
+  markLoading(el);
+  Promise.all([
+    fetch('/data/content-inventory.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fsGetDoc('config/app').catch(function(){ return null; }),
+    fsQuery('content_flags', null, 200).catch(function(){ return []; })
+  ]).then(function(res){
+    contentInv = res[0]; var cfg = res[1] || null; contentFlags = res[2] || [];
+    var flags = (cfg && cfg.flags) ? cfg.flags : {};
+    var keys = Object.keys(flags);
+    var rows = keys.map(function(k){
+      var meta = (typeof RC_FLAG_META !== 'undefined' && RC_FLAG_META[k]) ? RC_FLAG_META[k] : [k, ''];
+      var on = flags[k] === true;
+      return '<tr><td><strong>' + esc(meta[0]) + '</strong><div class="meta">' + esc(meta[1]) + '</div></td>'
+        + '<td dir="ltr" style="font-size:12px">' + esc(k) + '</td>'
+        + '<td><span class="pill ' + (on ? 'pill--done' : 'pill--seen') + '">' + (on ? 'مفتوح' : 'مقفول') + '</span></td></tr>';
+    }).join('');
+    var inv = '';
+    if(contentInv && contentInv.sections){
+      inv = '<div class="tw" style="margin-top:10px"><table><thead><tr><th>القسم</th><th>الملف</th><th>عدد العناصر</th></tr></thead><tbody>'
+        + contentInv.sections.map(function(i){
+            return '<tr><td>' + esc(i.label) + '</td><td dir="ltr" style="font-size:12px">' + esc(i.path) + '</td><td dir="ltr">' + esc(i.count) + '</td></tr>';
+          }).join('') + '</tbody></table></div>'
+        + '<p class="meta" style="margin-top:6px">الجرد من البناء <span dir="ltr">' + esc(contentInv.apk) + '</span> · <span dir="ltr">' + esc(String(contentInv.apk_sha256).slice(0, 16)) + '…</span> · اتولد ' + esc(contentInv.built_at) + '.</p>';
+    } else {
+      inv = '<p class="meta">ملف الجرد <code dir="ltr">/data/content-inventory.json</code> مش موجود — يعني مفيش جرد مبني لآخر نسخة.</p>';
+    }
+    var flagsList = contentFlags.length
+      ? contentFlags.map(function(f){
+          var del = roleAllows('edit') ? ('<button class="btn btn--ghost btn--sm" data-cfdel="' + esc(f._id) + '">إرجاع العنصر</button>') : '';
+          return '<div class="item"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>' + esc(f.section || '—') + ' / ' + esc(f.item || '—') + '</strong>'
+            + '<span style="display:flex;gap:8px;align-items:center"><span class="pill ' + (f.done ? 'pill--done' : 'pill--warn') + '">' + (f.done ? 'اتشال في بناء' : 'ظاهر مخفي دلوقتي') + '</span>' + del + '</span></div>'
+            + '<p class="meta">' + esc(f.reason || '') + ' · ' + esc(fmtDate(f.at)) + (f.by ? (' · ' + esc(f.by)) : '') + '</p></div>';
+        }).join('')
+      : emptyState('مفيش عناصر معلّمة','مفيش أي عنصر محتوى اتعلّم للسحب.');
+    el.innerHTML = '<div class="note" style="border-color:#e8d9a8;background:#fdf6e6;margin-bottom:12px">'
+      + '<strong>المحتوى مضمّن جوه التطبيق، مش على السيرفر.</strong> التطبيق بيقرا الأحاديث والقصص والسيرة من ملفات جوه الـAPK — مفيش أي قراءة محتوى من Firestore. '
+      + 'يعني <strong>سحب عنصر واحد مش بيحصل فورًا</strong>: التعليم هنا بيسجّل العنصر للسحب في البناء الجاي.</div>'
+      + '<h3 style="margin:0 0 6px">الأقسام وحالتها</h3>'
+      + '<p class="meta" style="margin-bottom:8px">المفاتيح دي من <code dir="ltr">config/app</code> — والتطبيق 1.5.6 بيقراها فعلًا. التبديل من تبويب «الإعدادات عن بعد».</p>'
+      + '<div class="tw"><table><thead><tr><th>القسم</th><th>المفتاح</th><th>الحالة</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      + '<h3 style="margin:18px 0 6px">إيه اللي جوه كل قسم</h3>' + inv
+      + '<h3 style="margin:18px 0 6px">عناصر معلّمة للسحب</h3>' + flagsList
+      + (roleAllows('edit') ? ('<div class="note" style="margin-top:12px"><div class="row" style="gap:8px;flex-wrap:wrap">'
+          + '<input type="text" id="cf-section" placeholder="hadith | stories | seerah | duas" style="min-width:200px" dir="ltr">'
+          + '<input type="text" id="cf-item" placeholder="bukhari:1 · anbiya-001 · seerah-001 · dua-1" style="min-width:220px" dir="ltr">'
+          + '<input type="text" id="cf-reason" placeholder="السبب" style="flex:1;min-width:200px">'
+          + '<button class="btn btn--sm" id="cf-save">علّم للسحب</button></div>'
+          + '<p class="meta" style="margin-top:6px">المستند ده <strong>مقروء للجميع</strong> (التطبيق بيقراه بالـAPI key عشان يخفي العنصر فورًا) — فاكتب السبب كلمة أو اتنين، ومفيش إيميلات ولا تفاصيل داخلية.</p></div>') : '');
+    document.querySelectorAll('[data-cfdel]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-cfdel');
+        if(!window.confirm('ترجّع العنصر ده للعرض؟')) return;
+        fsDelete('content_flags/' + id).then(function(){ audit('content.unflag', id, ''); loadContent(); })
+          .catch(function(e){ alert('الإرجاع ماحصلش: ' + e.message); });
+      });
+    });
+    var cf = $('cf-save'); if(cf) cf.addEventListener('click', function(){
+      var sec = ($('cf-section').value || '').trim(), item = ($('cf-item').value || '').trim(), why = ($('cf-reason').value || '').trim();
+      if(!sec || !item || !why){ alert('القسم والمعرّف والسبب مطلوبين.'); return; }
+      var SECTIONS = ['hadith','stories','seerah','duas'];
+      if(sec === 'dua') sec = 'duas';   /* الاسم القديم الغلط — التطبيق بيسأل عن duas */
+      if(SECTIONS.indexOf(sec) === -1){ alert('القسم لازم يكون واحد من: hadith · stories · seerah · duas'); return; }
+      var ok = sec === 'hadith' ? /^(bukhari|muslim|nawawi40):[0-9]+[a-z]?$/.test(item)
+             : sec === 'stories' ? /^anbiya-[0-9]{3}$/.test(item)
+             : sec === 'seerah' ? /^seerah-[0-9]{3}$/.test(item)
+             : /^dua-[1-9][0-9]*$/.test(item);
+      if(!ok){
+        alert(sec === 'hadith' ? 'معرّف الحديث بالشكل: bukhari:1 أو muslim:8a أو nawawi40:1'
+          : sec === 'stories' ? 'معرّف القصة بالشكل: anbiya-001'
+          : sec === 'seerah' ? 'معرّف السيرة بالشكل: seerah-001'
+          : 'معرّف الدعاء بالشكل: dua-1 (رقم الدعاء في المكتبة، يبدأ من 1)');
+        return;
+      }
+      var cfId = sec + '_' + item.replace(/[^A-Za-z0-9_-]/g, '-');
+      fsPatch('content_flags/' + cfId, {section: sec, item: item, reason: why, at: Date.now(), by: (session.uid || '')})
+        .then(function(){ audit('content.flag', sec + '/' + item, why); loadContent(); })
+        .catch(function(e){ alert('التعليم ماحصلش: ' + e.message); });
+    });
+  }).catch(function(e){ showFail(el, 'content', e); });
+}
+
+/* ====== ربط ====== */
+(function initRolesUI(){
+  var rb = $('roles-reload'); if(rb) rb.addEventListener('click', loadRoles);
+  var rs = $('role-save'); if(rs) rs.addEventListener('click', saveRole);
+  var pr = $('pulse-reload'); if(pr) pr.addEventListener('click', loadPulse);
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-roledel],[data-roleedit]') : null;
+    if(!t) return;
+    if(t.hasAttribute('data-roleedit')){
+      $('role-uid').value = t.getAttribute('data-roleedit');
+      var row = rolesRows.filter(function(r){ return r._id === t.getAttribute('data-roleedit'); })[0];
+      if(row){ $('role-email').value = row.email || ''; if(row.role) $('role-pick').value = row.role; }
+      return;
+    }
+    if(t.hasAttribute('data-roledel')){
+      var id = t.getAttribute('data-roledel');
+      if(!confirm('تشيل دور ' + id + '؟ الحساب هيفقد كل صلاحيات اللوحة.')) return;
+      fsDelete('roles/' + id).then(function(){ audit('role.delete', id, ''); loadRoles(); })
+        .catch(function(err){ alert('الإزالة ماحصلتش: ' + err.message); });
+    }
+  });
+})();
+
 </script>
 </body>
 </html>

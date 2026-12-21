@@ -1,0 +1,48 @@
+{
+  "name": "قرآن كريم — التطبيق",
+  "short_name": "قرآن كريم",
+  "description": "المصحف كامل، المواقيت، القبلة، الأذكار، الاستماع، التفسير — نسخة ويب من تطبيق قرآن كريم. صدقة جارية على روح منير عيد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/app-beta",
+  "start_url": "/app-beta",
+  "scope": "/app-beta",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "background_color": "#fcf7ea",
+  "theme_color": "#16233f",
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حذف بياناتك — قرآن كريم</title>
+<meta name="description" content="إزاي تطلب حذف حسابك وبياناتك في تطبيق قرآن كريم: الإيميل اللي تبعته، اللي بيتمسح، واللي بيفضل، والمدة القصوى ٣٠ يوم.">
+<meta name="theme-color" content="#16233f">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://mushaf-muneer.web.app/delete-data">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/kufi-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/naskh-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=11">
+<style>
+  .da{padding:34px 0 10px}
+  .da .h1{font-size:clamp(26px,4.6vw,40px);line-height:1.25;margin:8px 0 10px}
+  .da h2{font-family:"Kufi",system-ui,sans-serif;font-size:19px;color:var(--navy);margin:0 0 10px}
+  .da p,.da li{font-size:15.5px;line-height:1.95}
+  .da-card{background:var(--card);border:1px solid rgba(22,35,63,.10);border-radius:16px;padding:18px;margin:14px 0}
+  .da-card--go{border-color:rgba(47,107,79,.28)}
+  .da-card--warn{border-color:rgba(140,40,30,.22);background:#fdf6f4}
+  .da label{display:block;font-family:"Kufi",system-ui,sans-serif;font-size:14px;margin:12px 0 6px;color:var(--navy)}
+  .da input[type=email],.da textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(22,35,63,.22);font-size:15px;font-family:inherit;background:#fff}
+  .da textarea{min-height:84px;resize:vertical}
+  .da .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  .da .btn{display:inline-block;padding:11px 18px;border-radius:999px;border:0;font-family:"Kufi",system-ui,sans-serif;font-size:15px;cursor:pointer;text-decoration:none}
+  .da .btn--primary{background:var(--navy);color:#fff}
+  .da .btn--ghost{background:transparent;color:var(--navy);border:1px solid rgba(22,35,63,.25)}
+  .da .err{color:#8a2b2b;font-size:14px;margin-top:10px;min-height:20px}
+  .da .ok{color:#24513c;font-size:14px;margin-top:10px}
+  .da-check{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:14.5px}
+  .da-check input{margin-top:4px}
+  .da-out{display:none}
+  .da-out.is-on{display:block}
+  .da-pre{background:#f4efe2;border:1px solid rgba(22,35,63,.10);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-top:10px}
+  .da-ref{font-family:"Kufi",system-ui,sans-serif;font-size:18px;color:var(--navy);letter-spacing:.5px;direction:ltr;display:inline-block;background:#eef3ea;border:1px solid rgba(47,107,79,.3);border-radius:10px;padding:6px 12px;margin-top:8px}
+  .da-en{direction:ltr;text-align:left;margin-top:26px}
+  .da a{color:#1f4f7a}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="header" id="top">
+  <div class="wrap header__inner">
+    <a class="brand" href="/" aria-label="قرآن كريم — الصفحة الرئيسية">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6.4c-1.7-1-4-1-5.8 0v10.2c1.8-1 4.1-1 5.8 0 1.7-1 4-1 5.8 0V6.4c-1.8-1-4.1-1-5.8 0Z"/>
+          <path d="M12 6.4v10.2"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">قرآن كريم</span>
+        <span class="brand__sub">صدقة جارية على روح منير عيد</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="/">الرئيسية</a>
+      <a href="/privacy">الخصوصية</a>
+      <a href="/delete-account">حذف الحساب</a>
+      <a href="/delete-data" aria-current="page">حذف البيانات</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="da">
+  <div class="wrap">
+    <h1 class="h1">حذف بياناتك</h1>
+    <p class="lead">تقدر تطلب حذف حسابك وبياناتك في أي وقت.</p>
+
+    <div class="da-card">
+      <h2>إزاي</h2>
+      <ol>
+        <li>ابعت إيميل على <a href="mailto:sadkagara@gmail.com" dir="ltr">sadkagara@gmail.com</a>.</li>
+        <li>اكتب في الإيميل الإيميل اللي سجّلت بيه، أو معرّف التثبيت لو مش مسجّل. (معرّف التثبيت موجود في التطبيق: الإعدادات ← عن التطبيق.)</li>
+        <li>هنرد عليك على نفس الإيميل، وبنحذف البيانات في مدة أقصاها ٣٠ يوم من الطلب.</li>
+      </ol>
+    </div>
+
+    <div class="da-card da-card--warn">
+      <h2>اللي بيتحذف</h2>
+      <ul>
+        <li>بيانات التثبيت: معرّف التثبيت، موديل الجهاز، إصدار أندرويد، اللغة، إصدار التطبيق، أول وآخر فتح، وعدد مرات الفتح.</li>
+        <li>إحصاءات الاستخدام: الجلسات ودقايق الاستخدام وأسماء الشاشات.</li>
+        <li>تقارير الأخطاء.</li>
+        <li>تقدمك في الختمة وظهورك في لوحة المتقدمين.</li>
+        <li>إيميل الحساب لو كنت مسجّل.</li>
+      </ul>
+    </div>
+
+    <div class="da-card da-card--go">
+      <h2>اللي مش محتاج إيميل</h2>
+      <ul>
+        <li>تقدر تقفل الظهور في لوحة المتقدمين في أي وقت من شاشة «ختم القرآن» ← مفتاح الظهور، من غير ما تحذف أي حاجة.</li>
+        <li>كل اللي على جهازك (العلامات، الإعدادات، الموقع المحفوظ، التلاوات المنزّلة) بيتحذف من إعدادات التطبيق، أو بمسح بيانات التطبيق من إعدادات أندرويد.</li>
+      </ul>
+      <p class="meta" style="margin-top:12px">ملحوظة: لو مش مسجّل حساب، بياناتك مربوطة بمعرّف التثبيت العشوائي بس — مفيش اسم ولا إيميل ولا رقم عندنا.</p>
+    </div>
+
+    <div class="da-card">
+      <h2>من جوه التطبيق</h2>
+      <p>لو عندك حساب: <strong>الإعدادات ← الحساب ← حذف الحساب</strong> — بيمسح الحساب والبيانات المزامنة.</p>
+      <p>لأي سؤال: <a href="mailto:sadkagara@gmail.com" dir="ltr">sadkagara@gmail.com</a></p>
+    </div>
+
+    <div class="da-en" lang="en">
+      <h2>Delete your data (English)</h2>
+      <p>To delete your data, email <a href="mailto:sadkagara@gmail.com" dir="ltr">sadkagara@gmail.com</a> with the email you signed up with, or your install ID if you never signed in. We reply and delete the data within 30 days.</p>
+      <p><strong>Deleted:</strong> install data, usage statistics, crash reports, khatm progress and leaderboard entry, and the account email if you have one.</p>
+      <p>You can hide yourself from the leaderboard at any time without deleting anything (Khatm screen → visibility switch). Anything stored on your device is cleared from the app's settings or by clearing app data in Android settings.</p>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__bottom">
+      <span>تطبيق مجاني، مفيش إعلانات، ومفيش بيع بيانات.</span>
+      <span><a href="/privacy" style="color:inherit">سياسة الخصوصية</a></span>
+    </div>
+  </div>
+</footer>
+
+
+</body>
+</html>

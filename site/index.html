@@ -110,7 +110,6 @@
       </span>
       <span class="brand__text">
         <span class="brand__name">قرآن كريم</span>
-        <span class="brand__sub">صدقة جارية على روح منير عيد</span>
       </span>
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
@@ -135,7 +134,7 @@
       <div class="hero__copy">
         <span class="eyebrow">
           <svg aria-hidden="true"><use href="#i-crescent"/></svg>
-          صدقة جارية على روح منير عيد
+          <span id="rel-eyebrow">الإصدار {{VERSION}} · {{RELEASE_DATE}}</span>
         </span>
         <h1 class="h1">القرآن والمواقيت والأذكار في تطبيق واحد</h1>
         <p class="lead">
@@ -330,111 +329,12 @@
       </article>
 
       <!-- 5. duas / hadith / names -->
-      <article class="feature reveal">
-        <div class="feature__body">
-          <h3 class="h2">أدعية وحديث وأسماء الله الحسنى</h3>
-          <p class="lead">
-            أدعية القرآن مجموعة في مكان واحد مع البحث، وصحيح البخاري وصحيح مسلم بالبحث ورقم الحديث،
-            وأسماء الله الحسنى مع الآيات اللي وردت فيها.
-          </p>
-          <ul class="bullets">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> أدعية القرآن مجموعة في مكان واحد، بحث بالسورة أو بكلمة في النص</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> صحيح البخاري وصحيح مسلم: بحث في النص، أو روح لحديث برقمه، أو اعرض كتاب كامل</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> أسماء الله الحسنى مرتبة بالآيات اللي جاءت فيها</li>
-          </ul>
-        </div>
-        <div class="feature__visual">
-          <div class="phone phone--behind">
-            <img src="assets/shots/hadith-720.webp"
-                 srcset="assets/shots/hadith-480.webp 480w, assets/shots/hadith-720.webp 720w"
-                 sizes="(min-width: 900px) 210px, 48vw" width="720" height="1560"
-                 loading="lazy" decoding="async"
-                 alt="شاشة الحديث الشريف: اختيار صحيح البخاري أو صحيح مسلم، بحث في نص الحديث، والانتقال لرقم حديث.">
-          </div>
-          <div class="phone">
-            <img src="assets/shots/duas-720.webp"
-                 srcset="assets/shots/duas-480.webp 480w, assets/shots/duas-720.webp 720w"
-                 sizes="(min-width: 900px) 268px, 66vw" width="720" height="1560"
-                 loading="lazy" decoding="async"
-                 alt="مكتبة الأدعية: بحث بالسورة أو في النص، وقسم أدعية القرآن مع السورة ورقم الآية.">
-          </div>
-        </div>
-      </article>
 
       <!-- 6. seasons -->
-      <article class="feature feature--flip reveal">
-        <div class="feature__body">
-          <h3 class="h2">المواسم الإسلامية</h3>
-          <p class="lead">
-            تعرف النهارده كام في التقويم الهجري، وكام يوم فاضل على رمضان،
-            ومواقيت السحور والفطار بتوقيت مدينتك.
-          </p>
-          <ul class="bullets">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> تاريخ اليوم الهجري مع تنبيه إنه ممكن يختلف يوم عن الرؤية</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> عدّاد الأيام لكل موسم: رمضان، الإسراء والمعراج، نصف شعبان</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> السحور والفطار محسوبين على مواقيت مكانك انت</li>
-          </ul>
-        </div>
-        <div class="feature__visual">
-          <div class="phone">
-            <img src="assets/shots/seasons-720.webp"
-                 srcset="assets/shots/seasons-480.webp 480w, assets/shots/seasons-720.webp 720w"
-                 sizes="(min-width: 900px) 268px, 66vw" width="720" height="1560"
-                 loading="lazy" decoding="async"
-                 alt="شاشة المواسم: النهارده 6 رجب 1448 هـ، وفاضل 55 يوم على رمضان مع مواعيد السحور والفطار، والإسراء والمعراج.">
-          </div>
-        </div>
-      </article>
 
       <!-- 7. radio -->
-      <article class="feature reveal">
-        <div class="feature__body">
-          <h3 class="h2">إذاعة القرآن الكريم</h3>
-          <p class="lead">
-            بث مباشر لإذاعة القرآن الكريم من القاهرة جوّه التطبيق، بمؤقّت نوم بيوقف البث لوحده،
-            وزرار يفتح الموقع الرسمي كبديل.
-          </p>
-          <ul class="bullets">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> البث من إذاعة القرآن الكريم من القاهرة — الهيئة الوطنية للإعلام</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> مؤقّت نوم: من غير، 15، 30 دقيقة، ساعة، ساعة ونص</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> مفيش تنزيل ولا تسجيل: البث بيتسمع وخلاص</li>
-          </ul>
-        </div>
-        <div class="feature__visual">
-          <div class="phone">
-            <img src="assets/shots/radio-720.webp"
-                 srcset="assets/shots/radio-480.webp 480w, assets/shots/radio-720.webp 720w"
-                 sizes="(min-width: 900px) 268px, 66vw" width="720" height="1560"
-                 loading="lazy" decoding="async"
-                 alt="شاشة الراديو: زرار تشغيل البث المباشر، مؤقّت النوم، زرار فتح الموقع الرسمي، وسطر كريدت الإذاعة.">
-          </div>
-        </div>
-      </article>
 
       <!-- 8. bookmarks + stats -->
-      <article class="feature feature--flip reveal">
-        <div class="feature__body">
-          <h3 class="h2">المفضلة وإحصاءاتك</h3>
-          <p class="lead">
-            علّم السور والآيات اللي بترجع لها، وشوف أورادك وعلامات قراءتك وصلواتك —
-            كلها محسوبة على جهازك، ومفيش رقم بيتبعت لأي حد.
-          </p>
-          <ul class="bullets">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> حفظ سورة أو آية في المفضلة وترجع لها في ثانية</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> أوراد الحفظ، علامات القراءة، آخر سورة وصفحة، عدد التسبيحات والصلاة على النبي</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> تسجيل صلوات اليوم بإيدك — التطبيق مش بيراقبك</li>
-          </ul>
-        </div>
-        <div class="feature__visual">
-          <div class="phone phone--small">
-            <img src="assets/shots/stats-720.webp"
-                 srcset="assets/shots/stats-480.webp 480w, assets/shots/stats-720.webp 720w"
-                 sizes="(min-width: 900px) 210px, 48vw" width="720" height="1560"
-                 loading="lazy" decoding="async"
-                 alt="شاشة إحصاءاتي: أوراد الحفظ، علامات القراءة، آخر سورة وصفحة، وعدد التسبيحات، وصلوات اليوم.">
-          </div>
-        </div>
-      </article>
 
       <!-- 9. settings -->
       <article class="feature reveal">
@@ -460,39 +360,6 @@
         </div>
       </article>
 
-      <!-- small cards -->
-      <div class="cards reveal" style="margin-top: clamp(40px, 6vw, 72px)">
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-book"/></svg></div>
-          <h3>حاسبة ختم القرآن</h3>
-          <p>خطة يومية من أول المصحف لآخره، على حسب عدد الأيام اللي تحددها.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-hands"/></svg></div>
-          <h3>دعاء ختم القرآن</h3>
-          <p>أدعية ختم القرآن الكريم مجموعة في مكان واحد، من غير صيغة منسوبة لغير مصدرها.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-star"/></svg></div>
-          <h3>اختبر معلوماتك</h3>
-          <p>أسئلة من آيات القرآن نفسه، تشوف إجابتها وتتأكد منها.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-crescent"/></svg></div>
-          <h3>تعليم وحفظ للأطفال</h3>
-          <p>بداية بسور قصيرة، خطوة خطوة، للأطفال اللي لسه بيبدأوا.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-compass"/></svg></div>
-          <h3>القبلة</h3>
-          <p>اتجاه القبلة بالبوصلة، على حسب مكانك انت.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-bell"/></svg></div>
-          <h3>التذكيرات</h3>
-          <p>تذكيراتك ومهامك في مكان واحد، مع مواعيد تنبيه تظبطها بنفسك.</p>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -506,7 +373,7 @@
         </span>
         <h2 class="h2">بيانات قليلة، معلومة، وتقدر تمسحها</h2>
         <p class="lead">
-          مفيش إعلانات ولا تتبّع من شركات تانية، ومفيش بيع بيانات. في إحصائيات مجهولة بتروح على
+          مفيش بيع بيانات، ومفيش مشاركة مع أي شركة. في إحصائيات مجهولة بتروح على
           Google Firebase عشان نعرف التطبيق بيتستخدم إزاي، والحساب اختياري. التفاصيل كلها في
           <a href="/privacy">سياسة الخصوصية</a>.
         </p>
@@ -517,8 +384,8 @@
           <p>التطبيق شغّال كامل من غير تسجيل دخول. لو سجّلت، بيتحفظ إيميلك وإعداداتك في حسابك بس.</p>
         </div>
         <div class="pcard">
-          <h3><svg aria-hidden="true"><use href="#i-check"/></svg> مفيش إعلانات ولا تتبّع خارجي</h3>
-          <p>مفيش إعلانات، ومفيش أي SDK تتبّع تابع لشركة تانية، ومفيش بيع ولا مشاركة بيانات.</p>
+          <h3><svg aria-hidden="true"><use href="#i-check"/></svg> مفيش SDK تتبّع من شركة تانية</h3>
+          <p>مفيش أي SDK تتبّع تابع لشركة تانية، ومفيش بيع ولا مشاركة بيانات.</p>
         </div>
         <div class="pcard">
           <h3><svg aria-hidden="true"><use href="#i-check"/></svg> إحصائيات مجهولة</h3>
@@ -542,44 +409,11 @@
       <img class="memorial__photo" src="assets/memorial.jpg" width="200" height="200" loading="lazy" decoding="async"
            alt="صورة منير عيد">
       <div class="memorial__name">منير عيد</div>
-      <div class="memorial__line">صدقة جارية على روحه</div>
       <p class="memorial__dua">اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ</p>
       <p class="memorial__src">صحيح مسلم 963</p>
     </div>
   </section>
 
-  <!-- ==================== what's new ==================== -->
-  <section class="section section--tight" id="whats-new">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow"><svg aria-hidden="true"><use href="#i-star"/></svg> النسخة 1.2.1 · 16 ديسمبر 2026</span>
-        <h2 class="h2">إيه الجديد</h2>
-        <p class="lead">لما تفتح التطبيق، بيفحص لو فيه نسخة أحدث ويقولك. تنزّلها وتثبّتها بضغطة، وبياناتك بتفضل زي ما هي.</p>
-      </div>
-      <div class="cards reveal">
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
-          <h3>إصلاح شاشة الصلاحيات</h3>
-          <p>مفيش «صفر أحمر» على التثبيت الجديد، وقناة صوت الأذان ظاهرة، وإذن الإشعارات بيتطلب أول تشغيل.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></div>
-          <h3>المواقيت فوق</h3>
-          <p>مواقيت الصلاة بقت في مكان أوضح في شاشة التطبيق.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
-          <h3>الهيدر</h3>
-          <p>تحسين الهيدر وتنظيمه.</p>
-        </div>
-        <div class="card">
-          <div class="card__icon"><svg aria-hidden="true"><use href="#i-star"/></svg></div>
-          <h3>نجمة الأذكار</h3>
-          <p>نجمة الأذكار في مكانها الصح.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- ==================== download ==================== -->
   <section class="section section--tight" id="download">
@@ -587,15 +421,20 @@
       <div class="download__card reveal">
         <div>
           <span class="download__status" id="dl-status">
-            <svg aria-hidden="true"><use href="#i-clock"/></svg>
-            النسخة الأولى بتتجهّز
+            <svg aria-hidden="true"><use href="#i-check"/></svg>
+            متاح للتحميل
           </span>
           <h2 class="h2">نزّل التطبيق</h2>
           <p class="lead" id="dl-copy">
-            لينك التحميل بيتحط هنا أول ما النسخة تطلع، والموقع ده هو المكان الرسمي الوحيد للتحميل.
-            الزرار هيتفعّل لوحده في نفس اللحظة.
+            حمّل ملف APK من صفحة الإصدارات الرسمية. رقم النسخة والحجم والتاريخ بيتحدّثوا من
+            <code dir="ltr">/version.json</code> — مصدر واحد للنسخة.
           </p>
-          <div class="download__actions" id="dl-actions"></div>
+          <div class="download__actions" id="dl-actions">
+            <a class="btn btn--primary" href="https://github.com/mushaf-muneer/mushaf-muneer-app/releases/latest" rel="noopener">
+              <svg aria-hidden="true"><use href="#i-download"/></svg>نزّل آخر إصدار
+            </a>
+            <p class="dl-meta"><a href="/sources">المصادر والتراخيص</a></p>
+          </div>
 
           <noscript>
             <div class="dl-noscript">
@@ -609,7 +448,7 @@
           <details class="dl-steps">
             <summary>إزاي أثبّته؟ — ٣ خطوات</summary>
             <ol>
-              <li>دوس «نزّل التطبيق» واستنى الملف ينزل (حوالي ١٢ ميجا).</li>
+              <li>دوس «نزّل التطبيق» واستنى الملف ينزل — الحجم مكتوب جنب زرار التحميل فوق.</li>
               <li>افتح الملف من إشعار التحميل، أو من مجلد «التنزيلات» في الموبايل.</li>
               <li>لو أندرويد سأل «السماح بالتثبيت من هذا المصدر؟» دوس «سماح»، وبعدين «تثبيت».</li>
             </ol>
@@ -620,7 +459,6 @@
           <div><svg aria-hidden="true"><use href="#i-check"/></svg> أندرويد 5 وأحدث</div>
           <div><svg aria-hidden="true"><use href="#i-check"/></svg> ملف واحد، مفيش حساب ولا تسجيل</div>
           <div><svg aria-hidden="true"><use href="#i-offline"/></svg> المصحف والمواقيت والأذكار بيشتغلوا من غير إنترنت</div>
-          <div><svg aria-hidden="true"><use href="#i-shield"/></svg> مفيش إعلانات ولا تتبع</div>
           <figure class="dl-qr">
             <img src="assets/qr-site.svg" alt="كود QR بيفتح موقع قرآن كريم" width="116" height="116" loading="lazy">
             <figcaption>امسح الكود بموبايلك وهيفتح الموقع على طول.</figcaption>
@@ -655,7 +493,7 @@
           <div><svg aria-hidden="true"><use href="#i-check"/></svg> أيقونة على الشاشة الرئيسية</div>
           <div><svg aria-hidden="true"><use href="#i-check"/></svg> صفحة التعريف والمصادر من غير إنترنت</div>
           <div><svg aria-hidden="true"><use href="#i-check"/></svg> إشعارات على الكمبيوتر</div>
-          <div><svg aria-hidden="true"><use href="#i-shield"/></svg> مفيش تتبع ولا إعلانات</div>
+          <div><svg aria-hidden="true"><use href="#i-shield"/></svg> الموقع بيشتغل من غير حساب</div>
         </div>
       </div>
     </div>
@@ -695,12 +533,12 @@
       <a href="/sources">صفحة المصادر والتراخيص</a>.
     </p>
     <div class="footer__bottom">
-      <span>تطبيق مجاني، مفيش إعلانات ومفيش تتبع.</span>
-      <span>آخر تحديث للموقع: 16 ديسمبر 2026</span>
+      <span>تطبيق مجاني.</span>
+      <span>آخر تحديث للموقع: <span id="site-updated">—</span></span>
     </div>
   </div>
 </footer>
 
-<script src="assets/site.js?v=16" defer></script>
+<script src="assets/site.js?v=18" defer></script>
 </body>
 </html>

@@ -27,9 +27,50 @@
       return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(d);
     } catch (e) { return iso; }
   }
+  /* أي مكان في أي صفحة بيوري رقم النسخة بيتملى من هنا — مفيش رقم مكتوب بالإيد في HTML */
+  function fillVersionSpans(rel) {
+    if (!rel) return;
+    var q = function (sel) { return document.querySelectorAll(sel); };
+    var i;
+    for (i = 0; i < q("[data-rel-version]").length; i++) q("[data-rel-version]")[i].textContent = rel.version || "—";
+    for (i = 0; i < q("[data-rel-code]").length; i++) q("[data-rel-code]")[i].textContent = (rel.versionCode != null ? rel.versionCode : "—");
+    for (i = 0; i < q("[data-rel-date]").length; i++) q("[data-rel-date]")[i].textContent = humanDate(rel.date) || "—";
+  }
+
+  /* رقم النسخة في الصفحة (الهيرو) — من نفس ملف الإصدار، مش مكتوب بالإيد */
+  function fillEyebrow(rel) {
+    fillVersionSpans(rel);
+    var el = document.getElementById("rel-eyebrow");
+    if (!el || !rel) return;
+    var bits = [];
+    if (rel.version) bits.push("الإصدار " + rel.version);
+    var dt = humanDate(rel.date);
+    if (dt) bits.push(dt);
+    el.textContent = bits.length ? bits.join(" · ") : "أحدث إصدار";
+  }
+
+  /* تاريخ آخر تحديث للموقع — من /build.json اللي بيتولّد وقت النشر */
+  fetch("/build.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (b) {
+      if (!b || !b.built_at) return;
+      var d = new Date(b.built_at);
+      if (isNaN(d)) return;
+      var txt;
+      try {
+        txt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Cairo" }).format(d);
+      } catch (e) { txt = String(b.built_at).slice(0, 10); }
+      var el = document.getElementById("site-updated");
+      if (el) el.textContent = txt;
+      var all = document.querySelectorAll("[data-build-date]");
+      for (var i = 0; i < all.length; i++) all[i].textContent = txt;
+    })
+    .catch(function () {});
+
   function renderRelease(rel) {
     var url = rel && typeof rel.url === "string" ? rel.url.trim() : "";
     var live = /^https:\/\//i.test(url);
+    fillEyebrow(rel);
 
     for (var i = 0; i < ctas.length; i++) {
       var el = ctas[i], label = el.querySelector(".btn__label");
@@ -69,13 +110,14 @@
         }
       } else {
         actions.innerHTML =
-          '<span class="btn btn--primary" aria-disabled="true">قريبًا</span>' +
-          '<p class="dl-meta"><a href="/sources">شوف المصادر والتراخيص</a></p>';
-        if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-clock"/></svg> النسخة الأولى بتتجهّز';
+          '<span class="btn btn--primary" aria-disabled="true">بتتجهّز</span>' +
+          '<p class="dl-meta"><a href="' + RELEASES + '" rel="noopener">نزّل آخر إصدار متاح من صفحة الإصدارات</a> · ' +
+          '<a href="/sources">المصادر والتراخيص</a></p>';
+        if (status) status.innerHTML = '<svg aria-hidden="true"><use href="#i-clock"/></svg> النسخة الجديدة بتتجهّز';
         var copy2 = document.getElementById("dl-copy");
         if (copy2) {
-          copy2.textContent = "لينك التحميل بيتحط هنا أول ما النسخة تطلع، والموقع ده هو المكان الرسمي الوحيد للتحميل. " +
-            "الزرار هيتفعّل لوحده في نفس اللحظة.";
+          copy2.textContent = (rel && rel.version ? ("النسخة " + rel.version + " بتتجهّز. ") : "النسخة الجديدة بتتجهّز. ") +
+            "أول ما الملف يترفع، الزرار بيتفعّل لوحده بنفس اللحظة. لحد ساعتها آخر إصدار متاح على صفحة الإصدارات.";
         }
       }
     }
@@ -114,7 +156,7 @@
   renderLoading();
   fetch("/version.json", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (rel) { if (rel && rel.url) renderRelease(rel); else renderUnavailable(); })
+    .then(function (rel) { if (rel && rel.version) renderRelease(rel); else renderUnavailable(); })
     .catch(function () { renderUnavailable(); });
 
   /* ---- PWA: service worker + install button -------------------------- */

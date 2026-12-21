@@ -91,6 +91,21 @@
           <a class="btn btn--ghost" href="/#features">شوف المميزات</a>
         </div>
         <p class="small" id="ver-line" style="margin-top:8px;color:var(--ink-2)"></p>
+        <p class="small" id="ver-note" style="margin-top:6px;color:var(--ink-2)">الأرقام فوق بتتقرا من <code dir="ltr">version.json</code> وقت فتح الصفحة — يعني اللي مكتوب هو آخر نسخة منشورة على الموقع فعلًا، مش نسخة مكتوبة باليد.</p>
+
+        <div id="verify-box" style="margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fffdf7">
+          <strong style="font-family:Kufi,system-ui,sans-serif;color:var(--navy)">تأكد إن الملف اللي نزّلته هو النسخة الصح</strong>
+          <p class="small" style="color:var(--ink-2);margin:8px 0 10px">
+            بعد ما التحميل يخلص، اختار ملف الـAPK من جهازك وهنحسب بصمته على جهازك ونقارنها بالبصمة المنشورة.
+            لو مش متطابقة، يعني الملف اللي وصلك مش النسخة المتوقعة — امسحه ونزّل تاني.
+          </p>
+          <p class="small" style="margin:0 0 10px">البصمة المتوقعة (SHA-256): <code dir="ltr" id="verify-expect" style="word-break:break-all;font-size:12px">—</code></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="file" id="verify-file" accept=".apk,application/vnd.android.package-archive" aria-label="ملف الـAPK اللي نزّلته" style="max-width:320px">
+            <button class="btn btn--ghost" id="verify-btn" type="button">تحقق من الملف</button>
+          </div>
+          <div id="verify-out" class="small" style="margin-top:10px"></div>
+        </div>
       </div>
 
       <div class="steps">
@@ -203,7 +218,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=16" defer></script>
+<script src="assets/site.js?v=18" defer></script>
 <script>
 (function(){
   if ('serviceWorker' in navigator) {
@@ -215,12 +230,15 @@
     var mbn = v.size ? v.size/1048576 : 0;
     var mb = mbn ? (mbn >= 10 ? String(Math.round(mbn)) : mbn.toFixed(1)) + ' ميجا' : '';
     el.textContent = 'الإصدار الحالي: ' + v.version + (v.versionCode ? ' (build ' + v.versionCode + ')' : '') + (mb ? ' · ' + mb : '');
-    // زرار التحميل في /install بياخد اللينك من version.json على طول (دلوقتي على GitHub Releases)
+    // زرار التحميل في /install بياخد اللينك من version.json على طول (على /apk/ بتاعنا)
     var dl = document.getElementById('dl-link');
     if (dl && typeof v.url === 'string' && /^https:\/\//i.test(v.url.trim())) {
       dl.setAttribute('href', v.url.trim());
       dl.setAttribute('rel', 'noopener');
     }
+    var expectEl = document.getElementById('verify-expect');
+    if (expectEl && v.sha256) expectEl.textContent = v.sha256;
+    window.__verInfo = v;
   }).catch(function(){});
   var deferred = null;
   var btn = document.getElementById('install-btn'), note = document.getElementById('install-note');
@@ -229,6 +247,51 @@
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; if(note) note.textContent = 'اتنفذ طلب التثبيت.'; }); }
     else if (note) note.textContent = 'المتصفح ده مش بيعرض التثبيت المباشر — اتبع خطوات المتصفح اللي فوق.';
   });
+
+  /* ===== التحقق من بصمة الملف اللي المستخدم نزّله ===== */
+  var vFile = document.getElementById('verify-file'), vBtn = document.getElementById('verify-btn'), vOut = document.getElementById('verify-out');
+  function vSay(html, ok){
+    if(!vOut) return;
+    vOut.innerHTML = html;
+    vOut.style.color = ok === true ? '#2f6b4f' : (ok === false ? '#a33325' : 'var(--ink-2)');
+  }
+  function hex(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function verifyFile(){
+    var v = window.__verInfo || {};
+    if(!vFile || !vFile.files || !vFile.files.length){ vSay('اختار ملف الـAPK الأول.', null); return; }
+    if(!v.sha256){ vSay('مش قادر أقرا البصمة المتوقعة من version.json — جرّب تحدّد الصفحة.', false); return; }
+    var f = vFile.files[0];
+    if(v.size && f.size !== v.size){
+      vSay('<strong>الملف ده مش النسخة المتوقعة.</strong><br>حجمه ' + f.size.toLocaleString('en-US') + ' بايت، والمتوقع ' + Number(v.size).toLocaleString('en-US') + ' بايت.<br>'
+        + 'البصمة المتوقعة: <code dir="ltr">' + v.sha256 + '</code><br>امسح الملف ونزّل تاني من نفس الرابط.', false);
+      return;
+    }
+    if(!(window.crypto && window.crypto.subtle && window.crypto.subtle.digest)){
+      vSay('المتصفح مش بيسمح بحساب البصمة على الصفحة دي (لازم HTTPS). افتح الصفحة على https وجرّب تاني.', null);
+      return;
+    }
+    vSay('بيتحسب… (ملف ' + (f.size/1048576).toFixed(1) + ' ميجا)', null);
+    var reader = new FileReader();
+    reader.onload = function(){
+      window.crypto.subtle.digest('SHA-256', reader.result).then(function(d){
+        var got = hex(d), want = String(v.sha256).toLowerCase();
+        if(got === want){
+          vSay('<strong>✅ الملف مطابق للنسخة ' + (v.version || '') + '.</strong><br>البصمة: <code dir="ltr">' + got + '</code><br>تقدر تثبّته بأمان.', true);
+        } else {
+          vSay('<strong>❌ الملف اللي نزّلته مش النسخة المتوقعة.</strong><br>'
+            + 'البصمة المتوقعة: <code dir="ltr">' + want + '</code><br>'
+            + 'البصمة اللي عندك: <code dir="ltr">' + got + '</code><br>'
+            + 'امسح الملف ونزّل تاني من نفس الرابط، ولو المشكلة اتكررت بلّغنا.', false);
+        }
+      }).catch(function(e){ vSay('حساب البصمة فشل: ' + e.message, null); });
+    };
+    reader.onerror = function(){ vSay('مش قادر أقرا الملف من الجهاز.', false); };
+    reader.readAsArrayBuffer(f);
+  }
+  if(vBtn) vBtn.addEventListener('click', verifyFile);
+  if(vFile) vFile.addEventListener('change', function(){ vSay('', null); });
 
   var nBtn = document.getElementById('notify-btn'), nTest = document.getElementById('notify-test'), nNote = document.getElementById('notify-note');
   function say(t){ if(nNote) nNote.textContent = t; }
