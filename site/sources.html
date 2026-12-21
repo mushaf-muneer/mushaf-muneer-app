@@ -49,6 +49,9 @@
   .src-meta dt { font-family: "Kufi", system-ui, sans-serif; font-size: 13px; color: var(--ink-2); }
   .src-meta dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
   .src-meta a { color: #1f4f7a; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+  .src-meta dd code { display: block; max-width: 100%; overflow-wrap: anywhere; word-break: break-all;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6;
+    color: #24303f; background: rgba(22,35,63,.05); border-radius: 6px; padding: 4px 8px; }
   .src-note { margin: 12px 0 0; font-size: 15px; line-height: 1.85; color: var(--ink-2); }
   .src-attr { margin-top: 14px; border-top: 1px dashed rgba(22,35,63,.16); padding-top: 12px; }
   .src-attr__label {
@@ -214,12 +217,36 @@ Please check updates at: http://tanzil.net/updates/</pre>
       <div class="section-head">
         <h2 class="h2">الخطوط</h2>
         <p class="lead">
-          التلات خطوط برخصة SIL Open Font License 1.1. الرخصة دي بتسمح بالاستخدام والتضمين والتوزيع،
-          وبتمنع بيع الخط لوحده، وبتطلب إن نص الرخصة يتحفظ مع الملفات.
+          أربع خطوط جوه التطبيق. التلاتة الأولى برخصة SIL Open Font License 1.1 — بتسمح بالاستخدام والتضمين والتوزيع،
+          وبتمنع بيع الخط لوحده، وبتطلب إن نص الرخصة يتحفظ مع الملفات. والرابع خط مصحف المدينة برخصة مجمع الملك فهد
+          (KFGQPC EULA) — بتسمح بالاستخدام والنسخ والتوزيع مجانًا، وبتمنع البيع والتعديل والترجمة.
         </p>
       </div>
 
       <div class="src-grid">
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>KFGQPC Hafs V3 — خط مصحف المدينة</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">KFGQPC EULA</span>
+              <span class="tag tag--where">التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>صاحب العمل</dt><dd>King Fahd Glorious Quran Printing Complex (KFGQPC) — المدينة المنورة</dd></div>
+            <div><dt>المصدر</dt><dd><a href="https://qurancomplex.gov.sa/files/fonts/hafs-3.0.zip" target="_blank" rel="noopener">hafs-3.0.zip</a> — النسخة الرسمية من موقع المجمع</dd></div>
+            <div><dt>الرخصة</dt><dd>KFGQPC EULA — <a href="assets/licenses/kfgqpc-eula.txt">نص الرخصة الكامل</a> · <a href="https://qurancomplex.gov.sa/fonts/hafs" target="_blank" rel="noopener">صفحة الخط</a></dd></div>
+            <div><dt>الاستخدام</dt><dd>خط نص المصحف الافتراضي في التطبيق، وموجود في قائمة اختيار الخط. مضمّن كما نزل من المجمع، من غير تعديل ولا تحويل لصيغة تانية.</dd></div>
+            <div><dt>البصمة</dt><dd><code dir="ltr">c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a</code></dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">نص الإسناد المطلوب</span>
+            <pre class="src-attr__text" dir="ltr">The digitally signed machine readable Typeface(Font) licensed to you is copyrighted, (2010), King Fahd Glorious Quran Printing Complex.
+ISBN: 978-603-8010-15-0, Accession No. 1430/7278
+All rights reserved. This Font is the property of King Fahd Glorious Quran Printing Complex, and may not be reproduced, modified without the express written approval of King Fahd Glorious Quran Printing Complex.</pre>
+          </div>
+        </article>
 
         <article class="src-item">
           <div class="src-item__head">
@@ -292,7 +319,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.</pr
           <div class="src-meta">
             <div><dt>المصدر</dt><dd><a href="https://openfontlicense.org" target="_blank" rel="noopener">openfontlicense.org</a></dd></div>
             <div><dt>النص الكامل</dt><dd><a href="assets/licenses/ofl-1.1.txt">OFL 1.1 — النص الكامل</a>، ومع التطبيق في ملف OFL.txt.</dd></div>
-            <div><dt>ملاحظة</dt><dd>ملفات رخصة الخطوط التلاتة مش بتعلن Reserved Font Name، فمفيش قيد على الاسم.</dd></div>
+            <div><dt>ملاحظة</dt><dd>التلات خطوط دي (OFL) مش بتعلن Reserved Font Name، فمفيش قيد على الاسم. خط KFGQPC ليه رخصة مستقلة مكتوبة فوق.</dd></div>
           </div>
         </article>
 
@@ -307,7 +334,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.</pr
       <div class="section-head">
         <h2 class="h2">الصوت</h2>
         <p class="lead">7 ملف صوت جوه التطبيق، وكل ملف مكتوب جنبه صاحبه ورخصته. الاستماع للتلاوات والبث مش ملفات عندنا — بيتسمعوا من مصدرهم مباشرة.</p>
-        <p class="src-note" dir="rtl">نسخة التطبيق المنشورة 1.8.5 (versionCode 102) — القائمة دي بتوصف 7 عمل صوتي مضمّن في 9 ملف، ومحدَّثة بتاريخ 2026-12-21.</p>
+        <p class="src-note" dir="rtl">نسخة التطبيق المنشورة 1.9.0 (versionCode 107) — القائمة دي بتوصف 7 عمل صوتي مضمّن في 9 ملف، ومحدَّثة بتاريخ 2026-12-21.</p>
       </div>
       <div class="src-grid">
 
