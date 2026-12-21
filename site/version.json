@@ -1,12 +1,12 @@
 {
-  "version": "1.9.0",
-  "versionCode": 107,
+  "version": "1.9.1",
+  "versionCode": 108,
   "date": "2026-12-21",
-  "apk": "mushaf-muneer-1.9.0.apk",
+  "apk": "mushaf-muneer-1.9.1.apk",
   "size": 11459572,
-  "sha256": "a41e54828ca3a4aa7b8f4df060cfea1b56062075368d53ad6240b4570361cabf",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.0/mushaf-muneer-1.9.0.apk",
-  "notes": "الإصدار 1.9.0 (كود 107): التحديثات بتيجي من صفحة التحميل الرسمية دي. التطبيق مش على Google Play لسه.",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.0",
+  "sha256": "6beadb2c2d2263a5cd121519c09c8208a64687d8cb4b58821b4cd421650d4d0d",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.1/mushaf-muneer-1.9.1.apk",
+  "notes": "الإصدار 1.9.1 (كود 108): التحديثات بتيجي من صفحة التحميل الرسمية دي. التطبيق مش على Google Play لسه.",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.1",
   "mirror": ""
 }
