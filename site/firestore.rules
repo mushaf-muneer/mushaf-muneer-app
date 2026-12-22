@@ -130,12 +130,12 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['premium', 'premium_until'])
         && (!('photo' in request.resource.data) || (request.resource.data.photo is string
               && request.resource.data.photo.size() <= 80000))
-        && (!('created_at' in request.resource.data) || request.resource.data.created_at is timestamp);
+        && (!('created_at' in request.resource.data) || request.resource.data.created_at is int || request.resource.data.created_at is timestamp);
       allow update: if request.auth != null && request.auth.uid == uid
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['premium', 'premium_until'])
         && (!('photo' in request.resource.data) || (request.resource.data.photo is string
               && request.resource.data.photo.size() <= 80000))
-        && (!('created_at' in request.resource.data) || request.resource.data.created_at is timestamp);
+        && (!('created_at' in request.resource.data) || request.resource.data.created_at is int || request.resource.data.created_at is timestamp);
     }
     // hosting transfer snapshot written by the site agent, read by the admin only
     match /metrics/{id} {
@@ -163,14 +163,23 @@ service cloud.firestore {
         && (!('app_share_install_first' in request.resource.data) || i(request.resource.data.app_share_install_first))
         // أسماء الشاشات مش قايمة ثابتة، فالحماية: خريطة بعدد مفاتيح محدود
         && (!('pages' in request.resource.data) || (request.resource.data.pages is map
-              && request.resource.data.pages.keys().size() <= 200));
-      allow delete: if isOwner();
+              && request.resource.data.pages.keys().size() <= 200))
+        && (!('sessions' in request.resource.data) || request.resource.data.sessions <= 1000000)
+        && (!('minutes' in request.resource.data) || request.resource.data.minutes <= 100000000)
+        && (!('users' in request.resource.data) || request.resource.data.users <= 1000000);
+      allow delete: if false;
     }
     // error reports: the app writes them, only the owner account reads them
     match /errors/{key} {
       allow read: if canRead();
-      allow update, delete: if isOwner();
-      allow create, update: if true
+      // الأدمن بيغيّر status بس (تم/متجاهل). مفيش حذف خالص.
+      allow update: if canEdit()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','statusAt','statusBy'])
+        && s(request.resource.data.status, 16)
+        && (!('statusAt' in request.resource.data) || i(request.resource.data.statusAt))
+        && (!('statusBy' in request.resource.data) || s(request.resource.data.statusBy, 80));
+      allow delete: if false;
+      allow create: if true
         && key.matches('^[0-9a-f]{16}$')
         && request.resource.data.keys().hasOnly(['message','stack','screen','kind','version',
               'versionCode','asset','android','device','installId','install_id','timestamp',
@@ -192,7 +201,12 @@ service cloud.firestore {
         && (!('timestamp' in request.resource.data) || i(request.resource.data.timestamp))
         && (!('firstSeen' in request.resource.data) || t(request.resource.data.firstSeen))
         && (!('versionCode' in request.resource.data) || i(request.resource.data.versionCode));
-      allow delete: if false;
+      // التكرار: التطبيق بيزوّد count ويحرّك lastSeen على نفس المستند. مسموح بالاتنين بس،
+      // وبشرط مايقلّوش، والزيادة في المرة الواحدة محدودة. باقي الحقول ما تتغيّرش بعد الإنشاء.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','lastSeen'])
+        && i(request.resource.data.count)
+        && request.resource.data.count >= resource.data.count
+        && request.resource.data.count - resource.data.count <= 100;
     }
     // suggestions: anyone may send one, only the owner account reads or answers
     match /suggestions/{id} {
@@ -214,36 +228,38 @@ service cloud.firestore {
         && t(request.resource.data.createdAt);
     }
     // installs that registered a notification token
-    match /devices/{id} {
-      allow read: if canRead();
-      allow create, update: if true
-        && request.resource.data.keys().hasOnly(['token','installId','device','android','version',
+    // الجهاز بيكتب من غير تسجيل دخول (تفعيل الإشعارات قبل أي حساب).
+    // الإنشاء: شكل وحقول وأنواع وأحجام محددة. التعديل: الحقول اللي التطبيق بيغيّرها فعلًا بس —
+    // التوكن، آخر ظهور، الأذونات، حالة الدفع. الهوية (installId/device) ماتتغيّرش بعد الإنشاء. مفيش حذف.
+    function deviceShape(d) {
+      return d.keys().hasOnly(['token','installId','device','android','version',
               'uid','notifications','updatedAt','lastActiveAt','pushStatus','pushError','pushAt',
               'notifPerm','exactAlarms','batteryOpt','permsAt'])
-        // التوكن مش إلزامي: كتابات التفعيل/الأذونات بتحصل من غير ما تبعته.
-        && (!('token' in request.resource.data) || s(request.resource.data.token, 4096))
-        && (!('installId' in request.resource.data) || s(request.resource.data.installId, 40))
-        && (!('notifications' in request.resource.data) || b(request.resource.data.notifications))
-        && (!('device' in request.resource.data) || s(request.resource.data.device, 60))
-        && (!('android' in request.resource.data) || s(request.resource.data.android, 20))
-        && (!('version' in request.resource.data) || s(request.resource.data.version, 40))
-        && (!('uid' in request.resource.data) || s(request.resource.data.uid, 64))
-        && (!('updatedAt' in request.resource.data)
-            || t(request.resource.data.updatedAt)
-            || (request.resource.data.updatedAt is int && request.resource.data.updatedAt > 1500000000000))
-        && (!('lastActiveAt' in request.resource.data)
-            || t(request.resource.data.lastActiveAt)
-            || (request.resource.data.lastActiveAt is int && request.resource.data.lastActiveAt > 1500000000000))
-        && (!('pushStatus' in request.resource.data) || s(request.resource.data.pushStatus, 16))
-        && (!('pushError' in request.resource.data) || s(request.resource.data.pushError, 300))
-        && (!('pushAt' in request.resource.data) || i(request.resource.data.pushAt))
-        && (!('notifPerm' in request.resource.data) || s(request.resource.data.notifPerm, 12))
-        && (!('exactAlarms' in request.resource.data) || b(request.resource.data.exactAlarms))
-        && (!('batteryOpt' in request.resource.data) || b(request.resource.data.batteryOpt))
-        && (!('permsAt' in request.resource.data)
-            || t(request.resource.data.permsAt)
-            || (request.resource.data.permsAt is int && request.resource.data.permsAt > 1500000000000));
-      allow delete: if isOwner();
+        && (!('token' in d) || s(d.token, 4096))
+        && (!('installId' in d) || s(d.installId, 40))
+        && (!('notifications' in d) || b(d.notifications))
+        && (!('device' in d) || s(d.device, 60))
+        && (!('android' in d) || s(d.android, 20))
+        && (!('version' in d) || s(d.version, 40))
+        && (!('uid' in d) || s(d.uid, 64))
+        && (!('updatedAt' in d) || t(d.updatedAt) || (d.updatedAt is int && d.updatedAt > 1500000000000))
+        && (!('lastActiveAt' in d) || t(d.lastActiveAt) || (d.lastActiveAt is int && d.lastActiveAt > 1500000000000))
+        && (!('pushStatus' in d) || s(d.pushStatus, 16))
+        && (!('pushError' in d) || s(d.pushError, 300))
+        && (!('pushAt' in d) || i(d.pushAt))
+        && (!('notifPerm' in d) || s(d.notifPerm, 12))
+        && (!('exactAlarms' in d) || b(d.exactAlarms))
+        && (!('batteryOpt' in d) || b(d.batteryOpt))
+        && (!('permsAt' in d) || t(d.permsAt) || (d.permsAt is int && d.permsAt > 1500000000000));
+    }
+    match /devices/{id} {
+      allow read: if canRead();
+      allow create: if deviceShape(request.resource.data);
+      allow update: if deviceShape(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['token','device','notifications','updatedAt','lastActiveAt','pushStatus','pushError','pushAt',
+              'notifPerm','exactAlarms','batteryOpt','version','android','uid']);
+      allow delete: if false;
     }
     // in-app message written by the dashboard, read by every install
     match /messages/{id} {
@@ -309,7 +325,7 @@ service cloud.firestore {
         && (!('model' in request.resource.data)
             || (request.resource.data.model is string && request.resource.data.model.size() <= 64));
       allow read: if canRead();
-      allow delete: if isOwner();
+      allow delete: if false;
     }
     // طلبات حذف الحساب: اللوحة بتقرا وتغيّر الحالة، ومفيش حذف للسجل.
     // الإنشاء من الأدمن (تسجيل طلب وصل بالإيميل أو إدخال يدوي). مفيش حذف تلقائي لأي حساب من هنا.
@@ -346,7 +362,7 @@ service cloud.firestore {
     // عدّاد زيارات الموقع: زيادة واحدة بس في كل طلب، والأدمن هو اللي بيقرا
     match /site_events/{id} {
       allow read: if canRead();
-      allow delete: if isOwner();
+      allow delete: if false;
       allow create: if request.resource.data.keys().hasAll(['n'])
         && request.resource.data.n is int
         && request.resource.data.n == 1;
@@ -408,30 +424,6 @@ service cloud.firestore {
 
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
 
-      match /claims/{juz} {
-        allow read: if signedIn();
-
-        allow create: if signedIn()
-          && juz.matches('[1-9]|1[0-9]|2[0-9]|30')
-          && request.resource.data.keys().hasOnly(['by','name','at','done'])
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.name is string
-          && request.resource.data.name.size() <= 24
-          && request.resource.data.at is number
-          && request.resource.data.done is bool;
-
-        // صاحب الجزء بس، وبحقول محددة.
-        allow update: if signedIn()
-          && resource.data.by == request.auth.uid
-          && request.resource.data.keys().hasOnly(['by','name','at','done'])
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.name is string
-          && request.resource.data.name.size() <= 24
-          && request.resource.data.at is number
-          && request.resource.data.done is bool;
-
-        allow delete: if signedIn() && resource.data.by == request.auth.uid;
-      }
     }
     // download click counter: the site increments by one, the admin reads it
     match /downloads/{id} {
