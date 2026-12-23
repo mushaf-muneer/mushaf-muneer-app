@@ -179,6 +179,16 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   .side.is-open .side__foot{display:flex;padding:12px 14px 18px;border-top:1px solid rgba(255,255,255,.12)}
   .main{padding:14px 14px 48px}
 }
+    /* إخفاء أزرار الكتابة حسب الدور: بالكلاس مش بالجافاسكربت، عشان يغطي أي زرار
+       بيترسم بعد التحميل (جداول الإعلانات، فورم طلب الحذف، …) — gateWrites وحدها
+       كانت بتشتغل مرة واحدة عند التحميل، فأزرار الجداول كانت بتفضل ظاهرة للمشاهد. */
+    body.role-noedit [data-aedit], body.role-noedit [data-asave],
+    body.role-noedit [data-apub], body.role-noedit [data-aunpub], body.role-noedit [data-adel],
+    body.role-noedit #cf-save, body.role-noedit #n-save { display: none !important; }
+    body.role-noowner [data-lbask], body.role-noowner [data-lbdel], body.role-noowner #dr-add,
+    body.role-noowner #rc-publish, body.role-noowner #rc-toggle-online, body.role-noowner [data-uact],
+    body.role-noowner [data-errfix], body.role-noowner [data-erropen], body.role-noowner [data-drsave],
+    body.role-noowner #drf-save, body.role-noowner #role-save { display: none !important; }
 </style>
 </head>
 <body>
@@ -400,6 +410,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       </div>
       <div id="usage-note"></div>
       <div class="grid grid--stats" id="usage-stats" style="margin-top:14px"></div>
+      <h3 style="margin:18px 0 8px;font-size:15px">أداء الإقلاع <span class="meta" style="font-weight:400">— متوسط مش مجموع: القيمة ÷ عدد القياسات</span></h3>
+      <div class="grid grid--stats" id="usage-perf"></div>
       <div class="split" style="margin-top:14px">
         <div class="card">
           <div class="card__head"><div><h2>آخر 14 يوم</h2><p class="meta">دقايق الاستخدام في اليوم.</p></div></div>
@@ -440,7 +452,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <section id="pane-notify" class="hidden">
       <div class="split">
         <div class="card">
-          <div class="card__head"><div><h2>رسالة مستهدفة</h2><p class="meta">بتتحفظ في مجموعة <code dir="ltr">announcements</code>. <strong>التطبيق الحالي (1.5.6) مش بيقرا أي شرط استهداف</strong> — الحقول دي بتتسجل للمرجع بس، والرسالة لما تتنشر بتوصل لكل الأجهزة.</p></div></div>
+          <div class="card__head"><div><h2>رسالة مستهدفة</h2><p class="meta">بتتحفظ في مجموعة <code dir="ltr">announcements</code>. <strong>التطبيق الحالي (<span data-appver>—</span>) مش بيقرا أي شرط استهداف</strong> — آخر مراجعة لكود التطبيق على <span data-auditver>1.5.6</span> — الحقول دي بتتسجل للمرجع بس، والرسالة لما تتنشر بتوصل لكل الأجهزة.</p></div></div>
           <label for="n-title">العنوان</label>
           <input id="n-title" type="text" maxlength="80" placeholder="مثال: تحديث جديد">
           <label for="n-body">النص</label>
@@ -459,8 +471,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           </div>
           <div class="row" style="margin-top:14px;flex-wrap:wrap">
             <button class="btn" id="n-save">حفظ كرسالة جاهزة</button>
-            <!-- «إرسال فوري» اتشال: المُرسل مش بيسجّل إرسالاته، والزرار كان معطّل دايمًا.
-                 يرجع لما يبقى فيه مُرسل بيكتب في notifications_log. -->
+            <button class="btn btn--ghost" id="n-push">إرسال إشعار (يظهر والتطبيق مقفول)</button>
             <span class="meta" id="send-note"></span>
           </div>
           <p class="note" id="n-send-why" style="margin-top:12px">بيتحسب…</p>
@@ -720,7 +731,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div id="rc-rest"></div>
       </div>
       <div class="card">
-        <div class="card__head"><div><h2>صفحات المصحف (pages)</h2><p class="meta">التطبيق بيقرا العنوان من هنا — مفيش مسار ثابت في الكود. التطبيق 1.5.6 مش بيقرا القسم ده (مفيش أي قراءة لـ pages في كود التطبيق) — بيتقرا في نسخة لاحقة.</p></div></div>
+        <div class="card__head"><div><h2>صفحات المصحف (pages)</h2><p class="meta">التطبيق بيقرا العنوان من هنا — مفيش مسار ثابت في الكود. التطبيق الحالي (<span data-appver>—</span>) مش بيقرا القسم ده (مفيش أي قراءة لـ pages في الكود) — بيتقرا في نسخة لاحقة. آخر مراجعة للكود على <span data-auditver>1.5.6</span>.</p></div></div>
         <div id="rc-pages"></div>
       </div>
       <div class="card">
@@ -728,7 +739,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div id="rc-notremote"></div>
       </div>
       <div class="card">
-        <div class="card__head"><div><h2>مين بيقرا إيه فعلًا</h2><p class="meta">من داخل كود التطبيق 1.5.6 (assets/mushaf.html) — مش من نية التصميم. أي مفتاح مكتوب «مش بيتقرا» معناه إن تغييره مش بيغيّر حاجة على جهاز المستخدم.</p></div></div>
+        <div class="card__head"><div><h2>مين بيقرا إيه فعلًا</h2><p class="meta">من داخل كود التطبيق <span data-auditver>1.5.6</span> (assets/mushaf.html) — مش من نية التصميم. النسخة المنشورة دلوقتي: <span data-appver>—</span>. أي مفتاح مكتوب «مش بيتقرا» معناه إن تغييره مش بيغيّر حاجة على جهاز المستخدم.</p></div></div>
         <div id="rc-readers"></div>
       </div>
       <div class="card">
@@ -818,6 +829,22 @@ var CONFIG = {
 var FS = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId + '/databases/(default)/documents';
 var session = { token: '', uid: '', email: '', role: '' };
 var state = { suggestions: [], errors: [], devices: [], sent: [], minVersion: null, serverOnline: null, configAt: 0 };
+
+/* ====== النسخة المنشورة: من version.json، مفيش رقم مكتوب بالإيد ======
+   PUBVER بتتظبط من loadVersion()، وAUDIT_BUILD هو البناء اللي اتعملت عليه
+   مراجعة كود التطبيق (الجدول اللي تحت) — بيتكتب صريح عشان مايتلبسش بالنسخة الحالية. */
+var PUBVER = { version: '', code: null };
+var AUDIT_BUILD = '1.5.6';
+function appVer(){
+  if (PUBVER.version) return PUBVER.version + (PUBVER.code ? ' (' + PUBVER.code + ')' : '');
+  if (PUBVER.code) return 'كود ' + PUBVER.code;
+  return 'مش معروف';
+}
+function stampAppVer(){
+  var v = appVer();
+  [].forEach.call(document.querySelectorAll('[data-appver]'), function(el){ el.textContent = v; });
+  [].forEach.call(document.querySelectorAll('[data-auditver]'), function(el){ el.textContent = AUDIT_BUILD; });
+}
 
 function $(id){ return document.getElementById(id); }
 function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){
@@ -1255,6 +1282,7 @@ function fsQuery(collectionId, orderField, limit){
     });
 }
 function toField(v){
+  if(v && typeof v === 'object' && v.__ts) return {timestampValue:v.__ts};
   if(typeof v === 'boolean') return {booleanValue:v};
   if(typeof v === 'number') return {integerValue:String(v)};
   return {stringValue:String(v)};
@@ -1989,7 +2017,7 @@ function renderDevices(){
     + '<th data-sort="firstSeen">أول ظهور</th><th data-sort="lastActiveAt">آخر نشاط</th><th data-sort="opens">الفتحات</th>'
     + '<th>الحساب</th><th>الصلاحيات</th><th>install_id</th>'
     + '</tr></thead><tbody>' + body + '</tbody></table></div>'
-    + '<p class="meta" style="margin-top:8px">' + rows.length + ' من ' + state.devices.length + ' جهاز (installs + devices مدمجين على install_id). «إشعارات التطبيق» = تفضيل المستخدم جوه التطبيق. «مش متبعت/مش متبعتة» معناها إن التطبيق لسه مبيبعتش الحقل ده — مش إنها مرفوضة. ربط الجهاز بحساب محتاج التطبيق يبعت uid في devices.</p>';
+    + '<p class="meta" style="margin-top:8px">' + rows.length + ' من ' + state.devices.length + ' مستند تثبيت (installs + devices مدمجين على install_id). «إشعارات التطبيق» = تفضيل المستخدم جوه التطبيق. «مش متبعت/مش متبعتة» معناها إن التطبيق لسه مبيبعتش الحقل ده — مش إنها مرفوضة. ربط الجهاز بحساب محتاج التطبيق يبعت uid في devices.</p>';
 }
 function exportCsv(){
   if(!state.devices.length){ alert('مفيش بيانات لسه.'); return; }
@@ -2021,7 +2049,7 @@ function renderStats(){
   var devLoaded = loaded.pushDevices || loaded.devices;
   $('stats').innerHTML =
     scard(devLoaded, devCount? String(devCount) : 'مفيش بيانات لسه', 'جهاز مسجّل (devices)', !devCount)
-    + scard(loaded.devices, devices.length? String(devices.length) : 'مفيش بيانات لسه', 'تثبيت مسجّل (installs)', !devices.length)
+    + scard(loaded.devices, devices.length? String(devices.length) : 'مفيش بيانات لسه', 'مستند تثبيت (installs — مش عدد أجهزة)', !devices.length)
     + scard(loaded.devices, devices.length? String(activeToday) : 'مفيش بيانات لسه', 'نشط النهارده', !devices.length)
     + scard(loaded.devices, Object.keys(vers).length? String(Object.keys(vers).length) : 'مفيش بيانات لسه', 'إصدار مستخدم', !Object.keys(vers).length)
     + scard(loaded.suggestions, state.suggestions.length? String(newSug) : 'مفيش بيانات لسه', 'اقتراح جديد', !state.suggestions.length)
@@ -2065,7 +2093,7 @@ function renderQuality(){
   var onlineLabel = state.serverOnline === false ? 'متوقف' : (state.serverOnline === true ? 'شغال' : '—');
   qEl.innerHTML =
     qcard(total ? String(affN) : '—', 'أجهزة بعتت خطأ',
-          total ? ('من أصل ' + total + ' جهاز · ' + qPct(affN / total)) : 'محتاج صفوف في installs وأخطاء في errors', !total)
+          total ? ('من أصل ' + total + ' مستند تثبيت · ' + qPct(affN / total)) : 'محتاج صفوف في installs وأخطاء في errors', !total)
     + qcard(minV == null ? '—' : String(below), 'تحت الحد الأدنى' + (minV == null ? '' : ' (' + minV + ')'),
           minV == null ? 'محتاج قراءة config/app.min_version' : (total ? qPct(total ? below / total : null) + ' من الأجهزة' : 'محتاج installs'),
           minV == null)
@@ -2166,11 +2194,11 @@ function renderNotifyTokens(){
   var all = state.devices || [];
   var withToken = (state.pushDevices||[]).filter(function(d){ return String(d.token||'').trim(); }).length;
   var matched = notifyTokens().length;
-  el.innerHTML = 'توكنات إشعارات: <strong>'+withToken+'</strong> من '+all.length+' جهاز مسجّل · الشريحة المختارة فيها <strong>'+matched+'</strong> جهاز ليه توكن.';
+  el.innerHTML = 'توكنات إشعارات: <strong>'+withToken+'</strong> من '+all.length+' مستند تثبيت مسجّل · الشريحة المختارة فيها <strong>'+matched+'</strong> جهاز ليه توكن.';
   var why = $('n-send-why');
   if(why){
     why.innerHTML = withToken
-      ? 'الزرار مش مفعّل: المُرسل بياخد <span dir="ltr">{title, body}</span> وبيبعت لمجموعة <span dir="ltr">all</span> — مش لقائمة توكنات. الشريحة المختارة فوق للمعاينة والحساب بس. الرسالة اللي بتحفظها هنا بتتخزن كرسالة جاهزة في <span dir="ltr">announcements</span>.'
+      ? 'الإرسال بيدخل طابور: الزرار بيكتب طلب في <span dir="ltr">admin_actions</span>، والعامل بيبعته لكل توكن في <span dir="ltr">devices</span> برسالة FCM من نوع notification — أندرويد بيعرضها والتطبيق مقفول. كل إرسال بيتسجل في <span dir="ltr">notifications_log</span> بعدد التوكنات والنجاح والفشل، والتوكن اللي FCM يرد عليه <span dir="ltr">UNREGISTERED</span> بيتشال من <span dir="ltr">devices</span> تلقائيًا. السقف الافتراضي 5 توكنات للطلب، والبث للكل محتاج تشغيل صريح على السيرفر.'
       : 'مفيش جهاز مسجّل توكن إشعارات في <span dir="ltr">devices</span>، فمفيش حد هيوصله إشعار. الرسالة اللي بتحفظها هنا بتتخزن كرسالة جاهزة في <span dir="ltr">announcements</span>.';
   }
 }
@@ -2179,7 +2207,7 @@ function renderNotifyReach(){
   var all = state.devices || [];
   if(!all.length){ el.textContent = 'مفيش أجهزة مسجّلة في installs لسه — العدد مش معروف.'; return; }
   var m = notifyMatch();
-  el.innerHTML = '<strong>'+m.length+'</strong> جهاز مطابق للاستهداف، من أصل '+all.length+' جهاز مسجّل.';
+  el.innerHTML = '<strong>'+m.length+'</strong> مستند تثبيت مطابق للاستهداف، من أصل '+all.length+' مستند تثبيت مسجّل.';
   renderNotifyTokens();
 }
 function saveTargetedMessage(){
@@ -2191,13 +2219,30 @@ function saveTargetedMessage(){
     title:title, text:text, active:false, status:'draft', date:'',
     target_version:nTarget.version||'', target_model:nTarget.model||'',
     target_android:nTarget.android||'', target_lang:nTarget.lang||'',
-    target_count:m.length, token_count:toks.length, created_at:now, updated_at:now, created_by:(session.email||'')
+    target_count:m.length, token_count:toks.length, created_at:now, updated_at:now, created_by:(session.uid||'')
   }).then(function(){
     audit('announce.save', title || text.slice(0,40), 'مسودة · '+m.length+' جهاز · '+toks.length+' توكن');
     $('send-note').textContent = 'اتحفظت كمسودة — مش ظاهرة في التطبيق. للنشر: تاب «الإعلانات» ← زرار «نشر».';
     $('n-title').value = ''; $('n-body').value = ''; updatePreview();
     loadAnnouncements();
   }).catch(function(e){ $('send-note').textContent = 'الحفظ ماحصلش: ' + e.message; });
+}
+function sendPushRequest(){
+  var title = $('n-title').value.trim(), body = $('n-body').value.trim();
+  if(!title && !body){ $('send-note').textContent = 'اكتب عنوان أو نص الأول.'; return; }
+  var max = 5;
+  var msg = 'هيتسجل طلب إرسال في admin_actions، والعامل بينفّذه ويبعت لكل توكن في devices.\n\n'
+    + 'العنوان: ' + (title || '—') + '\nالنص: ' + (body || '—') + '\n\n'
+    + 'سقف التجربة: ' + max + ' توكنات. كل إرسال بيتسجل في notifications_log، والتوكن الميت بيتشال تلقائيًا.\n\nتأكيد؟';
+  if(!window.confirm(msg)) return;
+  fsAdd('admin_actions', {kind:'push', title:title, body:body, audience:'tokens', limit:max,
+                          status:'pending', created_at:Date.now(), created_by:session.email || ''})
+    .then(function(){
+      audit('notify.request', 'devices', (title || body).slice(0, 40) + ' · سقف ' + max);
+      $('send-note').textContent = 'اتسجل الطلب. العامل هينفّذه في دورته الجاية، وكل إرسال هيظهر في «اللي اتبعت» تحت.';
+      loadSent();
+    })
+    .catch(function(e){ $('send-note').textContent = 'الطلب ماحصلش: ' + e.message; });
 }
 function sendNotification(){
   var title = $('n-title').value.trim(), body = $('n-body').value.trim();
@@ -2289,7 +2334,7 @@ function renderActiveAnnouncement(){
   el.innerHTML = '<div class="item"><div class="row" style="justify-content:space-between"><strong class="kufi">'+esc(a.title||'(بدون عنوان)')+'</strong><span class="pill pill--done">نشطة</span></div>'
     + '<p>'+esc(a.text||'')+'</p>'
     + '<p class="meta">التطبيق بيعرض عنوان ثابت «رسالة من مطوّر التطبيق» وبعدين النص ده · تاريخ النشر: '+esc(a.date?fmtDate(a.date):'—')+'</p>'
-    + '<p class="meta">الاستهداف المسجّل: '+esc(targeted?'محدّد':'كل الأجهزة')+' — <strong>التطبيق الحالي (1.5.6) مش بيقرا شروط الاستهداف خالص</strong> (مفيش target_version ولا ما يشبهه في كود التطبيق)، فالرسالة النشطة بتوصل لكل الأجهزة. الحقول دي للسجل بس.</p></div>';
+    + '<p class="meta">الاستهداف المسجّل: '+esc(targeted?'محدّد':'كل الأجهزة')+' — <strong>التطبيق الحالي (' + esc(appVer()) + ') مش بيقرا شروط الاستهداف خالص</strong> (مفيش target_version ولا ما يشبهه في كود التطبيق)، فالرسالة النشطة بتوصل لكل الأجهزة. الحقول دي للسجل بس.</p></div>';
 }
 function setAnnouncementActive(id, on){
   var patch = {active: !!on, updated_at: Date.now()};
@@ -2301,7 +2346,7 @@ function setAnnouncementActive(id, on){
   }).catch(function(e){ alert('التحديث ماحصلش: ' + e.message); });
 }
 var annEd = '';
-// قواعد التطبيق (متحققة من كود 1.5.6 — assets/mushaf.html): ١) active=false = إيقاف يدوي، مفيش عرض مهما كانت النافذة · غيابه = true
+// قواعد التطبيق (آخر مراجعة: كود 1.5.6 — assets/mushaf.html): ١) active=false = إيقاف يدوي، مفيش عرض مهما كانت النافذة · غيابه = true
 //                        ٢) النافذة: يظهر بس لو startAt <= now <= endAt (endAt=0 = مفتوحة)
 //                        ٣) لو أكتر من واحدة مؤهلة: اللي startAt بتاعها أحدث هي اللي بتظهر
 function annWindow(a){
@@ -2351,9 +2396,9 @@ function renderAnnouncements(){
     if(a.target_android) tgt.push('أندرويد ' + a.target_android);
     if(a.target_lang) tgt.push('لغة ' + a.target_lang);
     var tgtLine = tgt.length
-      ? 'الاستهداف المسجّل: ' + esc(tgt.join(' · ')) + (a.target_count != null ? (' · ' + esc(a.target_count) + ' جهاز وقت الحفظ') : '')
+      ? 'الاستهداف المسجّل: ' + esc(tgt.join(' · ')) + (a.target_count != null ? (' · ' + esc(a.target_count) + ' مستند تثبيت وقت الحفظ') : '')
       : 'الاستهداف: كل الأجهزة';
-    if(a.token_count != null) tgtLine += ' · ' + esc(a.token_count) + ' جهاز ليه توكن';
+    if(a.token_count != null) tgtLine += ' · ' + esc(a.token_count) + ' جهاز ليه توكن إشعارات';
     var sched = (w.st || w.en)
       ? ('النافذة: ' + (w.st ? esc(fmtDate(w.st)) : 'من غير بداية') + ' ← ' + (w.en ? esc(fmtDate(w.en)) : 'من غير نهاية'))
       : 'مفيش نافذة وقت محدّدة';
@@ -2823,6 +2868,25 @@ function renderUsage(){
   var minutes  = todayRow ? usageNum(todayRow,['minutes','total_minutes','totalMinutes']) : null;
   var uniq     = todayRow ? usageNum(todayRow,['users','unique_users','uniqueUsers','users_count']) : null;
   var avgLen = (sessions && minutes!==null && sessions>0) ? Math.round(minutes/sessions*10)/10 : null;
+  /* أداء الإقلاع: الحقل مجموع مش قيمة مفردة (فيه *_n بعدد العينات)، فالمتوسط = المجموع ÷ العدد.
+     لو العدد صفر أو الحقل ناقص بنعرض «—» مش صفر — الصفر معناه «قياس صفر»، وده مش اللي بيحصل. */
+  var SLOW_MS = 10000;   // المتوقع 500–3000 مللي على جهاز حقيقي؛ فوق 10 ثواني = غير طبيعي
+  function perfAvg(row, sumKey, nKey){
+    if(!row) return null;
+    var sum = usageNum(row,[sumKey]), n = usageNum(row,[nKey]);
+    if(sum===null || n===null || n<=0) return null;
+    return Math.round(sum/n);
+  }
+  var coldAvg = perfAvg(todayRow,'cold_start_ms','cold_start_n');
+  var coldN = todayRow ? usageNum(todayRow,['cold_start_n']) : null;
+  var firstAvg = perfAvg(todayRow,'first_screen_ms','first_screen_n');
+  var firstN = todayRow ? usageNum(todayRow,['first_screen_n']) : null;
+  function perfCard(avg, n, label){
+    var num = (avg===null) ? '—' : (avg.toLocaleString('en-US') + ' مللي' + (avg>SLOW_MS ? ' ⚠' : ''));
+    var sub = (n===null || n===undefined) ? label : (label + ' · من ' + n + ' قياس');
+    return '<div class="stat"><div class="stat__num' + (avg===null ? ' empty' : '') + '" dir="ltr">' + esc(num) + '</div>'
+      + '<div class="stat__label">' + esc(sub) + '</div></div>';
+  }
 
   function card(num,label,empty){ return '<div class="stat"><div class="stat__num'+(empty?' empty':'')+'">'+esc(num)+'</div><div class="stat__label">'+esc(label)+'</div></div>'; }
   var noToday = !todayRow;
@@ -2831,12 +2895,19 @@ function renderUsage(){
       + '<div class="meta" style="margin-top:6px">مجموعة <code dir="ltr">usage</code> فيها 0 مستند. التطبيق مش بيبعت جلسات ولا دقايق استخدام. '
       + 'أول ما يتبعت <code dir="ltr">usage/{date}</code> بحقول sessions و minutes (مواصفة الحدث الواحد)، كل الكروت والرسم تحت هتتملى لوحدها.</div></div>'
     : '';
-  if($('usage-note')) $('usage-note').innerHTML = usageNote;
+  var perfNote = '';
+  if(coldAvg!==null && coldAvg>SLOW_MS){
+    perfNote = '<div class="note" style="margin-bottom:12px"><strong>بدء بارد بطيء</strong> '
+      + '<div class="meta" style="margin-top:6px">متوسط <code dir="ltr">cold_start_ms / cold_start_n</code> = <strong dir="ltr">'
+      + esc(coldAvg.toLocaleString('en-US')) + ' مللي</strong> على ' + esc(coldN) + ' قياس. المتوقع 500–3000 مللي؛ فوق 10,000 معناه إن القياس نفسه أو الحساب فيه مشكلة، مش إن الجهاز بطيء للدرجة دي.</div></div>';
+  }
+  if($('usage-note')) $('usage-note').innerHTML = usageNote + perfNote;
   $('usage-stats').innerHTML =
     card(noToday?'مفيش بيانات لسه':sessions,'جلسات النهارده',noToday)+
     card(noToday?'مفيش بيانات لسه':minutes,'دقايق الاستخدام النهارده',noToday)+
     card(avgLen===null?'مفيش بيانات لسه':avgLen+' د','متوسط الجلسة',avgLen===null)+
     card(noToday?'مفيش بيانات لسه':uniq,'مستخدمين فريدين النهارده',noToday);
+  if($('usage-perf')) $('usage-perf').innerHTML = perfCard(coldAvg, coldN, 'متوسط بدء بارد')+perfCard(firstAvg, firstN, 'متوسط أول شاشة');
 
   // 14-day chart
   var days = dayList(14);
@@ -2844,7 +2915,10 @@ function renderUsage(){
   var max = Math.max.apply(null, vals.concat([1]));
   var any = vals.some(function(v){ return v>0; });
   if(!any){
-    $('usage-chart').innerHTML = emptyState('مفيش بيانات لسه','مجموعة usage فيها 0 مستند في آخر 14 يوم. السبب: التطبيق مش بيبعت إحصاءات جلسات (sessions/minutes) خالص. المطلوب: كتابة usage/{YYYY-MM-DD} مرة كل يوم لكل جهاز — المواصفة جاهزة في event-spec.');
+    var chartWhy = (usageRows && usageRows.length)
+      ? ('فيه ' + usageRows.length + ' مستند في usage، بس مجموع minutes صفر في آخر 14 يوم — فمفيش رسم. أول ما الدقايق تبقى أكبر من صفر الرسم هيتملى لوحده.')
+      : 'مجموعة usage فيها 0 مستند في آخر 14 يوم. السبب: التطبيق مش بيبعت إحصاءات جلسات (sessions/minutes) خالص. المطلوب: كتابة usage/{YYYY-MM-DD} مرة كل يوم لكل جهاز — المواصفة جاهزة في event-spec.';
+    $('usage-chart').innerHTML = emptyState('مفيش دقايق مسجّلة', chartWhy);
   } else {
     $('usage-chart').innerHTML = '<div class="bars">' + days.map(function(d,i){
       var v = vals[i], h = Math.round(v/max*100);
@@ -3008,7 +3082,8 @@ var AUDIT_LABELS = {
 };
 function audit(action, target, meta){
   var entry = {action: action, target: String(target || ''), meta: String(meta || ''),
-               actor: session.email || '', uid: session.uid || '', at: Date.now()};
+               actor: session.email || '', uid: session.uid || '', at: Date.now(),
+               ts: {__ts: new Date().toISOString()}};
   return fsAdd('audit_log', entry).catch(function(){ return null; });
 }
 var auditRows = [];
@@ -3016,6 +3091,7 @@ function loadAudit(){
   var el = $('audit-body'); if(!el) return;
   markLoading(el);
   fsQuery('audit_log', 'at', 200).then(function(rows){
+    auditRows = rows || [];
     loaded.audit = true;
     renderAudit();
   }).catch(function(e){ showFail(el, 'audit', e); });
@@ -3209,14 +3285,10 @@ function loadContent(){
 var bundleDoc = null, bundleVersions = [];
 function loadBundle(){
   var el = $('bundle-body'); if(!el) return;
-  markLoading(el);
-  Promise.all([
-    fetch('/app/bundle.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
-    fetch('/app/versions.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
-  ]).then(function(res){
-    bundleDoc = res[0]; bundleVersions = res[1] || [];
-    renderBundle();
-  }).catch(function(e){ showFail(el, 'bundle', e); });
+  // مسار الحزمة (OTA) مش منشور: مفيش /app/bundle.json ولا /app/versions.json على الموقع.
+  // بنعرض الحالة من غير ما نطلب الملفين، عشان مفيش 404 كل مرة القسم يتفتح.
+  bundleDoc = null; bundleVersions = [];
+  renderBundle();
 }
 function renderBundle(){
   var el = $('bundle-body'); if(!el) return;
@@ -3325,6 +3397,9 @@ function loadVersion(){
   fetch('/version.json',{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('version.json رجع ' + r.status); return r.json(); })
     .then(function(v){
+      PUBVER.version = v.version || '';
+      PUBVER.code = v.versionCode || null;
+      stampAppVer();
       $('ver-body').innerHTML = '<table><tbody>'
         + '<tr><th style="width:180px">الإصدار</th><td dir="ltr">'+esc(v.version||'—')+'</td></tr>'
         + '<tr><th>versionCode</th><td dir="ltr">'+esc(v.versionCode||'—')+'</td></tr>'
@@ -3438,7 +3513,7 @@ function renderConfig(note){
   $('rc-server').innerHTML = '<div class="row" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">'
     + '<div><div class="stat__num" style="font-size:22px">' + (on ? 'التطبيق شغال' : 'التطبيق موقوف للكل') + '</div>'
     + '<div class="stat__label">' + (on ? 'server_online = true' : 'server_online = false — القيمة محفوظة') + '</div>'
-    + '<div class="meta" style="color:#a33325;max-width:520px">التطبيق 1.5.6 بيقرا القيمة دي وبيعرض <strong>ستارة إيقاف كاملة</strong> (<code dir="ltr">#cfg-block</code>) على كل الشاشات لما تكون false — الإيقاف من هنا بيوقف التطبيق فعلًا.</div></div>'
+    + '<div class="meta" style="color:#a33325;max-width:520px">التطبيق (' + esc(appVer()) + ') بيقرا القيمة دي وبيعرض <strong>ستارة إيقاف كاملة</strong> (<code dir="ltr">#cfg-block</code>) على كل الشاشات لما تكون false — الإيقاف من هنا بيوقف التطبيق فعلًا.</div></div>'
     + '<button class="btn ' + (on ? '' : 'btn--ghost') + '" id="rc-toggle-online" style="' + (on ? 'background:#a33325' : '') + '">'
     + (on ? 'إيقاف التطبيق للكل' : 'إرجاع التطبيق') + '</button></div>';
 
@@ -3472,9 +3547,9 @@ function renderConfig(note){
   $('rc-rest').innerHTML = '<div class="split">'
     + '<div>'
     + '<label for="rc-banner">بانر الرئيسية (texts.home_banner)</label><input id="rc-banner" type="text" maxlength="200" value="' + esc(rcDraft.texts.home_banner || '') + '">'
-    + '<p class="meta" style="color:#a33325">التطبيق 1.5.6 بيقرا النص ده ويرسمه في <code dir="ltr">#cfg-banner</code> فوق الرئيسية.</p>'
+    + '<p class="meta" style="color:#a33325">التطبيق (' + esc(appVer()) + ') بيقرا النص ده ويرسمه في <code dir="ltr">#cfg-banner</code> فوق الرئيسية.</p>'
     + '<label for="rc-hijri">إزاحة التاريخ الهجري (hijri_shift_days)</label><input id="rc-hijri" type="number" min="-3" max="3" value="' + esc(rcDraft.hijri_shift_days) + '">'
-    + '<p class="meta good">التطبيق 1.5.6 بيقرا <code dir="ltr">hijri_shift_days</code> ويطبّقه على التاريخ.</p>'
+    + '<p class="meta good">التطبيق (' + esc(appVer()) + ') بيقرا <code dir="ltr">hijri_shift_days</code> ويطبّقه على التاريخ.</p>'
     + '</div><div>'
     + '<label for="rc-rem">أقصى تذكيرات في اليوم (limits.max_reminders_per_day)</label><input id="rc-rem" type="number" min="0" value="' + esc(rcDraft.limits.max_reminders_per_day) + '">'
     + '<label for="rc-qs">بداية الهدوء (limits.quiet_start_hour)</label><input id="rc-qs" type="number" min="0" max="23" value="' + esc(rcDraft.limits.quiet_start_hour) + '">'
@@ -3532,7 +3607,7 @@ function renderConfig(note){
           + '<td>' + esc(r.effect) + '</td>'
           + '<td class="meta" dir="ltr" style="font-size:11px">' + esc(r.evidence) + '</td></tr>';
       }).join('')
-    + '</tbody></table></div><p class="meta" style="margin-top:8px">مقروء من <code dir="ltr">assets/mushaf.html</code> جوه APK 1.5.6 (code 67) — كود التطبيق المنشور نفسه. أي صف «مش متأكد» محتاج تأكيد من الطبقة الأصلية.</p>';
+    + '</tbody></table></div><p class="meta" style="margin-top:8px">مقروء من <code dir="ltr">assets/mushaf.html</code> جوه APK ' + esc(AUDIT_BUILD) + ' (code 67) — البناء اللي اتعملت عليه المراجعة دي، والنسخة المنشورة دلوقتي ' + esc(appVer()) + '. أي صف «مش متأكد» محتاج تأكيد من الطبقة الأصلية.</p>';
 
   rcPreview();
   rcCheckMinVersion();
@@ -4084,25 +4159,10 @@ function loadContentEdit(coll){
   var el = $('ce-body');
   if(!el) return;
   if(coll) ceState.coll = coll;
-  ceState.loaded = false; ceState.err = '';
-  markLoading(el);
-  fsList(ceState.coll, 300).then(function(docs){
-    ceState.rows = docs.map(function(d){
-      var f = d.fields || {}, o = {_id: d.name.split('/').pop()};
-      Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
-      return o;
-    }).sort(function(a,b){
-      var oa = Number(a.order), ob = Number(b.order);
-      if(!isNaN(oa) && !isNaN(ob) && oa !== ob) return oa - ob;
-      return String(a._id).localeCompare(String(b._id));
-    });
-    ceState.loaded = true;
-    renderContentEdit();
-  }).catch(function(e){
-    ceState.loaded = true;
-    ceState.err = (e && e.message) ? e.message : String(e);
-    renderContentEdit();
-  });
+  /* القسم ده مقفول بقرار: المحتوى محفوظ جوه التطبيق، ومفيش أي مستند في القاعدة.
+     مبنعملش أي قراءة من Firestore — عشان مايطلعش خطأ 403 على مجموعة مش موجودة. */
+  ceState.loaded = true; ceState.err = ''; ceState.rows = [];
+  renderContentEdit();
 }
 function ceField(id, label, value, dir){
   return '<label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="text"' + (dir ? ' dir="' + dir + '"' : '') + ' value="' + esc(ceEsc(value)) + '">';
@@ -4112,8 +4172,8 @@ function renderContentEdit(){
   if(!el) return;
   var head = '<div class="note" style="border-color:#e8d9a8;background:#fdf6e6;margin-bottom:12px">'
     + '<strong>التحرير مش مفعّل — التطبيق لسه بيقرا المحتوى من ملفاته.</strong> '
-    + 'التطبيق 1.6.6 بيقرا الأذكار والأحاديث والأسماء من ملفات جوه الـAPK، ومفيش أي قراءة من Firestore. '
-    + 'الشاشة دي بتعرض اللي في مجموعة <code dir="ltr">' + esc(ceState.coll) + '</code> للعرض بس، والحفظ مقفول لحد ما التطبيق يبقى بيقرا المجموعة دي.</div>';
+    + 'التطبيق (' + esc(appVer()) + ') بيقرا الأذكار والأحاديث والأسماء من ملفات جوه الـAPK، ومفيش أي قراءة من Firestore. '
+    + 'الشاشة دي مقفولة بالكامل: مفيش قراءة من Firestore ولا حفظ — المحتوى كله جوه بناء التطبيق.</div>';
   if(ceState.err){
     el.innerHTML = head + failState('ce', {message: ceState.err})
       + '<p class="meta" style="margin-top:10px">لو الرسالة 403، يبقى القواعد مش بتسمح للأدمن يكتب في <code dir="ltr">' + esc(ceState.coll) + '</code> لسه — مفيش أي كتابة حصلت.</p>';
@@ -4136,8 +4196,8 @@ function renderContentEdit(){
   }
   var list;
   if(!ceState.rows.length){
-    list = emptyState('مفيش عناصر في ' + (CE_COLLS[ceState.coll] || ceState.coll),
-      'المجموعة ' + ceState.coll + ' فاضية على السيرفر. «عنصر جديد» بيضيف أول عنصر، وبعدها القائمة هتظهر هنا.');
+    list = emptyState('المحتوى محفوظ جوه التطبيق',
+      'مفيش محتوى في القاعدة — الأذكار والأدعية والأحاديث والأسماء كلها مضمّنة في بناء التطبيق، ومفيش أي مستند في مجموعة ' + ceState.coll + '.');
   } else {
     list = '<div class="tw tw--text"><table><thead><tr><th>الترتيب</th><th>النص</th><th>المرجع</th><th>المجموعة</th><th>الحالة</th><th></th></tr></thead><tbody>'
       + ceState.rows.map(function(r){
@@ -4247,19 +4307,23 @@ $('signout').addEventListener('click', signOut);
   });
 })();
 $('refresh').addEventListener('click', loadAll);
-$('sug-reload').addEventListener('click', loadSuggestions);
-$('sug-filter').addEventListener('change', renderSuggestions);
-$('err-reload').addEventListener('click', loadErrors);
-$('dev-reload').addEventListener('click', loadDevices);
-$('dev-search').addEventListener('input', renderDevices);
+/* ربط آمن: لو عنصر مش موجود في الصفحة، السطر بيتخطّاه بدل ما يوقف باقي السكربت.
+   (كان فيه هنا $('send') لزرار «إرسال فوري» اتشال من الماركب، والسطر بقى بيرمي
+   TypeError ويوقف كل اللي بعده — بما فيه initNewPanes.) */
+function on(id, ev, fn){ var el = $(id); if(el) el.addEventListener(ev, fn); }
+on('sug-reload','click', loadSuggestions);
+on('sug-filter','change', renderSuggestions);
+on('err-reload','click', loadErrors);
+on('dev-reload','click', loadDevices);
+on('dev-search','input', renderDevices);
+on('dev-csv','click', exportCsv);
+on('n-save','click', saveTargetedMessage);
+on('n-push','click', sendPushRequest);
+on('n-title','input', updatePreview);
+on('n-body','input', updatePreview);
 ['dev-f-version','dev-f-android','dev-f-account','dev-f-perm'].forEach(function(id){
   var el = $(id); if(el) el.addEventListener('change', renderDevices);
 });
-$('dev-csv').addEventListener('click', exportCsv);
-$('send').addEventListener('click', sendNotification);
-$('n-save').addEventListener('click', saveTargetedMessage);
-$('n-title').addEventListener('input', updatePreview);
-$('n-body').addEventListener('input', updatePreview);
 ['n-t-version','n-t-model','n-t-android','n-t-lang'].forEach(function(id){
   var el = $(id); if(!el) return;
   el.addEventListener('change', function(){
@@ -4270,10 +4334,10 @@ $('n-body').addEventListener('input', updatePreview);
     renderNotifyReach();
   });
 });
-$('ver-reload').addEventListener('click', loadVersion);
-$('fav-reload').addEventListener('click', loadFavourites);
-$('bundle-reload').addEventListener('click', loadBundle);
-$('defs-reload').addEventListener('click', loadDefaults);
+on('ver-reload','click', loadVersion);
+on('fav-reload','click', loadFavourites);
+on('bundle-reload','click', loadBundle);
+on('defs-reload','click', loadDefaults);
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('[data-act],[data-erract],[data-sort],[data-errcopy],[data-errfix],[data-erropen],[data-adel],[data-aopen],[data-apub],[data-aunpub]') : null;
   if(!t) return;
@@ -4435,7 +4499,7 @@ function drCreate(){
   fsAdd('deletion_requests', {
     request_no: no || ('MAN-' + String(now).slice(-6)),
     account: acc, note: note, status: 'new', source: 'manual',
-    received_at: now, created_at: now, updated_at: now, created_by: session.email || ''
+    received_at: now, created_at: now, updated_at: now, created_by: session.uid || ''
   }).then(function(){
     audit('deletion.create', acc, no || 'بدون رقم');
     drFormOpen = false; $('dr-new').innerHTML = '';
@@ -4756,12 +4820,16 @@ function applyRoleUI(){
       ? 'دورك: محرّر. تقدر تنشر إعلانات وتعدّل محتوى وتعلّم عناصر — ومش تقدر تلمس المستخدمين ولا طلبات الحذف ولا الإعدادات. الرفض من السيرفر مش من الواجهة.'
       : 'دورك: مشاهد. كل حاجة مقروءة، ومفيش أي تغيير مسموح — والقواعد هي اللي بتمنع.';
   }
+  document.body.classList.toggle('role-noedit', !(r === 'owner' || r === 'editor'));
+  document.body.classList.toggle('role-noowner', r !== 'owner');
   gateWrites();
 }
 function gateWrites(){
   var canEdit = roleAllows('edit'), owner = roleAllows('owner');
-  var editBtns = ['[data-drsave]','[data-aedit]','[data-asave]','[data-apub]','[data-aunpub]','[data-adel]','#drf-save','#role-save','#cf-save','#n-save'];
-  var ownerBtns = ['[data-lbask]','[data-lbdel]','#dr-add','#rc-publish','#rc-toggle-online','[data-uact]','[data-errfix]','[data-erropen]'];
+  // المجموعتين مطابقين للقواعد بالحرف: announcements/content_flags = canEdit،
+  // وdeletion_requests/roles/errors/users/admin_actions = isOwner.
+  var editBtns = ['[data-aedit]','[data-asave]','[data-apub]','[data-aunpub]','[data-adel]','#cf-save','#n-save'];
+  var ownerBtns = ['[data-lbask]','[data-lbdel]','#dr-add','#rc-publish','#rc-toggle-online','[data-uact]','[data-errfix]','[data-erropen]','[data-drsave]','#drf-save','#role-save'];
   editBtns.forEach(function(sel){
     document.querySelectorAll(sel).forEach(function(el){ el.style.display = canEdit ? '' : 'none'; });
   });
@@ -4865,7 +4933,7 @@ function loadPulse(){
     el.innerHTML = (pulseFails.length ? warnNote('مصادر فشلت: ' + pulseFails.join(' · ') + ' — الأرقام اللي تحت ناقصة.') : '')
       + '<div class="grid grid--stats">'
       + stat(ver.version || '—', 'النسخة الحية', 'من /version.json · كود ' + (ver.versionCode || '—'))
-      + stat(installs.length, 'تثبيت مسجّل', 'عدد مستندات installs')
+      + stat(installs.length, 'مستند تثبيت', 'عدد مستندات installs — إعادة التثبيت بتنشئ مستند جديد، فمش عدد أجهزة')
       + stat(active, 'جهاز نشط (٧ أيام)', 'آخر ظهور خلال أسبوع')
       + stat(on.length + ' / ' + (on.length + off.length), 'أقسام مفتوحة', off.length ? ('مقفول: ' + off.join(' · ')) : 'كل الأقسام مفتوحة')
       + stat(liveAnn.length ? (liveAnn[0].title || '(بدون عنوان)') : 'مفيش', 'إعلان ظاهر دلوقتي', liveAnn.length ? ('+ ' + (liveAnn.length - 1) + ' مؤهل تاني') : 'مفيش رسالة مؤهلة')
@@ -4918,7 +4986,7 @@ function loadContent(){
       + '<strong>المحتوى مضمّن جوه التطبيق، مش على السيرفر.</strong> التطبيق بيقرا الأحاديث والقصص والسيرة من ملفات جوه الـAPK — مفيش أي قراءة محتوى من Firestore. '
       + 'يعني <strong>سحب عنصر واحد مش بيحصل فورًا</strong>: التعليم هنا بيسجّل العنصر للسحب في البناء الجاي.</div>'
       + '<h3 style="margin:0 0 6px">الأقسام وحالتها</h3>'
-      + '<p class="meta" style="margin-bottom:8px">المفاتيح دي من <code dir="ltr">config/app</code> — والتطبيق 1.5.6 بيقراها فعلًا. التبديل من تبويب «الإعدادات عن بعد».</p>'
+      + '<p class="meta" style="margin-bottom:8px">المفاتيح دي من <code dir="ltr">config/app</code> — والتطبيق (' + esc(appVer()) + ') بيقراها فعلًا. التبديل من تبويب «الإعدادات عن بعد».</p>'
       + '<div class="tw"><table><thead><tr><th>القسم</th><th>المفتاح</th><th>الحالة</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       + '<h3 style="margin:18px 0 6px">إيه اللي جوه كل قسم</h3>' + inv
       + '<h3 style="margin:18px 0 6px">عناصر معلّمة للسحب</h3>' + flagsList

@@ -211,11 +211,42 @@ if [ ! -f "$HERE/app-beta/mushaf.html" ]; then
   exit 1
 fi
 
+# ---------- 1.3.c) كل ملف بيطلبه app-beta/mushaf لازم يكون موجود ----------
+# من vc109 الخطوط بقت ملفات (url(fonts/...)) بدل base64 جوه الـHTML. لو ملف ناقص،
+# المتصفح بيرجع لخط النظام بصمت — الصفحة بتفتح وتبان «شغالة» والخط مش هو.
+python3 - "$HERE/app-beta" <<'PYURL' || { echo "وقفت النشر: app-beta/mushaf بيطلب ملف مش موجود." >&2; exit 1; }
+import os, re, sys
+root = sys.argv[1]
+html = os.path.join(root, 'mushaf.html')
+text = open(html, encoding='utf-8', errors='replace').read()
+refs = re.findall(r"url\(\s*['\"]?([^)'\"]+)['\"]?\s*\)", text)
+local = []
+for r in refs:
+    r = r.strip()
+    if not r or r.startswith(('data:', 'http://', 'https://', '//', 'blob:', '#')):
+        continue
+    r = r.split('?')[0].split('#')[0]
+    local.append(r)
+missing = []
+for r in sorted(set(local)):
+    path = os.path.normpath(os.path.join(root, r))
+    if not os.path.isfile(path):
+        missing.append(r)
+print('مراجع محلية في app-beta/mushaf: %d (فريدة: %d)' % (len(local), len(set(local))))
+if missing:
+    for m in missing[:15]:
+        print('  ✗ مش موجود: %s' % m, file=sys.stderr)
+    sys.exit(1)
+print('كل المراجع المحلية موجودة ✓')
+PYURL
+
 # ---------- 1.4) النسخة: config/app يتبع version.json (مصدر واحد) ----------
 # التطبيق بيقرا النسخة من مكانين: version.json (شاشة التحديث) وconfig/app.latest_version_code
 # (شارة «فيه تحديث»). لو اختلفوا، الشارة بتوعد بحاجة والشاشة بتقول إنت على الأحدث.
 if [ -f "$HERE/tools/sync-config-version.py" ]; then
-  python3 "$HERE/tools/sync-config-version.py" || {
+  # في DRY_RUN بنتحقق بس من غير ما نكتب في Firestore — عشان التجربة ما تغيّرش اللايف.
+  if [ "${DRY_RUN:-0}" = "1" ]; then SYNC_ARGS="--check"; else SYNC_ARGS=""; fi
+  python3 "$HERE/tools/sync-config-version.py" $SYNC_ARGS || {
     echo "وقفت النشر: config/app.latest_version_code مش مطابق لـversion.json.versionCode." >&2
     echo "  صلّح الرقم أو شغّل: python3 tools/sync-config-version.py" >&2
     exit 1

@@ -219,6 +219,10 @@
         "source": "/dashboard",
         "headers": [
           {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
             "key": "Cache-Control",
             "value": "no-cache, max-age=0, must-revalidate"
           }

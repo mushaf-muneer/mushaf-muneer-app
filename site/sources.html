@@ -27,25 +27,28 @@
   .src-toc a:hover, .src-toc a:focus-visible { background: var(--green-soft); border-color: rgba(47,107,79,.35); }
   .src-section { padding: 34px 0 6px; }
   .src-section > .wrap > .section-head { margin-bottom: 18px; }
-  .src-grid { display: grid; gap: 14px; }
+  .src-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
   .src-item {
     background: var(--card); border: 1px solid rgba(22,35,63,.10);
     border-radius: 16px; padding: 18px 18px 16px;
-    box-shadow: 0 1px 0 rgba(22,35,63,.04);
+    box-shadow: 0 1px 0 rgba(22,35,63,.04); min-width: 0;
   }
   .src-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; justify-content: space-between; }
   .src-item h3 { margin: 0; font-family: "Kufi", system-ui, sans-serif; font-size: 18px; color: var(--navy); }
   .src-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .tag {
     display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px;
-    font-family: "Kufi", system-ui, sans-serif; white-space: nowrap;
+    font-family: "Kufi", system-ui, sans-serif; white-space: nowrap; max-width: 100%;
   }
+  /* الشارات الطويلة (زي «تسجيل خاص بالتطبيق — حقوق إعادة التوزيع…») كانت بتوسّع الكارت
+     لـ339px جوه شبكة 309px، فالصفحة كانت بتعمل تمرير أفقي على 360px. الشارة الطويلة بتلف. */
+  .tag--own { white-space: normal; overflow-wrap: anywhere; }
   .tag--lic { background: var(--green-soft); color: #24513c; }
   .tag--where { background: rgba(22,35,63,.07); color: var(--navy); }
   .tag--own { background: #f7ecd2; color: #7a5c12; }
   .tag--pending { background: #fbe9e4; color: #8a3524; }
   .src-meta { display: grid; gap: 8px; margin: 12px 0 0; }
-  .src-meta > div { display: grid; grid-template-columns: 88px 1fr; gap: 10px; align-items: start; }
+  .src-meta > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: start; }
   .src-meta dt { font-family: "Kufi", system-ui, sans-serif; font-size: 13px; color: var(--ink-2); }
   .src-meta dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
   .src-meta a { color: #1f4f7a; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
@@ -53,6 +56,7 @@
     font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6;
     color: #24303f; background: rgba(22,35,63,.05); border-radius: 6px; padding: 4px 8px; }
   .src-note { margin: 12px 0 0; font-size: 15px; line-height: 1.85; color: var(--ink-2); }
+  .src-note code { overflow-wrap: anywhere; word-break: break-all; }
   .src-attr { margin-top: 14px; border-top: 1px dashed rgba(22,35,63,.16); padding-top: 12px; }
   .src-attr__label {
     display: block; font-family: "Kufi", system-ui, sans-serif; font-size: 13px;
@@ -75,7 +79,7 @@
   .src-pending strong { color: #6f2a1c; }
   .src-foot-note { margin: 28px 0 0; font-size: 14px; color: var(--ink-2); }
   @media (min-width: 760px) {
-    .src-grid { grid-template-columns: 1fr 1fr; }
+    .src-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .src-item--wide { grid-column: 1 / -1; }
   }
   @media (min-width: 1100px) {
@@ -334,7 +338,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.</pr
       <div class="section-head">
         <h2 class="h2">الصوت</h2>
         <p class="lead">7 ملف صوت جوه التطبيق، وكل ملف مكتوب جنبه صاحبه ورخصته. الاستماع للتلاوات والبث مش ملفات عندنا — بيتسمعوا من مصدرهم مباشرة.</p>
-        <p class="src-note" dir="rtl">نسخة التطبيق المنشورة 1.9.1 (versionCode 108) — القائمة دي بتوصف 7 عمل صوتي مضمّن في 9 ملف، ومحدَّثة بتاريخ 2026-12-21.</p>
+        <p class="src-note" dir="rtl">نسخة التطبيق المنشورة 1.9.71 (versionCode 178) — القائمة دي بتوصف 7 عمل صوتي مضمّن في 9 ملف، ومحدَّثة بتاريخ 2026-12-23.</p>
       </div>
       <div class="src-grid">
 
@@ -428,7 +432,8 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.</pr
         <p class="lead">
           المواقيت محسوبة على الجهاز بالطريقة المصرية — مفيش جدول مواقيت ولا بيانات من جهة خارجية.
           أرقام المحتوى في التطبيق: 114 سورة، 6,236 آية، 604 صفحة، 30 جزءًا، 95 دعاء،
-          14,938 حديث، 52 ذكر، 15 اسم، و9 صور. ومفيش ترجمات للقرآن في التطبيق — النص عربي بس.
+          14,778 حديث، 52 ذكر، 15 اسم، و9 صور. والنص القرآني عربي (مصحف المدينة)، ومعه <strong>ترجمة إنجليزية واحدة</strong>
+          (Pickthall) و<strong>تفسير «المختصر»</strong> — الاتنين مضمّنين في التطبيق وبندهم مكتوب تحت.
         </p>
       </div>
 
@@ -473,7 +478,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.</pr
             </div>
           </div>
           <div class="src-meta">
-            <div><dt>المحتوى</dt><dd>14,938 حديث — صحيح البخاري وصحيح مسلم، مع البحث ورقم الحديث.</dd></div>
+            <div><dt>المحتوى</dt><dd>14,778 حديث — صحيح البخاري (7,277) وصحيح مسلم (7,459) والأربعون النووية (42)، مع البحث ورقم الحديث.</dd></div>
             <div><dt>المصدر</dt><dd><a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">github.com/fawazahmed0/hadith-api</a> — صاحب المستودع fawazahmed0.</dd></div>
             <div><dt>الرخصة</dt><dd>The Unlicense — ملك عام: الاستخدام والتوزيع والتعديل مسموح من غير شروط ولا إسناد مطلوب.</dd></div>
             <div><dt>التحقق</dt><dd>آخر حديث في البخاري عندنا مطابق حرفيًا لآخر حديث في ara-bukhari في المستودع، والترقيم نفسه.</dd></div>
@@ -511,6 +516,27 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.</pr
             <div><dt>الكتاب</dt><dd>«المختصر في تفسير القرآن الكريم» — مركز تفسير للدراسات القرآنية.</dd></div>
             <div><dt>الناشر</dt><dd><a href="https://quranenc.com/ar/browse/arabic_mokhtasar" target="_blank" rel="noopener">QuranEnc.com — arabic_mokhtasar</a></dd></div>
             <div><dt>الشروط</dt><dd>النص من غير تعديل، وذكر الناشر والمصدر، ورقم الإصدار، وإبقاء معلومات النسخة، وإبلاغ الملاحظات، والتحديث عند صدور نسخة جديدة، ومن غير إعلانات.</dd></div>
+          </div>
+        </article>
+
+        <article class="src-item">
+          <div class="src-item__head">
+            <h3>ترجمة معاني القرآن — Pickthall (إنجليزي)</h3>
+            <div class="src-tags">
+              <span class="tag tag--lic">ملك عام</span>
+              <span class="tag tag--where">في التطبيق</span>
+            </div>
+          </div>
+          <div class="src-meta">
+            <div><dt>الكتاب</dt><dd>«The Meaning of the Glorious Koran» — محمد مارماديوك بكثال (1930).</dd></div>
+            <div><dt>المحتوى</dt><dd>ترجمة معاني القرآن كاملة: 114 سورة، 6,236 آية. تُعرض جنب النص العربي في شاشة المصحف، ومفيش غيرها (مفيش ترجمة تانية مضمّنة).</dd></div>
+            <div><dt>المصدر</dt><dd><a href="https://api.quran.com" target="_blank" rel="noopener">api.quran.com v4</a> — الترجمة رقم 19 في فهرس Quran.com.</dd></div>
+            <div><dt>الرخصة</dt><dd>ملك عام: النص الأصلي صدر سنة 1930، والملف المضمّن نفسه بيعلن «public domain» في بياناته. مفيش قيود على الاستخدام أو التوزيع، ومفيش إسناد مطلوب قانونًا — بنكتبه هنا للأمانة.</dd></div>
+            <div><dt>الملف</dt><dd><code dir="ltr">assets/data/trans.js</code></dd></div>
+          </div>
+          <div class="src-attr">
+            <span class="src-attr__label">الإسناد المستخدم</span>
+            <pre class="src-attr__text" dir="ltr">Translation: Muhammad Marmaduke Pickthall, The Meaning of the Glorious Koran (1930) — public domain. Source: api.quran.com v4 (translation 19).</pre>
           </div>
         </article>
 

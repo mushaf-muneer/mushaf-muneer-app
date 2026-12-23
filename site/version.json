@@ -1,12 +1,12 @@
 {
-  "version": "1.9.1",
-  "versionCode": 108,
-  "date": "2026-12-21",
-  "apk": "mushaf-muneer-1.9.1.apk",
-  "size": 11459572,
-  "sha256": "6beadb2c2d2263a5cd121519c09c8208a64687d8cb4b58821b4cd421650d4d0d",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.1/mushaf-muneer-1.9.1.apk",
-  "notes": "الإصدار 1.9.1 (كود 108): التحديثات بتيجي من صفحة التحميل الرسمية دي. التطبيق مش على Google Play لسه.",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.1",
+  "version": "1.9.71",
+  "versionCode": 178,
+  "date": "2026-12-23",
+  "apk": "mushaf-muneer-1.9.71.apk",
+  "size": 12159693,
+  "sha256": "448daf4563538d2107fc9591f89e1591193f83ec33d4cd20c2d3dc32041b1825",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.71/mushaf-muneer-1.9.71.apk",
+  "notes": "الإصدار 1.9.71 (كود 178): متصفح جوّه التطبيق للروابط · إصلاح صوت الإشعارات (الصامت كان الافتراضي) · مؤقت الإيقاف بقى متاح · إصلاح المسافة السفلية · شيل باليتات ميتة · إصلاح سطر عدادات الصلاحيات · محاذاة نص الترخيص · التطبيق بقى عربي وإنجليزي بس · الحجم نزل من 13.07 لـ12.16 ميجا",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.71",
   "mirror": ""
 }

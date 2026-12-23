@@ -66,8 +66,14 @@ def main():
 
     fields = {'latest_version_code': {'integerValue': str(want_code)}}
     fields['update_url'] = {'nullValue': None} if want_url is None else {'stringValue': want_url}
-    st, _ = fs.api(fs.FS + '/' + DOC + '?updateMask.fieldPaths=latest_version_code&updateMask.fieldPaths=update_url',
-                   method='PATCH', body={'fields': fields})
+    # نصوص التحديث: لازم تتبع نفس النسخة، وإلا شاشة «لازم تحدّث» بتقول نص إصدار قديم.
+    notes = str(v.get('notes') or '').strip()
+    if notes:
+        fields['update_notes'] = {'stringValue': notes}
+    import datetime
+    fields['updated_at'] = {'stringValue': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.') + '%03dZ' % (datetime.datetime.now(datetime.timezone.utc).microsecond // 1000)}
+    mask = '&'.join('updateMask.fieldPaths=' + k for k in fields)
+    st, _ = fs.api(fs.FS + '/' + DOC + '?' + mask, method='PATCH', body={'fields': fields})
     print('PATCH %s → %s' % (DOC, st))
     if st != 200:
         return 2
