@@ -1,12 +1,12 @@
 {
-  "version": "1.9.72",
-  "versionCode": 179,
+  "version": "1.9.79",
+  "versionCode": 186,
   "date": "2026-12-23",
-  "apk": "mushaf-muneer-1.9.72.apk",
+  "apk": "mushaf-muneer-1.9.79.apk",
   "size": 12126925,
-  "sha256": "fc5bd8f85ab638252588e1fdd6ea56e9e5ee6957a22b3dde237336bc149d40a1",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.72/mushaf-muneer-1.9.72.apk",
-  "notes": "الإصدار 1.9.72 (كود 179): إصلاح مسار تنزيل التحديث، ولو مفيش نسخة أحدث التطبيق بيقول «أنت على أحدث نسخة» بدل «فشل التنزيل». وتحسين سرعة الفتح بحساب المنطقة الزمنية مرة واحدة، وشغل على الباليتات والوضع الليلي.",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.72",
+  "sha256": "642ba4a2693ed796020e1d1ea94ba86f7ac5478d5e5ae11ee069d7b1aa00e86b",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.79/mushaf-muneer-1.9.79.apk",
+  "notes": "الإصدار 1.9.79 (كود 186): خمس بالات للألوان مع تصحيح تباين النصوص في كل بالة، وعلامة مرسومة لكل بلاطة في شاشة القرآن، والتفسير بقى جوّه مجموعة القرآن. وأقسام قصص الأنبياء والسيرة وغريب القرآن وقصص الصحابة بقت مفتوحة من شاشة القرآن بمحتواها. وإصلاح جدولة التنبيهات: الفشل بقى يتسجل بدل ما الجدولة تقف، وأكواد التنبيهات اتفصلت عشان مفيش تصادم. وتصحيح مسار تنزيل التحديث: الشاشة بتسأل السيرفر الأول، ورسالة الفشل بقت تقول السبب.",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.79",
   "mirror": ""
 }
