@@ -229,24 +229,25 @@ service cloud.firestore {
     }
     // installs that registered a notification token
     // الجهاز بيكتب من غير تسجيل دخول (تفعيل الإشعارات قبل أي حساب).
-    // الإنشاء: شكل وحقول وأنواع وأحجام محددة. التعديل: الحقول اللي التطبيق بيغيّرها فعلًا بس —
-    // التوكن، آخر ظهور، الأذونات، حالة الدفع. الهوية (installId/device) ماتتغيّرش بعد الإنشاء. مفيش حذف.
+    // الحقول دي بالحرف هي اللي التطبيق بيكتبها على devices/{installId} في مساراته التلاتة:
+    //   saveToken : token, installId, device, android, version, uid, notifications, updatedAt
+    //   touch     : lastActiveAt, version, android, device  (+ installId, uid عند الإنشاء)
+    //   syncPerms : uid, notifPerm, exactAlarms, batteryOpt, permsAt  (+ installId عند الإنشاء)
+    // أي حقل برّا الـ13 دول يرفض الطلب كله. مفيش حذف.
+    // التعديل بيتقاس بالحقول اللي اتغيّرت فعلًا (diff) مش بشكل المستند كله، عشان مستندات
+    // قديمة فيها حقول من إصدارات سابقة تفضل قابلة للتحديث بدل ما تتقفل بـ403 صامت.
     function deviceShape(d) {
-      return d.keys().hasOnly(['token','installId','device','android','version',
-              'uid','notifications','updatedAt','lastActiveAt','pushStatus','pushError','pushAt',
-              'notifPerm','exactAlarms','batteryOpt','permsAt'])
+      return d.keys().hasOnly(['token','installId','device','android','version','uid','notifications',
+              'updatedAt','lastActiveAt','notifPerm','exactAlarms','batteryOpt','permsAt'])
         && (!('token' in d) || s(d.token, 4096))
         && (!('installId' in d) || s(d.installId, 40))
-        && (!('notifications' in d) || b(d.notifications))
         && (!('device' in d) || s(d.device, 60))
         && (!('android' in d) || s(d.android, 20))
         && (!('version' in d) || s(d.version, 40))
         && (!('uid' in d) || s(d.uid, 64))
+        && (!('notifications' in d) || b(d.notifications))
         && (!('updatedAt' in d) || t(d.updatedAt) || (d.updatedAt is int && d.updatedAt > 1500000000000))
         && (!('lastActiveAt' in d) || t(d.lastActiveAt) || (d.lastActiveAt is int && d.lastActiveAt > 1500000000000))
-        && (!('pushStatus' in d) || s(d.pushStatus, 16))
-        && (!('pushError' in d) || s(d.pushError, 300))
-        && (!('pushAt' in d) || i(d.pushAt))
         && (!('notifPerm' in d) || s(d.notifPerm, 12))
         && (!('exactAlarms' in d) || b(d.exactAlarms))
         && (!('batteryOpt' in d) || b(d.batteryOpt))
@@ -255,10 +256,22 @@ service cloud.firestore {
     match /devices/{id} {
       allow read: if canRead();
       allow create: if deviceShape(request.resource.data);
-      allow update: if deviceShape(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-             ['token','device','notifications','updatedAt','lastActiveAt','pushStatus','pushError','pushAt',
-              'notifPerm','exactAlarms','batteryOpt','version','android','uid']);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['token','installId','device','android','version','uid','notifications',
+              'updatedAt','lastActiveAt','notifPerm','exactAlarms','batteryOpt','permsAt'])
+        && (!('token' in request.resource.data) || s(request.resource.data.token, 4096))
+        && (!('installId' in request.resource.data) || s(request.resource.data.installId, 40))
+        && (!('device' in request.resource.data) || s(request.resource.data.device, 60))
+        && (!('android' in request.resource.data) || s(request.resource.data.android, 20))
+        && (!('version' in request.resource.data) || s(request.resource.data.version, 40))
+        && (!('uid' in request.resource.data) || s(request.resource.data.uid, 64))
+        && (!('notifications' in request.resource.data) || b(request.resource.data.notifications))
+        && (!('updatedAt' in request.resource.data) || t(request.resource.data.updatedAt) || (request.resource.data.updatedAt is int && request.resource.data.updatedAt > 1500000000000))
+        && (!('lastActiveAt' in request.resource.data) || t(request.resource.data.lastActiveAt) || (request.resource.data.lastActiveAt is int && request.resource.data.lastActiveAt > 1500000000000))
+        && (!('notifPerm' in request.resource.data) || s(request.resource.data.notifPerm, 12))
+        && (!('exactAlarms' in request.resource.data) || b(request.resource.data.exactAlarms))
+        && (!('batteryOpt' in request.resource.data) || b(request.resource.data.batteryOpt))
+        && (!('permsAt' in request.resource.data) || t(request.resource.data.permsAt) || (request.resource.data.permsAt is int && request.resource.data.permsAt > 1500000000000));
       allow delete: if false;
     }
     // in-app message written by the dashboard, read by every install
