@@ -1,12 +1,12 @@
 {
-  "version": "1.9.71",
-  "versionCode": 178,
+  "version": "1.9.72",
+  "versionCode": 179,
   "date": "2026-12-23",
-  "apk": "mushaf-muneer-1.9.71.apk",
-  "size": 12159693,
-  "sha256": "448daf4563538d2107fc9591f89e1591193f83ec33d4cd20c2d3dc32041b1825",
-  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.71/mushaf-muneer-1.9.71.apk",
-  "notes": "الإصدار 1.9.71 (كود 178): متصفح جوّه التطبيق للروابط · إصلاح صوت الإشعارات (الصامت كان الافتراضي) · مؤقت الإيقاف بقى متاح · إصلاح المسافة السفلية · شيل باليتات ميتة · إصلاح سطر عدادات الصلاحيات · محاذاة نص الترخيص · التطبيق بقى عربي وإنجليزي بس · الحجم نزل من 13.07 لـ12.16 ميجا",
-  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.71",
+  "apk": "mushaf-muneer-1.9.72.apk",
+  "size": 12126925,
+  "sha256": "fc5bd8f85ab638252588e1fdd6ea56e9e5ee6957a22b3dde237336bc149d40a1",
+  "url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/download/v1.9.72/mushaf-muneer-1.9.72.apk",
+  "notes": "الإصدار 1.9.72 (كود 179): إصلاح مسار تنزيل التحديث، ولو مفيش نسخة أحدث التطبيق بيقول «أنت على أحدث نسخة» بدل «فشل التنزيل». وتحسين سرعة الفتح بحساب المنطقة الزمنية مرة واحدة، وشغل على الباليتات والوضع الليلي.",
+  "release_url": "https://github.com/mushaf-muneer/mushaf-muneer-app/releases/tag/v1.9.72",
   "mirror": ""
 }
