@@ -66,6 +66,7 @@
       <a href="/privacy" aria-current="page">الخصوصية</a>
       <a href="/delete-account">حذف الحساب</a>
       <a href="/delete-data">حذف البيانات</a>
+      <a href="/report">الإبلاغ عن محتوى</a>
       <a href="/sources">المصادر</a>
     </nav>
   </div>
@@ -76,7 +77,7 @@
   <div class="wrap">
 
     <h1 class="h1">سياسة الخصوصية</h1>
-    <p class="lead">الصفحة دي بتقول بالظبط إيه اللي التطبيق بيبعته، وإيه اللي بيفضل على جهازك، وإيه اللي مش بنجمعه خالص. كل سطر هنا متأكدين منه من كود التطبيق نفسه — مفيش حاجة مكتوبة على سبيل الاستحسان.</p>
+    <p class="lead">هنا إيه اللي التطبيق بيبعته، وإيه اللي بيفضل على جهازك، وإيه اللي مش بنجمعه خالص. الصفحة دي بتوصف اللي التطبيق بيعمله فعلًا، وبتتحدّث مع كل إصدار.</p>
 
     <div class="pp-nav">
       <a href="#ar-collect">اللي بيتبعت</a>
@@ -103,15 +104,18 @@
         </tbody>
       </table>
       <p class="meta" style="margin-top:10px">مفيش أي بيانات شخصية في دول. معرّف التثبيت عشوائي وبيتولّد على الجهاز، ومش مربوط بحسابك إلا لو سجّلت دخول. <strong>حالة أذونات النظام</strong> دي إعدادات الجهاز نفسه — مش بيانات شخصية، ومفيش فيها أي حاجة من محتوى استخدامك ولا موقعك.</p>
+      <p style="margin-top:10px">التطبيق بيبعت عدّادات استخدام مجهولة: عدّاد تثبيتات، وأسماء الشاشات اللي بتتفتح، وعدد الجلسات ودقايق الاستخدام في اليوم، وتقارير أعطال. كلها مربوطة بمعرّف تثبيت عشوائي بيتولد على جهازك — مش بمعرّف الجهاز ولا باسمك ولا برقمك. وبتتقفل من شاشة الخصوصية في أي وقت.</p>
     </div>
 
     <div class="pp-block pp-yes">
       <h2>لوحة المتقدمين والختمة الجماعية <span class="pp-tag">اختياري</span></h2>
       <ul>
-        <li>لو فعّلت الظهور في لوحة المتقدمين، بنخزّن ونعرض لمستخدمين تانيين: <strong>أول حرف من اسم حسابك</strong> (أو صورة حسابك لو موجودة)، ونقاطك الأسبوعية والشهرية. مفيش إيميل، ولا اسم كامل، ولا أي بيانات تانية بتظهر.</li>
+        <li>لو فعّلت الظهور في لوحة المتقدمين، بنخزّن ونعرض لمستخدمين تانيين: <strong>أول حرف من اسم حسابك</strong>، ونقاطك الأسبوعية والشهرية. مفيش إيميل، ولا اسم كامل، ولا أي بيانات تانية بتظهر.</li>
         <li>الظهور <strong>اختياري</strong>، وبمفتاح تقدر تقفله في أي وقت من شاشة «ختم القرآن»، وساعتها بتتشال من القائمة.</li>
         <li>لو انضميت لختمة جماعية بكود، بنخزّن كود المجموعة وعضويتك فيها وتقدمك في الأجزاء، عشان باقي أعضاء المجموعة يشوفوا التقدم. الكود بيوصل لمين معاه الكود بس.</li>
+        <li>ظهورك في قائمة المتقدمين مفتوح افتراضيًا، واللي بيظهر للناس هو أول حرف واحد من اسم حسابك وبس. تقدر تقفله من مفتاح «اسمح بظهوري في قائمة المتقدمين» في أي وقت.</li>
       </ul>
+      <p class="meta" style="margin-top:10px">ولو شفت اسم عرض مسيئًا في لوحة المتقدمين، تقدر تبلّغ عنه من <a href="/report">صفحة الإبلاغ عن محتوى</a>.</p>
     </div>
 
     <div class="pp-block pp-yes">
@@ -121,6 +125,7 @@
         <li><strong>علامات القراءة والإعدادات:</strong> تحت <code>users/{uid}</code> — إعداداتك وعلامات القراءة اللي بتختار تحفظها.</li>
         <li><strong>البروفايل (اختياري بالكامل):</strong> لو اخترت تكتب اسمك أو نبذة عنك أو تحط صورة، بيتخزنوا تحت <code>users/{uid}</code> مربوطين بحسابك. الصورة بتتخزن مضغوطة (JPEG) وبيتحدد لها حد أقصى للحجم. مش إجباري، وتقدر تمسحها في أي وقت، وبتروح مع حسابك لو مسحته.</li>
         <li><strong>المزامنة:</strong> الختمة (<code>khatma</code>)، تقدّم الصلوات والأذكار (<code>progress</code>)، والمفضلة (<code>favourites</code>) — كلها مربوطة بـ uid بتاعك، ومقفولة عليك في قواعد الأمان: مفيش مستخدم تاني يقدر يقراها، والأدمن بس هو اللي يقدر يشوفها للدعم.</li>
+        <li><strong>الاقتراحات:</strong> الاقتراح أو الرسالة اللي بتكتبها في صفحة الطلبات بتتخزن على السيرفر مع رد الإدارة عليها، عشان تقدر تتابع الرد.</li>
       </ul>
       <p class="meta" style="margin-top:10px">الحساب اختياري بالكامل. التطبيق شغال من غيره، ولو مسحت حسابك البيانات المزامنة بتروح معاه.</p>
     </div>
@@ -150,8 +155,8 @@
       <h2>حذف حسابك وبياناتك</h2>
       <p>فيه طريقتين، والاتنين بيوصلوا لنفس النتيجة:</p>
       <ul>
-        <li><strong>من جوه التطبيق:</strong> الإعدادات ← الحساب ← <strong>طلب حذف الحساب</strong>. الطلب بيوصل لمطوّر التطبيق مع وقت الطلب وإصدار التطبيق، <strong>وبيفضل حسابك شغال لحد ما يوافق</strong>. بعد الموافقة بيتمسح حساب الدخول وكل المستندات المزامنة بتاعتك، وفي مدة أقصاها ٣٠ يوم من الطلب. وتقدر تتابع حالة الطلب من نفس الشاشة.</li>
-        <li><strong>من غير التطبيق:</strong> صفحة <a href="/delete-account">/delete-account</a> — اكتب إيميل حسابك وهنبعتلك تأكيد، والطلب بيتنفّذ في مدة أقصاها ٣٠ يوم.</li>
+        <li><strong>من جوه التطبيق — فوري ومن غير موافقة حد:</strong> الإعدادات ← الحساب ← حذف الحساب. بمجرد ما تأكّد، بيتشال حساب الدخول وكل المستندات المزامنة بتاعتك على طول.</li>
+        <li><strong>من غير التطبيق — بعد موافقة بشرية:</strong> صفحة <a href="/delete-account">/delete-account</a> — اكتب إيميل حسابك وهنبعتلك تأكيد، والطلب بيتنفّذ أول ما نوافق عليه.</li>
       </ul>
       <p><strong>اللي بيتمسح:</strong> حساب الدخول · الإعدادات · الختمة · تقدّم الصلوات · المفضلة · البروفايل (الاسم/النبذة/الصورة).</p>
       <p>وتفاصيل حذف البيانات كاملة (اللي بيتحذف، واللي مش محتاج إيميل، والمدة) على صفحة <a href="/delete-data"><strong>/delete-data</strong></a>.</p>
@@ -166,7 +171,7 @@
 
     <div class="pp-en" id="en" lang="en">
       <h1 class="h1">Privacy Policy</h1>
-      <p class="lead">This page states exactly what the app sends off your device, what stays on it, and what we never collect. Every line is checked against the app's code.</p>
+      <p class="lead">Here is what the app sends off your device, what stays on it, and what we never collect. This page describes what the app actually does, and it is updated with every release.</p>
 
       <div class="pp-block">
         <h2>Who we are</h2>
@@ -182,15 +187,18 @@
           <li>A plain read of <code>version.json</code> from our site for update checks.</li>
           <li>Your IP address is visible to the recitation CDN and the radio stream while you play audio, as with any audio site.</li>
         </ul>
+        <p>The app sends anonymous usage counters: an install counter, the names of the screens you open, the number of sessions and minutes of use per day, and crash reports. All of them are tied to a random install id generated on your device — not to your device id, your name or your phone number. You can turn them off from the privacy screen at any time.</p>
       </div>
 
       <div class="pp-block pp-yes">
         <h2>Leaderboard and group khatma <span class="pp-tag">optional</span></h2>
         <ul>
-          <li>If you turn on leaderboard visibility, we store and show other users: <strong>the first letter of your account name</strong> (or your account photo, if you have one), and your weekly and monthly points. No email, no full name, and nothing else is shown.</li>
+          <li>If you turn on leaderboard visibility, we store and show other users: <strong>the first letter of your account name</strong>, and your weekly and monthly points. No email, no full name, and nothing else is shown.</li>
           <li>Showing up is <strong>optional</strong>, and you can switch it off at any time from the “Khatma” screen, which removes you from the list.</li>
           <li>If you join a group khatma with a code, we store the group code, your membership and your juz progress so the other members can see the progress. The code only reaches whoever holds the code.</li>
+          <li>Your leaderboard visibility is on by default, and all other people see is the single first letter of your account name. You can turn it off any time with the switch labelled «اسمح بظهوري في قائمة المتقدمين».</li>
         </ul>
+        <p>If you see an offensive display name on the leaderboard, you can report it on the <a href="/report">content report page</a>.</p>
       </div>
 
       <div class="pp-block pp-yes">
@@ -200,6 +208,7 @@
           <li><strong>Read marks and settings</strong> under <code>users/{uid}</code>.</li>
           <li><strong>Profile (entirely optional):</strong> if you choose to add a name, a short bio or a photo, they are stored under <code>users/{uid}</code> with your account. The photo is stored compressed (JPEG) with a size cap. Nothing is required, you can clear it any time, and it is deleted with your account.</li>
           <li><strong>Sync:</strong> khatma progress, prayer/adhkar progress and favourites, keyed to your uid and locked to you by security rules. Only the admin can read them for support.</li>
+          <li><strong>Suggestions:</strong> the suggestion or message you write on the requests page is stored on the server together with the admin reply, so you can follow up on the answer.</li>
         </ul>
       </div>
 
@@ -227,8 +236,8 @@
       <div class="pp-block pp-contact">
         <h2>Deleting your account and data</h2>
         <ul>
-          <li><strong>In the app:</strong> Settings → Account → <strong>Request account deletion</strong>. The request reaches the app's developer together with the request time and app version, and <strong>your account stays active until they approve it</strong>. Once approved, the sign-in account and every synced document are removed, within 30 days of the request. You can follow the request status on the same screen.</li>
-          <li><strong>On the web:</strong> <a href="/delete-account">/delete-account</a> — enter your account email, we confirm, and the request is completed within 30 days.</li>
+          <li><strong>In the app — immediate, no approval needed:</strong> Settings → Account → Delete account. As soon as you confirm, the sign-in account and every synced document are removed right away.</li>
+          <li><strong>On the web — after a human approval:</strong> <a href="/delete-account">/delete-account</a> — enter your account email, we confirm, and the request is completed as soon as we approve it.</li>
         </ul>
         <p><strong>Deleted:</strong> sign-in account · settings · khatma · prayer progress · favourites · profile (name, bio, photo).</p>
         <p>Full details on deleting your data (what is deleted, what you can turn off without an email, and the timeline) are on <a href="/delete-data">/delete-data</a>.</p>

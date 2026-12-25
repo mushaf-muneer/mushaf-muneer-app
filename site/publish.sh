@@ -5,9 +5,7 @@
 #   1) اللوحة (dashboard.html): لو النسخة المحلية مختلفة عن النسخة الحية، النشر بيقف.
 #      السبب: اللوحة الحية فيها بانلات (الجودة، OTA، الإعدادات الافتراضية) مش موجودة في نسخة قديمة.
 #      للتجاوز عن قصد: ALLOW_DASHBOARD_OVERWRITE=1 ./publish.sh
-#   2) القواعد (firestore.rules) مش بتتنشر من هنا خالص — الأمر ده للـhosting بس.
-#      القواعد ليها أمر منفصل (publish-rules.sh) بعد اختبار emulator، عشان نشر الموقع
-#      ما يرجّعش قواعد قديمة بصمت.
+#   2) الـrules بتتنشر مع الـhosting في نفس الأمر، فمستحيل تفضل في الريبو من غير ما توصل للإنتاج.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEPLOY="${DEPLOY_DIR:-/downloads/deploy}"
@@ -202,6 +200,21 @@ if v.get('sha256'):
         sys.exit(1)
 print('الـAPK مطابق لـversion.json: %d بايت · sha256 %s' % (size, (v.get('sha256') or '—')[:16]))
 PY
+    # حارس النسخة الحقيقية: الرقم اللي جوّه الـAPK نفسه لازم يطابق version.json.
+    # الاسم على الملف مش دليل — حصل إن ملف اتسمّى 1.9.96-vc203 وكان جوّاه 1.9.89/196.
+    if [ -f "$HERE/tools/apk-version.py" ]; then
+      VJ_CODE="$(python3 -c "import json;print(json.load(open('$HERE/version.json')).get('versionCode'))")"
+      VJ_NAME="$(python3 -c "import json;print(json.load(open('$HERE/version.json')).get('version'))")"
+      if [ -z "$VJ_CODE" ] || [ "$VJ_CODE" = "None" ]; then
+        echo "وقفت النشر: version.json مفيهوش versionCode — مقدرش أتحقق من الـAPK." >&2
+        exit 1
+      fi
+      python3 "$HERE/tools/apk-version.py" "$APK_PATH" --expect-code "$VJ_CODE" --expect-name "$VJ_NAME" || {
+        echo "وقفت النشر: رقم النسخة جوّه الـAPK مش مطابق لـversion.json." >&2
+        echo "  الاسم على الملف مش دليل — المطلوب versionCode=$VJ_CODE وversion=$VJ_NAME." >&2
+        exit 1
+      }
+    fi
   fi
 fi
 
@@ -289,7 +302,7 @@ if [ -f "$HERE/tools/build-sw.py" ]; then
 fi
 
 # ---------- 2) نسخ الملفات ----------
-cp -r "$HERE"/*.html "$HERE"/assets "$HERE"/sw.js "$HERE"/manifest.webmanifest "$HERE"/version.json "$DEPLOY/public/"
+cp -r "$HERE"/*.html "$HERE"/assets "$HERE"/sw.js "$HERE"/manifest.webmanifest "$HERE"/version.json "$HERE"/favicon.ico "$DEPLOY/public/"
 # طابع وقت البناء: الصفحة بتقراه وتعرض «آخر تحديث للموقع» من غير رقم مكتوب بالإيد.
 python3 - "$DEPLOY/public/build.json" <<'PYBUILD'
 import json, sys, datetime
@@ -342,6 +355,33 @@ cp "$HERE/firebase.json" "$DEPLOY/"
 
 # ---------- 2.b) تقرير اللي هيتغيّر قبل النشر ----------
 # كل ملف هيتغيّر على الموقع، بسطر واحد لكل ملف — عشان اللي بينشر يشوف النشر بيعمل إيه قبل ما يحصل.
+# ---------- 1.95) كل أصل بيطلبه app-beta/mushaf لازم يكون موجود في النشر ----------
+# مجلد ناقص = صفحة مكسورة على الموقع. حصل فعلًا مع hadith/: أربع ملفات كانت 404
+# وكارت «حديث اليوم» طلع فاضي، لأن مجلد الأصول ما كانش بيتنسخ.
+if [ -f "$DEPLOY/public/app-beta/mushaf.html" ]; then
+  python3 - "$DEPLOY/public/app-beta" <<'PYASSETS' || exit 1
+import os, re, sys
+base = sys.argv[1]
+html = open(os.path.join(base, 'mushaf.html'), encoding='utf-8', errors='replace').read()
+# نشيل التعليقات قبل الفحص: فيه مسارات مكتوبة في تعليقات (assets/audio/...) مش طلبات حقيقية
+html = re.sub(r'<!--.*?-->', '', html, flags=re.S)
+html = re.sub(r'/\*.*?\*/', '', html, flags=re.S)
+html = '\n'.join(l for l in html.splitlines() if not l.strip().startswith('//'))
+refs = set(re.findall(r"['\"(]([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+\.(?:js|json|gz|webp|txt|mp3|woff2|css))['\")]", html))
+missing = sorted(r for r in refs if not os.path.isfile(os.path.join(base, r)))
+required = ['hadith', 'audio', 'data', 'tiles']
+empty = [d for d in required if not os.path.isdir(os.path.join(base, d)) or not os.listdir(os.path.join(base, d))]
+if missing:
+    print('وقفت النشر: %d أصل بيطلبه app-beta/mushaf مش موجود في النشر:' % len(missing), file=sys.stderr)
+    for m in missing[:20]:
+        print('  ✗ app-beta/' + m, file=sys.stderr)
+if empty:
+    print('وقفت النشر: مجلدات مطلوبة فاضية أو ناقصة في app-beta: %s' % ', '.join(empty), file=sys.stderr)
+print('أصول app-beta: %d مرجع نسبي · %s' % (len(refs), 'كلهم موجودين ✓' if not (missing or empty) else 'فيه نواقص ✗'))
+sys.exit(1 if (missing or empty) else 0)
+PYASSETS
+fi
+
 if [ -f "$HERE/deploy_diff.py" ]; then
   python3 "$HERE/deploy_diff.py" "$DEPLOY/public" "$SITE_URL" || true
 else

@@ -452,7 +452,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <section id="pane-notify" class="hidden">
       <div class="split">
         <div class="card">
-          <div class="card__head"><div><h2>رسالة مستهدفة</h2><p class="meta">بتتحفظ في مجموعة <code dir="ltr">announcements</code>. <strong>التطبيق الحالي (<span data-appver>—</span>) مش بيقرا أي شرط استهداف</strong> — آخر مراجعة لكود التطبيق على <span data-auditver>1.5.6</span> — الحقول دي بتتسجل للمرجع بس، والرسالة لما تتنشر بتوصل لكل الأجهزة.</p></div></div>
+          <div class="card__head"><div><h2>رسالة مستهدفة</h2><p class="meta">بتتحفظ في مجموعة <code dir="ltr">announcements</code>. <strong>التطبيق الحالي (<span data-appver>—</span>) مش بيقرا أي شرط استهداف</strong> — آخر مراجعة موثّقة لكود التطبيق كانت على <span data-auditver>1.5.6</span>، ومفيش مراجعة أحدث موثّقة — الحقول دي بتتسجل للمرجع بس، والرسالة لما تتنشر بتوصل لكل الأجهزة.</p></div></div>
           <label for="n-title">العنوان</label>
           <input id="n-title" type="text" maxlength="80" placeholder="مثال: تحديث جديد">
           <label for="n-body">النص</label>
@@ -498,7 +498,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div id="nl-body"></div>
       </div>
       <div class="card">
-        <div class="card__head"><div><h2>الرسالة النشطة اللي التطبيق بيقراها</h2><p class="meta">التطبيق بيقرا مجموعة <code dir="ltr">announcements</code> (أحدث 10 مستندات) وبيعرض <strong>رسالة واحدة</strong>: اللي <code dir="ltr">active</code> مش false ونصها موجود وداخل نافذة <code dir="ltr">startAt</code>/<code dir="ltr">endAt</code>، والأحدث <code dir="ltr">startAt</code> بتفوز. ده من كود التطبيق 1.5.6 نفسه (<code dir="ltr">fetchAnnouncement()</code> في <code dir="ltr">assets/mushaf.html</code>). مفيش أي قراءة لمجموعة <code dir="ltr">messages</code>.</p></div></div>
+        <div class="card__head"><div><h2>الرسالة النشطة اللي التطبيق بيقراها</h2><p class="meta">التطبيق بيقرا مجموعة <code dir="ltr">announcements</code> (أحدث 10 مستندات) وبيعرض <strong>رسالة واحدة</strong>: اللي <code dir="ltr">active</code> مش false ونصها موجود وداخل نافذة <code dir="ltr">startAt</code>/<code dir="ltr">endAt</code>، والأحدث <code dir="ltr">startAt</code> بتفوز. ده من كود التطبيق في آخر مراجعة موثّقة (1.5.6) (<code dir="ltr">fetchAnnouncement()</code> في <code dir="ltr">assets/mushaf.html</code>). مفيش أي قراءة لمجموعة <code dir="ltr">messages</code>.</p></div></div>
         <div id="a-active"></div>
       </div>
     </section>
@@ -731,7 +731,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div id="rc-rest"></div>
       </div>
       <div class="card">
-        <div class="card__head"><div><h2>صفحات المصحف (pages)</h2><p class="meta">التطبيق بيقرا العنوان من هنا — مفيش مسار ثابت في الكود. التطبيق الحالي (<span data-appver>—</span>) مش بيقرا القسم ده (مفيش أي قراءة لـ pages في الكود) — بيتقرا في نسخة لاحقة. آخر مراجعة للكود على <span data-auditver>1.5.6</span>.</p></div></div>
+        <div class="card__head"><div><h2>صفحات المصحف (pages)</h2><p class="meta">التطبيق بيقرا العنوان من هنا — مفيش مسار ثابت في الكود. التطبيق الحالي (<span data-appver>—</span>) مش بيقرا القسم ده (مفيش أي قراءة لـ pages في الكود) — بيتقرا في نسخة لاحقة. آخر مراجعة موثّقة للكود كانت على <span data-auditver>1.5.6</span>.</p></div></div>
         <div id="rc-pages"></div>
       </div>
       <div class="card">
@@ -739,7 +739,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
         <div id="rc-notremote"></div>
       </div>
       <div class="card">
-        <div class="card__head"><div><h2>مين بيقرا إيه فعلًا</h2><p class="meta">من داخل كود التطبيق <span data-auditver>1.5.6</span> (assets/mushaf.html) — مش من نية التصميم. النسخة المنشورة دلوقتي: <span data-appver>—</span>. أي مفتاح مكتوب «مش بيتقرا» معناه إن تغييره مش بيغيّر حاجة على جهاز المستخدم.</p></div></div>
+        <div class="card__head"><div><h2>مين بيقرا إيه فعلًا</h2><p class="meta">من داخل كود التطبيق في آخر مراجعة موثّقة (<span data-auditver>1.5.6</span>) — assets/mushaf.html — مش من نية التصميم. النسخة المنشورة دلوقتي: <span data-appver>—</span>. أي مفتاح مكتوب «مش بيتقرا» معناه إن تغييره مش بيغيّر حاجة على جهاز المستخدم.</p></div></div>
         <div id="rc-readers"></div>
       </div>
       <div class="card">
@@ -1254,20 +1254,43 @@ function signOut(){
 }
 
 /* ====== firestore helpers ====== */
+/* ====== كاش قراءات قصير ======
+   نفس المسار أو نفس الاستعلام لو اتطلب تاني خلال 90 ثانية، بنرجّع نفس النتيجة بدل ما نعمل طلب جديد.
+   أي كتابة من اللوحة (إضافة/تعديل/حذف) بتفضّي الكاش كله فورًا، فاللي بيتعرض بعد أي تغيير بيكون حديث.
+   بعد 90 ثانية الكاش بيسقط لوحده، فأي تبويب بتفتحه بعد كده بيقرا من السيرفر من جديد. */
+var FS_CACHE_MS = 90000;
+var fsCache = {};
+function fsCacheGet(key){
+  var e = fsCache[key];
+  if(!e) return null;
+  if(Date.now() - e.at > FS_CACHE_MS){ delete fsCache[key]; return null; }
+  return e.p;
+}
+function fsCachePut(key, p){
+  fsCache[key] = {at: Date.now(), p: p};
+  p.catch(function(){ delete fsCache[key]; });
+  return p;
+}
+function fsCacheClear(){ fsCache = {}; }
+
 function fsList(path, pageSize){
-  return fsFetch(FS + '/' + path + '?pageSize=' + (pageSize||300), {headers: authHeaders()})
+  var _k = 'L|' + path + '|' + (pageSize||300);
+  var _hit = fsCacheGet(_k); if(_hit) return _hit;
+  return fsCachePut(_k, fsFetch(FS + '/' + path + '?pageSize=' + (pageSize||300), {headers: authHeaders()})
     .then(function(r){
       if(r.status === 403) throw new Error('مفيش صلاحية قراءة على ' + path + ' (403). راجع قواعد Firestore.');
       if(!r.ok) throw new Error('قراءة ' + path + ' رجعت ' + r.status);
       return r.json();
-    }).then(function(d){ return d.documents || []; });
+    }).then(function(d){ return d.documents || []; }));
 }
 function fsQuery(collectionId, orderField, limit){
   var q = {structuredQuery:{ from:[{collectionId:collectionId}],
     orderBy: orderField ? [{field:{fieldPath:orderField}, direction:'DESCENDING'}] : undefined,
     limit: limit||100 }};
   if(!q.structuredQuery.orderBy) delete q.structuredQuery.orderBy;
-  return fsFetch(FS + ':runQuery', {method:'POST', headers: authHeaders(), body: JSON.stringify(q)})
+  var _qk = 'Q|' + collectionId + '|' + (orderField||'') + '|' + (limit||100);
+  var _qhit = fsCacheGet(_qk); if(_qhit) return _qhit;
+  return fsCachePut(_qk, fsFetch(FS + ':runQuery', {method:'POST', headers: authHeaders(), body: JSON.stringify(q)})
     .then(function(r){
       if(r.status === 403) throw new Error('مفيش صلاحية قراءة على ' + collectionId + ' (403).');
       if(!r.ok) throw new Error('استعلام ' + collectionId + ' رجع ' + r.status);
@@ -1279,7 +1302,7 @@ function fsQuery(collectionId, orderField, limit){
         Object.keys(f).forEach(function(k){ o[k] = val(f[k]); });
         return o;
       });
-    });
+    }));
 }
 function toField(v){
   if(v && typeof v === 'object' && v.__ts) return {timestampValue:v.__ts};
@@ -1289,20 +1312,20 @@ function toField(v){
 }
 function fsDelete(path){
   return fsFetch(FS + '/' + path, {method:'DELETE', headers: authHeaders()})
-    .then(function(r){ if(!r.ok) throw new Error('الحذف رجع ' + r.status); return true; });
+    .then(function(r){ if(!r.ok) throw new Error('الحذف رجع ' + r.status); fsCacheClear(); return true; });
 }
 function fsAdd(collectionId, fields){
   var body = {fields:{}};
   Object.keys(fields).forEach(function(k){ body.fields[k] = toField(fields[k]); });
   return fsFetch(FS + '/' + collectionId, {method:'POST', headers: authHeaders(), body: JSON.stringify(body)})
-    .then(function(r){ if(!r.ok) throw new Error('التسجيل رجع ' + r.status); return true; });
+    .then(function(r){ if(!r.ok) throw new Error('التسجيل رجع ' + r.status); fsCacheClear(); return true; });
 }
 function fsPatch(path, fields){
   var mask = Object.keys(fields).map(function(k){ return 'updateMask.fieldPaths='+encodeURIComponent(k); }).join('&');
   var body = {fields:{}};
   Object.keys(fields).forEach(function(k){ body.fields[k] = toField(fields[k]); });
   return fsFetch(FS + '/' + path + '?' + mask, {method:'PATCH', headers: authHeaders(), body: JSON.stringify(body)})
-    .then(function(r){ if(!r.ok) throw new Error('التحديث رجع ' + r.status); return true; });
+    .then(function(r){ if(!r.ok) throw new Error('التحديث رجع ' + r.status); fsCacheClear(); return true; });
 }
 
 /* ====== loaders ====== */
@@ -2346,7 +2369,7 @@ function setAnnouncementActive(id, on){
   }).catch(function(e){ alert('التحديث ماحصلش: ' + e.message); });
 }
 var annEd = '';
-// قواعد التطبيق (آخر مراجعة: كود 1.5.6 — assets/mushaf.html): ١) active=false = إيقاف يدوي، مفيش عرض مهما كانت النافذة · غيابه = true
+// قواعد التطبيق (آخر مراجعة موثّقة: كود 1.5.6 — assets/mushaf.html): ١) active=false = إيقاف يدوي، مفيش عرض مهما كانت النافذة · غيابه = true
 //                        ٢) النافذة: يظهر بس لو startAt <= now <= endAt (endAt=0 = مفتوحة)
 //                        ٣) لو أكتر من واحدة مؤهلة: اللي startAt بتاعها أحدث هي اللي بتظهر
 function annWindow(a){
@@ -2386,7 +2409,7 @@ function renderAnnouncements(){
            + (live.length > 1 ? (' — و' + (live.length - 1) + ' رسالة تانية مؤهلة، بس الأحدث بدايةً هي اللي بتظهر') : ''))
         : '<strong>مفيش رسالة ظاهرة دلوقتي</strong> — مفيش رسالة مؤهلة (نافذة + غير موقوفة) في اللحظة دي.')
     + (stopped.length ? (' · <strong>' + stopped.length + '</strong> موقوفة يدويًا') : '')
-    + '<div class="meta" style="margin-top:6px">الحساب كده: <code dir="ltr">active=false</code> = إيقاف يدوي مهما كانت النافذة · الظهور جوه <code dir="ltr">startAt</code> ← <code dir="ltr">endAt</code> · لو أكتر من واحدة مؤهلة، الأحدث <code dir="ltr">startAt</code> بتفوز. <code dir="ltr">startAt</code> و<code dir="ltr">endAt</code> لازم يكونوا <strong>أرقام milliseconds</strong> — لو اتكتبوا timestamp، التطبيق بيقراهم صفر والنافذة بتتلغي. ده من كود التطبيق 1.5.6.</div></div>';
+    + '<div class="meta" style="margin-top:6px">الحساب كده: <code dir="ltr">active=false</code> = إيقاف يدوي مهما كانت النافذة · الظهور جوه <code dir="ltr">startAt</code> ← <code dir="ltr">endAt</code> · لو أكتر من واحدة مؤهلة، الأحدث <code dir="ltr">startAt</code> بتفوز. <code dir="ltr">startAt</code> و<code dir="ltr">endAt</code> لازم يكونوا <strong>أرقام milliseconds</strong> — لو اتكتبوا timestamp، التطبيق بيقراهم صفر والنافذة بتتلغي. ده من كود التطبيق في آخر مراجعة موثّقة (1.5.6).</div></div>';
   var winId = live.length ? live[0]._id : null;
   box.innerHTML = banner + announcements.map(function(a){
     var w = annWindow(a);
@@ -3005,6 +3028,11 @@ function checkDownloadLink(){
     var out = {version:v.version||'', url:v.url||'', size:Number(v.size||0), sha256:v.sha256||'',
                release:v.release_url||'', status:0, at:Date.now()};
     if(!out.url) return out;
+    // رابط التنزيل على GitHub: المتصفح مش مسموح له يقراه (CORS)، ومحاولة القراءة بتسيب خطأ أحمر في الكونسول
+    // من غير أي فايدة. بنقول الحقيقة بدل ما نرمي طلب بيفشل: الرابط خارجي ومحتاج فحص من السيرفر.
+    var sameOrigin = false;
+    try { sameOrigin = (new URL(out.url, location.href).origin === location.origin); } catch(e) { sameOrigin = false; }
+    if(!sameOrigin){ out.status = 0; out.external = true; return out; }
     return fetch(out.url, {method:'HEAD', cache:'no-store', redirect:'follow'})
       .then(function(res){ out.status = res.status; return out; })
       .catch(function(){ out.status = 0; return out; });
@@ -3520,7 +3548,7 @@ function renderConfig(note){
   var flagKeys = Object.keys(RC_FLAG_META);
   Object.keys(rcDraft.flags || {}).forEach(function(k){ if(flagKeys.indexOf(k) === -1) flagKeys.push(k); });
   $('rc-flags').innerHTML = '<div class="note" style="border-color:#bfe0c8;background:#f2fbf4;margin-bottom:12px">'
-    + '<strong>المفاتيح دي بتوصل فعلًا.</strong> 1.3.5 بيقرا <code dir="ltr">config/app</code> عند الإقلاع ويطبّق <code dir="ltr">flags</code>: المفتاح اللي بـ<code dir="ltr">false</code> بيخفي زر القسم من الشاشة الرئيسية، وبيظهر سطر «أقسام اتشالت من النسخة دي». التطبيق بيفتح على المفتوح لو المستند مش موجود أو القراءة فشلت.</div>'
+    + '<strong>المفاتيح دي بتوصل فعلًا.</strong> من 1.3.5 (آخر تحقق موثّق) التطبيق بيقرا <code dir="ltr">config/app</code> عند الإقلاع ويطبّق <code dir="ltr">flags</code>: المفتاح اللي بـ<code dir="ltr">false</code> بيخفي زر القسم من الشاشة الرئيسية، وبيظهر سطر «أقسام اتشالت من النسخة دي». التطبيق بيفتح على المفتوح لو المستند مش موجود أو القراءة فشلت.</div>'
     + '<div class="split" style="gap:10px">' + flagKeys.map(function(k){
     var meta = RC_FLAG_META[k] || [k, ''];
     var dep = meta[2] === 'deprecated';
@@ -3584,7 +3612,7 @@ function renderConfig(note){
 
   $('rc-notremote').innerHTML = '<div class="tw tw--text"><table><thead><tr><th>الحاجة</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>'
     + '<tr><td>قائمة الأذان</td><td><span class="pill pill--seen">مش متأكد</span></td><td class="meta">الملف اتنشر على <code dir="ltr">/audio/adhan/manifest.json</code> — <span id="rc-adhan-live">بيتأكد…</span>. مش مؤكد إن القارئ الأصلي بيقبل الصيغة دي.</td></tr>'
-    + '<tr><td>قائمة القرّاء</td><td><span class="pill pill--seen">مش متأكد في 1.3.7</span></td><td class="meta">في 1.3.5 كانت ٣ قرّاء مثبتين على <code dir="ltr">cdn.mp3quran.net</code> — محتاج تأكيد على 1.3.7</td></tr>'
+    + '<tr><td>قائمة القرّاء</td><td><span class="pill pill--seen">مش متأكد (آخر تحقق موثّق 1.3.7)</span></td><td class="meta">في 1.3.5 (آخر تحقق موثّق) كانت ٣ قرّاء مثبتين على <code dir="ltr">cdn.mp3quran.net</code> — ومفيش تحقق أحدث</td></tr>'
     + '<tr><td>نصوص التذكيرات</td><td><span class="pill pill--warn">محلية على الجهاز</span></td><td class="meta">السيرفر بيحدد <strong>عدد</strong> التذكيرات وساعات الهدوء بس — نص التذكير نفسه مش بيتقرا من السيرفر</td></tr>'
     + '<tr><td>صفحات المصحف (pages)</td><td><span class="pill pill--seen">هيوصل في vc54</span></td><td class="meta">في vc54 التطبيق بيقرا الخريطة المتداخلة اللي اللوحة بتكتبها (<code dir="ltr">base_url</code>/<code dir="ltr">scheme</code>/<code dir="ltr">count</code>/<code dir="ltr">version</code>/<code dir="ltr">manifest_url</code>)، والأسماء المسطّحة بديل</td></tr>'
     + '<tr><td>حزمة الواجهة (OTA)</td><td><span class="pill pill--done">بتتقرا</span></td><td class="meta"><code dir="ltr">/app/bundle.json</code> — بتتنشر بالريبو، مش من اللوحة</td></tr>'
@@ -4358,7 +4386,9 @@ document.addEventListener('click', function(e){
 
 /* ====== أدوات مشتركة للأقسام الجديدة ====== */
 function fsGetDoc(path){
-  return fsFetch(FS + '/' + path, {headers: authHeaders()}).then(function(r){
+  var _gk = 'G|' + path;
+  var _ghit = fsCacheGet(_gk); if(_ghit) return _ghit;
+  return fsCachePut(_gk, fsFetch(FS + '/' + path, {headers: authHeaders()}).then(function(r){
     if(r.status === 404) return null;
     if(!r.ok) throw new Error('قراءة ' + path + ' رجعت ' + r.status);
     return r.json();
@@ -4367,7 +4397,7 @@ function fsGetDoc(path){
     var o = {_id: String(d.name || '').split('/').pop()};
     Object.keys(d.fields).forEach(function(k){ o[k] = val(d.fields[k]); });
     return o;
-  });
+  }));
 }
 function fsWhere(collectionId, field, value, limit){
   var q = {structuredQuery:{ from:[{collectionId:collectionId}],
@@ -4839,16 +4869,19 @@ function gateWrites(){
 }
 function loadRole(){
   if(!session.uid) return Promise.resolve('');
-  // مفيش أي uid مكتوب في الصفحة. بنسأل السيرفر: قراءة roles/role-probe-0001 (مستند مش موجود)
-  // مسموحة للمالك بس (القاعدة: request.auth.uid == uid || isOwner())، فـ404/200 = مالك و403 = مش مالك.
-  return fsFetch(FS + '/roles/role-probe-0001', {headers: authHeaders()}).then(function(r){
-    if(r.ok || r.status === 404){ session.role = 'owner'; applyRoleUI(); return 'owner'; }
-    return fsGetDoc('roles/' + session.uid).then(function(doc){
-      session.role = (doc && doc.role) ? String(doc.role) : '';
-      applyRoleUI();
-      return session.role;
+  // الأول: مستند الدور بتاع المستخدم نفسه (قراءته مسموحة له في القواعد). لو موجود، خلاص — من غير أي طلب بيفشل.
+  return fsGetDoc('roles/' + session.uid).then(function(doc){
+    if(doc && doc.role){ session.role = String(doc.role); applyRoleUI(); return session.role; }
+    return null;
+  }).catch(function(){ return null; }).then(function(role){
+    if(role) return role;
+    // مفيش مستند دور: بنسأل السيرفر بقراءة roles/role-probe-0001 (مستند مش موجود) — مسموحة للمالك بس،
+    // فـ404/200 = مالك و403 = مش مالك. الطلب ده بيسيب 404 في كونسول المتصفح، فبنجربه للمالك بس بعد ما فوق فشل.
+    return fsFetch(FS + '/roles/role-probe-0001', {headers: authHeaders()}).then(function(r){
+      session.role = (r.ok || r.status === 404) ? 'owner' : '';
+      applyRoleUI(); return session.role;
     }).catch(function(){ session.role = ''; applyRoleUI(); return ''; });
-  }).catch(function(){ session.role = ''; applyRoleUI(); return ''; });
+  });
 }
 
 /* ====== الأدوار: إدارة ====== */
@@ -4949,12 +4982,13 @@ var contentInv = null, contentFlags = [];
 function loadContent(){
   var el = $('content-body'); if(!el) return;
   markLoading(el);
+  // ملف الجرد /data/content-inventory.json اتشال من الموقع (كان بيوصف بناء 1.3.5 ومفيش حاجة كانت بتقراه)،
+  // فمفيش طلب ليه هنا — الطلب كان بيرجع 404 ويسيب خطأ أحمر في الكونسول من غير فايدة.
   Promise.all([
-    fetch('/data/content-inventory.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
     fsGetDoc('config/app').catch(function(){ return null; }),
     fsQuery('content_flags', null, 200).catch(function(){ return []; })
   ]).then(function(res){
-    contentInv = res[0]; var cfg = res[1] || null; contentFlags = res[2] || [];
+    contentInv = null; var cfg = res[0] || null; contentFlags = res[1] || [];
     var flags = (cfg && cfg.flags) ? cfg.flags : {};
     var keys = Object.keys(flags);
     var rows = keys.map(function(k){
@@ -4972,7 +5006,7 @@ function loadContent(){
           }).join('') + '</tbody></table></div>'
         + '<p class="meta" style="margin-top:6px">الجرد من البناء <span dir="ltr">' + esc(contentInv.apk) + '</span> · <span dir="ltr">' + esc(String(contentInv.apk_sha256).slice(0, 16)) + '…</span> · اتولد ' + esc(contentInv.built_at) + '.</p>';
     } else {
-      inv = '<p class="meta">ملف الجرد <code dir="ltr">/data/content-inventory.json</code> مش موجود — يعني مفيش جرد مبني لآخر نسخة.</p>';
+      inv = '<p class="meta">مفيش ملف جرد منشور دلوقتي: <code dir="ltr">/data/content-inventory.json</code> اتشال من الموقع في 24 ديسمبر 2026 (كان بيوصف بناء 1.3.5 ومفيش أي صفحة كانت بتقراه). الأقسام نفسها بتتقرا من <code dir="ltr">config/app</code> فوق.</p>';
     }
     var flagsList = contentFlags.length
       ? contentFlags.map(function(f){

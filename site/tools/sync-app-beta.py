@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / 'app-beta'
 TARGET = DEST / 'mushaf.html'
 # مجلدات أصول بيقراها mushaf.html من نفس المسار — بتتزامن مع الـAPK
-ASSET_DIRS = ['data', 'tiles', 'pages', 'fonts', 'audio']
+ASSET_DIRS = ['data', 'tiles', 'pages', 'fonts', 'audio', 'hadith']
 # الخطوط بتتزامن بس لما الـHTML يطلبها كملفات (من vc109). قبل كده الخطوط base64
 # جوه الـHTML، ونسخ مجلد fonts/ بيفضل ملفات مش مستخدمة على اللايف.
 FONT_REF = re.compile(r"url\(\s*['\"]?fonts/")
